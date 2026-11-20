@@ -85,6 +85,7 @@ static void testDesktop(){
   if(std::string_view(mode)=="reyon8preferences"){preferencesRequest=true;frame();frame();}
   if(std::string_view(mode)=="reyon8engines"){runEngineWindow=true;frame();frame();}
 #include "ftebroom_sound_tests.h"
+#include "ftebroom_sound_studio_tests.h"
   if(std::string_view(mode)=="inspect125map"||std::string_view(mode)=="inspect125face"){
     auto click=[&](const char* key){
       const auto p=fileBrowserTestItems.at(key);

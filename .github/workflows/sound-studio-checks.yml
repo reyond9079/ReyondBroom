@@ -1,0 +1,27 @@
+name: Procedural Sound Studio checks
+on:
+  pull_request:
+    paths:
+      - 'native/soundstudio/**'
+      - 'native/ftebroom_sound*.h'
+      - 'tests/sound-studio*'
+      - 'scripts/*sound-studio*.py'
+      - 'tools/rb-sound.cpp'
+      - '.github/workflows/sound-studio-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  headless:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Catalogue and CLI tests
+        run: python3 scripts/test-sound-studio.py --output "$RUNNER_TEMP/rb22-headless" --seeds 32
+      - name: Address and undefined behavior sanitizers
+        run: python3 scripts/test-sound-studio.py --output "$RUNNER_TEMP/rb22-sanitizers" --sanitize
+      - name: Fail-closed gate fixtures
+        run: python3 -B scripts/test-sound-studio-gates.py

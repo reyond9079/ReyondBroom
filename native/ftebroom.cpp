@@ -1302,7 +1302,12 @@ static void panel(float w, float h)
     plantBrushHover();
     pluginsPanel();pluginPreviewDraw();
     textureFolderPanel();prefabPanel();
-  } else modFilesVisible=false;
+  } else {
+    modFilesVisible=false;
+    if (soundStudio.playing || soundStudio.queued) soundStudioStop();
+    if (soundStudio.control) soundStudio.control->cancelled=true;
+    soundStudio.playWhenReady=false;
+  }
   softLightGalleryPanel();
   symmetryPanel();generatorPanel();arrayPanel();settlePanel();spawnMasterPanel();unityPanel();entityListPanel();
   importDialog();
@@ -2178,6 +2183,7 @@ static void shutdownEditor()
   settleCancel=true;if(settleJob.valid())settleJob.wait();
   textureFolderCancel=true;if(textureFolderJob.valid())textureFolderJob.wait();
   soundStop();
+  soundStudioStop();
   if(soundState.control)soundState.control->cancel=true;
   soundState.capture.end();
   if(soundState.job.valid())soundState.job.wait();

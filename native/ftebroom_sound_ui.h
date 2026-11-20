@@ -25,12 +25,15 @@ static void soundPathDialog(const std::string &purpose) {
   std::snprintf(s.path, sizeof s.path, "%s", s.browseFolder.u8string().c_str());
   soundDialog("Audio file browser");
 }
+static bool soundStudioGuardClose();
 static void soundRequest(const std::string &action) {
   auto &s = soundState;
   if (soundBusy() || s.capture.active() || s.recordAt >= 0) {
     soundMessage = "Finish or cancel the audio operation first.";
     return;
   }
+  if (action=="close" && soundStudioGuardClose())
+    return;
   if (s.dirty) {
     s.closing = action == "close";
     s.pendingDialog = "Unsaved audio project";
@@ -54,6 +57,7 @@ static void soundRequest(const std::string &action) {
   } else
     soundPathDialog("open");
 }
+#include "ftebroom_sound_studio.h"
 static void soundExecute(const std::string &id) {
   auto &s = soundState;
   auto &p = s.project;
@@ -2051,6 +2055,7 @@ static void soundPanel() {
   auto &s = soundState;
   try {
     soundFinish();
+    soundStudioTick();
     if (!soundEditorOpen) {
       if (soundPlaying)
         soundStop();
@@ -2085,10 +2090,24 @@ static void soundPanel() {
                      ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoCollapse |
                          ImGuiWindowFlags_NoSavedSettings)) {
       s.focused = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
+      if (soundStudioMode) {
+        if (ImGui::Button("Timeline")) {
+          soundStudioStop();
+          soundStudioMode=false;
+        }
+        soundStudioTestItem("timeline-tab");
+        ImGui::SameLine();
+        ImGui::TextUnformatted("Procedural Sound Studio");
+        if (soundStudioMode) soundStudioPanel();
+      } else {
       ImGui::TextUnformatted("ReyondBroom");
       ImGui::SameLine();
       if (ImGui::Button("Menu"))
         ImGui::OpenPopup("Audio menu");
+      ImGui::SameLine();
+      if (ImGui::Button("Studio") && !s.capture.active() && s.recordAt<0)
+        soundStudioOpen();
+      soundStudioTestItem("studio-tab");
       if (ImGui::BeginPopup("Audio menu")) {
         for (auto item : {std::make_pair("New audio project", "project.new"),
                           {"Open project...", "project.open"},
@@ -2188,6 +2207,7 @@ static void soundPanel() {
       if (!s.ready && ImGui::Button("Prepare audio effects"))
         soundPrepare(false);
       soundDialogs();
+      }
     }
     ImGui::End();
     ImGui::PopStyleVar();

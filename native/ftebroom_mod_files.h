@@ -251,7 +251,7 @@ static void modFilesTree(const std::filesystem::path& folder,std::filesystem::pa
       if(soft&&ImGui::IsItemVisible())modFileIcon({start.x+labelOffset,start.y+2*uiScale()},13*uiScale(),entry.first);
       if(ImGui::IsItemClicked()&&!ImGui::IsItemToggledOpen()&&entry.first)navigate=path;
       if(ImGui::IsItemHovered()&&ImGui::IsMouseDoubleClicked(0)&&!entry.first) {
-        if(entityLower(path.extension().u8string())==".rbchar"&&!modFileMember(path))characterOpenFile(path);else if(entityLower(path.extension().u8string())==".lmp")lmpShow(path);else if(modelViewableFile(path))modelEditorShow(modFileModelPath(path));else if(soundFile(path))soundOpen(path);else if(imageFile(path))imageViewerShow(path);else if(entityLower(path.extension().u8string())==".map")modFileOpenMap(path);else if(modFileText(path))modFilesEdit(path);
+        if(soundStudioFile(path))soundStudioOpen(path);else if(entityLower(path.extension().u8string())==".rbchar"&&!modFileMember(path))characterOpenFile(path);else if(entityLower(path.extension().u8string())==".lmp")lmpShow(path);else if(modelViewableFile(path))modelEditorShow(modFileModelPath(path));else if(soundFile(path))soundOpen(path);else if(imageFile(path))imageViewerShow(path);else if(entityLower(path.extension().u8string())==".map")modFileOpenMap(path);else if(modFileText(path))modFilesEdit(path);
       }
       if(entry.first&&expanded){modFilesTree(path,navigate,depth+1,budget);ImGui::TreePop();}ImGui::PopID();
     }
@@ -415,7 +415,7 @@ static void modFilesPanel(const char* status,bool warning) {
           if(visible.GetWidth()>0&&visible.GetHeight()>0)modFilesTestItems[path.generic_u8string()]=visible.GetCenter();
         }
         if(ImGui::IsItemHovered()&&ImGui::IsMouseDoubleClicked(0)&&!directory) {
-          if(entityLower(path.extension().u8string())==".rbchar"&&!modFileMember(path))characterOpenFile(path);else if(entityLower(path.extension().u8string())==".lmp")lmpShow(path);else if(modelViewableFile(path))modelEditorShow(modFileModelPath(path));else if(soundFile(path))soundOpen(path);else if(imageFile(path))imageViewerShow(path);else if(entityLower(path.extension().u8string())==".map")modFileOpenMap(path);else if(modFileText(path))modFilesEdit(path);
+          if(soundStudioFile(path))soundStudioOpen(path);else if(entityLower(path.extension().u8string())==".rbchar"&&!modFileMember(path))characterOpenFile(path);else if(entityLower(path.extension().u8string())==".lmp")lmpShow(path);else if(modelViewableFile(path))modelEditorShow(modFileModelPath(path));else if(soundFile(path))soundOpen(path);else if(imageFile(path))imageViewerShow(path);else if(entityLower(path.extension().u8string())==".map")modFileOpenMap(path);else if(modFileText(path))modFilesEdit(path);
         }
         if(ImGui::IsItemHovered())ImGui::SetTooltip("%s",label.c_str());
         if(ImGui::BeginDragDropSource()){auto value=path.u8string();ImGui::SetDragDropPayload("FTEBROOM_MOD_FILE",value.c_str(),value.size()+1);ImGui::TextUnformatted(label.c_str());ImGui::EndDragDropSource();}
@@ -430,6 +430,7 @@ static void modFilesPanel(const char* status,bool warning) {
           }
           if(directory&&!wadBrowseFolder(path)&&ImGui::MenuItem("New WAD..."))newWadShow(path);
           if(!directory&&modelViewableFile(path)&&ImGui::MenuItem("Open in model editor"))modelEditorShow(modFileModelPath(path));
+          if(!directory&&soundStudioFile(path)&&ImGui::MenuItem("Open in Procedural Sound Studio"))soundStudioOpen(path);
           if(!directory&&modelFile(path)&&ImGui::MenuItem("Open native model inspector"))modelNativeInspectorShow(modFileModelPath(path));
           if(directory&&ImGui::MenuItem("New model here"))bbNew(path);
           if(!directory&&modelFile(path)&&ImGui::MenuItem("Convert..."))modelConverterShow(modFileModelPath(path));
@@ -460,6 +461,7 @@ static void modFilesPanel(const char* status,bool warning) {
       if(ImGui::BeginPopupContextWindow("mod_files_context",ImGuiPopupFlags_MouseButtonRight|ImGuiPopupFlags_NoOpenOverItems)){
         if(ImGui::MenuItem("Create file...",nullptr,false,!wadBrowseFolder(modFilesFolder)))modFilesCreateRequest=true;browserQaItem("files/context-create");
         if(ImGui::MenuItem("New model here"))bbNew(modFilesFolder);
+        if(ImGui::MenuItem("Open Procedural Sound Studio"))soundStudioOpen();
         if(!wadBrowseFolder(modFilesFolder)&&ImGui::MenuItem("New WAD..."))newWadShow(modFilesFolder);
         if(ImGui::MenuItem("Paste",nullptr,false,!modFilesClipboard.empty()))try{modFilesPaste();}catch(const std::exception& e){modFilesError=e.what();}
         if(ImGui::MenuItem("Reload engine resources"))command("fs_restart fresh\nftebroom_assets_ready\n");

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReyondBroom procedural sound source, version 1",
+  "type": "object",
+  "required": ["kind", "schemaVersion", "generatorVersion", "documentId", "name", "seed", "render", "nodes", "connections", "layers"],
+  "properties": {
+    "kind": {"const": "reyondbroom-procedural-sound"},
+    "schemaVersion": {"const": 1},
+    "generatorVersion": {"const": "1.0.0"},
+    "documentId": {"$ref": "#/$defs/id"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 256},
+    "seed": {"$ref": "#/$defs/seed"},
+    "render": {
+      "type": "object",
+      "required": ["durationFrames"],
+      "properties": {
+        "rate": {"enum": [44100, 48000]},
+        "durationFrames": {"type": "integer", "minimum": 1, "maximum": 5760000},
+        "channels": {"const": 2},
+        "gain": {"type": "number", "minimum": 0, "maximum": 4}
+      }
+    },
+    "preset": {
+      "type": "object",
+      "properties": {"id": {"type": "string"}, "version": {"type": "integer", "minimum": 1, "maximum": 65535}}
+    },
+    "nodes": {
+      "type": "array", "minItems": 1, "maxItems": 256,
+      "items": {
+        "type": "object", "required": ["id", "type"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "type": {"enum": ["oscillator","noise","impulse","lfo","envelope","filter","gain","mix","modal","friction","sample","granular","saturate","bitcrush","delay","reverb","compressor","limiter"]},
+          "version": {"const": 1},
+          "parameters": {"type": "object"},
+          "dependency": {"type": "string"},
+          "bypass": {"type": "boolean"},
+          "seedLocked": {"type": "boolean"},
+          "seed": {"$ref": "#/$defs/seed"},
+          "points": {
+            "type": "array", "maxItems": 64,
+            "items": {
+              "type": "object", "required": ["time", "value"],
+              "properties": {
+                "time": {"type": "number", "minimum": 0, "maximum": 120},
+                "value": {"type": "number", "minimum": 0, "maximum": 1},
+                "interpolation": {"enum": ["linear", "exponential", "step"]}
+              }
+            }
+          }
+        }
+      }
+    },
+    "connections": {
+      "type": "array", "maxItems": 1024,
+      "items": {
+        "type": "object", "required": ["from", "to"],
+        "properties": {"from": {"$ref": "#/$defs/id"}, "to": {"$ref": "#/$defs/id"}, "port": {"enum": ["audio","pitch","am","cutoff"]}}
+      }
+    },
+    "layers": {
+      "type": "array", "minItems": 1, "maxItems": 16,
+      "items": {
+        "type": "object", "required": ["id", "outputNode", "durationFrames"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"}, "outputNode": {"$ref": "#/$defs/id"},
+          "name": {"type": "string", "maxLength": 128},
+          "startFrame": {"type": "integer", "minimum": 0},
+          "durationFrames": {"type": "integer", "minimum": 1},
+          "gain": {"type": "number", "minimum": 0, "maximum": 4},
+          "pan": {"type": "number", "minimum": -1, "maximum": 1},
+          "mute": {"type": "boolean"}, "solo": {"type": "boolean"}
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array", "maxItems": 32,
+      "items": {
+        "type": "object", "required": ["id", "uri", "sha256", "license", "provenance", "frames"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "uri": {"type": "string", "minLength": 1, "maxLength": 240},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "license": {"type": "string", "minLength": 1, "maxLength": 128},
+          "provenance": {"type": "string", "minLength": 1, "maxLength": 2048},
+          "mediaType": {"const": "audio/wav"},
+          "frames": {"type": "integer", "minimum": 1},
+          "channels": {"enum": [1, 2]},
+          "rate": {"type": "integer", "minimum": 8000, "maximum": 96000}
+        }
+      }
+    },
+    "macros": {
+      "type": "array", "maxItems": 8,
+      "items": {
+        "type": "object", "required": ["id", "label", "targets"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "label": {"type": "string", "minLength": 1, "maxLength": 64},
+          "unit": {"type": "string", "maxLength": 40},
+          "value": {"$ref": "#/$defs/unitInterval"},
+          "initial": {"$ref": "#/$defs/unitInterval"},
+          "weight": {"$ref": "#/$defs/unitInterval"},
+          "targets": {
+            "type": "array", "minItems": 1, "maxItems": 32,
+            "items": {
+              "type": "object", "required": ["node", "parameter", "min", "max"],
+              "properties": {"node": {"$ref": "#/$defs/id"}, "parameter": {"type": "string"}, "min": {"type": "number"}, "max": {"type": "number"}}
+            }
+          }
+        }
+      }
+    },
+    "loop": {
+      "type": ["object", "null"],
+      "required": ["endFrame"],
+      "properties": {
+        "startFrame": {"type": "integer", "minimum": 0},
+        "endFrame": {"type": "integer", "minimum": 1},
+        "crossfadeFrames": {"type": "integer", "minimum": 0, "maximum": 2400}
+      }
+    },
+    "locks": {"type": "array", "maxItems": 512, "uniqueItems": true, "items": {"type": "string"}},
+    "outputNode": {"type": "string"},
+    "exportProfile": {"enum": ["q1.conservative","q1.retro","q2.classic","q3.classic","hl.goldsrc","fte.baked","author.wav"]},
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "tags": {"type": "array", "maxItems": 32, "items": {"type": "string", "maxLength": 64}},
+        "license": {"type": "string", "maxLength": 128},
+        "provenance": {"type": "string", "maxLength": 2048}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9._-]{1,96}$"},
+    "seed": {"type": "string", "pattern": "^[0-9]{1,20}$"},
+    "unitInterval": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}

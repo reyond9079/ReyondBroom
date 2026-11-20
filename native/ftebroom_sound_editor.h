@@ -11,6 +11,8 @@ static bool soundFile(const std::filesystem::path &p) {
 }
 static bool soundEditorOpen = false, soundPlaying = false, soundTrim = false,
             soundStreamQueued = false;
+static bool soundStudioMode = false;
+static void soundStudioStop();
 static std::filesystem::path soundEditorPath;
 static std::string soundMessage;
 static float soundVolume = 1, soundSpeed = 1, soundStart = 0, soundEnd = 0;
@@ -404,6 +406,8 @@ static void soundOpen(const std::filesystem::path &path) {
     if (s.imports.size() >= 64)
       throw std::runtime_error("Wait for the queued audio imports to finish");
     soundEditorOpen = true;
+    soundStudioMode = false;
+    soundStudioStop();
     s.requestFocus = true;
     s.imports.push_back({path, s.track, s.cursor, s.importAddTrack});
     s.importAddTrack = false;
@@ -876,6 +880,8 @@ static bool soundKeyboardEvent(int key, bool down) {
     return true;
   if (ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId |
                                       ImGuiPopupFlags_AnyPopupLevel))
+    return true;
+  if (soundStudioMode)
     return true;
   soundBindings();
   for (const auto &binding : s.bindings) {

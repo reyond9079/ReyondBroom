@@ -791,6 +791,7 @@ static void assetsMenu()
   actionMenuEntry("Menu/File/New model...","New Model...");
   if(ImGui::MenuItem("Texture Studio..."))textureStudioShow();
   runUiRecordGlobal("Menu/Assets/Texture Studio...");
+  if(ImGui::MenuItem("Procedural Sound Studio..."))soundStudioOpen();
   char material[256]{};
   cvars->GetString("ca_newbrushtexture", material, sizeof material);
   if (textureStudioHasMaterialSource(material)) {

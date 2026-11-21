@@ -220,7 +220,8 @@ inline Plan compile(const Document& d, const Samples& samples = {}, bool allowUn
       layer.order.push_back(i);
       const auto& n=plan.nodes[i].node;
       steps+=uint64_t(l.frames)*(n.type==NodeType::Modal?n.p.count:
-                                n.type==NodeType::Granular?64:1);
+                                n.type==NodeType::Granular?64:
+                                n.type==NodeType::Saturate?8*n.p.oversampling:1);
     }
     plan.layers.push_back(std::move(layer));
   }
@@ -238,6 +239,39 @@ inline double polyBlep(double t,double dt) {
 inline double wrap(double phase) { return phase-std::floor(phase); }
 inline double pulse(double phase,double dt,double duty) {
   return (phase<duty?1.:-1.)+polyBlep(phase,dt)-polyBlep(wrap(phase+1-duty),dt);
+}
+inline double bandLimitedSaw(double phase,double dt) {
+  constexpr int length=2048, levels=10;
+  using Table=std::array<float,length>;
+  static const auto tables=[] {
+    std::array<Table,levels> result{};
+    for (int i=0;i<length;++i) {
+      const double angle=2*pi*i/length;
+      const double recurrence=2*std::cos(angle);
+      double previous=0, current=std::sin(angle), sum=0;
+      int table=0;
+      for (int harmonic=1;harmonic<=(1<<(levels-1));++harmonic) {
+        sum+=current/harmonic;
+        if (harmonic==(1<<table)) result[table++][i]=float(-2*sum/pi);
+        const double next=recurrence*current-previous;
+        previous=current;
+        current=next;
+      }
+    }
+    return result;
+  }();
+  const double limit=.45/dt;
+  int exponent=0;
+  std::frexp(limit,&exponent);
+  const int level=std::clamp(exponent-1,0,levels-1);
+  const double position=phase*length;
+  const int index=int(position);
+  const auto read=[&](int row) {
+    return lerp(tables[row][index],tables[row][(index+1)%length],position-index);
+  };
+  if (!level) return read(0);
+  // Blend only tables whose highest harmonic stays inside the passband.
+  return lerp(read(level-1),read(level),bounded(limit/(1<<level)-1));
 }
 struct Biquad {
   double b0=1,b1=0,b2=0,a1=0,a2=0,z1=0,z2=0;
@@ -272,7 +306,8 @@ struct NodeState {
   Pcg32 rng;
   double phase=0, fmPhase=0, triangle=0, slow=0, hold=0, pink[7]{},
          brown=0, dc=0, previous=0, detector=0, counter=0, gain=1;
-  Biquad filter, oversampleFilter;
+  Biquad filter;
+  std::array<Biquad,4> saturationInput{}, saturationOutput{};
   std::array<Resonator,32> modes{};
   std::array<Grain,64> grains{};
   std::vector<float> delay;
@@ -327,7 +362,15 @@ inline NodeState initialState(const CompiledNode& item,uint64_t seed,int rate) {
   st.rng=Pcg32(splitMix((n.seedLocked?n.seed:seed)^hashId(n.id)^hashId(generatorVersion)),hashId(n.id));
   st.hold=st.rng.bipolar();
   st.filter.setup(p.shape,p.cutoff,p.q,rate,p.index*2);
-  if (n.type==NodeType::Saturate) st.oversampleFilter.setup(Shape::Low,.42*rate,.70710678,rate*p.oversampling);
+  if (n.type==NodeType::Saturate) {
+    const auto stages=st.saturationOutput.size();
+    for (size_t i=0;i<stages;++i) {
+      // Remove interpolation images before shaping and excess harmonics before decimation.
+      const auto q=1./(2*std::cos(pi*(2*i+1)/(4*stages)));
+      st.saturationOutput[i].setup(Shape::Low,.40*rate,q,rate*p.oversampling);
+      if (p.oversampling>1) st.saturationInput[i]=st.saturationOutput[i];
+    }
+  }
   if (n.type==NodeType::Friction) st.filter.setup(Shape::Band,p.cutoff,p.q,rate);
   if (n.type==NodeType::Delay || n.type==NodeType::Reverb) {
     const int taps=n.type==NodeType::Delay?1:4;
@@ -374,7 +417,7 @@ inline double processNode(const CompiledNode& item,NodeState& st,const std::vect
       const double fm=std::min(p.index,std::max(0.,(.45*rate/f-1)/p.ratio-1.));
       y=std::sin(2*pi*phase+fm*std::sin(2*pi*st.fmPhase));
       st.fmPhase=wrap(st.fmPhase+std::min(dt*p.ratio,.45));
-    } else if (p.shape==Shape::Saw) y=2*phase-1-polyBlep(phase,dt);
+    } else if (p.shape==Shape::Saw) y=bandLimitedSaw(phase,dt);
     else if (p.shape==Shape::Pulse) y=pulse(phase,dt,p.duty)-(2*p.duty-1);
     else {
       st.triangle=(1-2*dt)*st.triangle+4*dt*pulse(phase,dt,.5);
@@ -454,7 +497,10 @@ inline double processNode(const CompiledNode& item,NodeState& st,const std::vect
     const auto drive=1+9*p.depth;
     for (int i=1;i<=p.oversampling;++i) {
       const double sample=lerp(st.previous,in,double(i)/p.oversampling);
-      const double shaped=st.oversampleFilter.apply(std::tanh(sample*drive)/std::tanh(drive));
+      double shaped=sample;
+      for (auto& filter:st.saturationInput) shaped=filter.apply(shaped);
+      shaped=std::tanh(shaped*drive)/std::tanh(drive);
+      for (auto& filter:st.saturationOutput) shaped=filter.apply(shaped);
       if (i==p.oversampling) y=lerp(sample,shaped,p.mix);
     }
     st.previous=in;

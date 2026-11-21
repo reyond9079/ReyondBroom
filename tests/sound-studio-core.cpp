@@ -110,6 +110,31 @@ void testSignalFixtures() {
   auto value=[&](size_t frame){ return (*echo.pcm)[frame*2]; };
   check(value(4800)-value(4799)>.34 && std::abs((value(9600)-value(9599))/(value(4800)-value(4799))-.5)<1e-5,
         "Delay length and feedback");
+
+  constexpr double maxAliasPower=1.e-5; // -50 dB relative to the fundamental
+  auto saw=tone(1750);
+  saw.nodes[0].p.shape=Shape::Saw;
+  const auto sawSignal=render(compile(saw));
+  double sawAliasPower=0;
+  for (int harmonic=14;harmonic<40;++harmonic) {
+    const auto folded=std::abs(std::remainder(harmonic*1750.,48000.));
+    if (std::remainder(folded,1750.))
+      sawAliasPower+=spectralPower(*sawSignal.pcm,48000,folded);
+  }
+  check(sawAliasPower < maxAliasPower*spectralPower(*sawSignal.pcm,48000,1750),
+        "Unwanted folded harmonics in saw-tooth fixture");
+
+  auto shaped=tone(7000);
+  Node saturation; saturation.id="saturation"; saturation.type=NodeType::Saturate;
+  saturation.p.depth=.65; saturation.p.oversampling=4; saturation.p.mix=1;
+  shaped.nodes.push_back(saturation);
+  shaped.connections={{"sine","saturation","audio"}};
+  shaped.layers[0].output="saturation";
+  const auto saturated=render(compile(shaped));
+  const double saturatedAlias=spectralPower(*saturated.pcm,48000,1000)+
+                              spectralPower(*saturated.pcm,48000,13000);
+  check(saturatedAlias<maxAliasPower*spectralPower(*saturated.pcm,48000,7000),
+        "Unwanted folded harmonics after saturation");
 }
 void testWave(const fs::path& root) {
   auto d=tone();

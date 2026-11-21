@@ -1256,17 +1256,18 @@ static void soundStudioLibrary() {
     if (match) {
       ImGui::PushID(i);
       const float rowWidth=ImGui::GetContentRegionAvail().x;
+      const auto label=ImGui::GetCursorScreenPos();
       if (ImGui::Selectable("##preset",preset.id==s.doc.preset,0,{0,ImGui::GetTextLineHeight()}))
         soundStudioSelectPreset(i);
       soundStudioTestItem(preset.id.c_str());
       if (ImGui::IsItemVisible()) {
         const auto from=ImGui::GetItemRectMin(), to=ImGui::GetItemRectMax();
         const float chartWidth=std::clamp(rowWidth*.27f,22*uiScale(),74*uiScale());
-        const float textEnd=std::max(from.x,to.x-chartWidth-8*uiScale());
+        const float textEnd=std::max(label.x,to.x-chartWidth-8*uiScale());
         auto* draw=ImGui::GetWindowDrawList();
-        draw->PushClipRect(from,{textEnd,to.y},true);
-        draw->AddText({from.x,from.y+(to.y-from.y-ImGui::GetTextLineHeight())*.5f},
-          ImGui::GetColorU32(ImGuiCol_Text),preset.name.data(),preset.name.data()+preset.name.size());
+        draw->PushClipRect(label,{textEnd,to.y},true);
+        draw->AddText(label,ImGui::GetColorU32(ImGuiCol_Text),
+          preset.name.data(),preset.name.data()+preset.name.size());
         draw->PopClipRect();
         const auto found=s.waveforms.find(size_t(i));
         if (found==s.waveforms.end()) {
@@ -1283,7 +1284,8 @@ static void soundStudioLibrary() {
       }
     }
     if (match && ImGui::IsItemHovered())
-      ImGui::SetTooltip("%s / %s",rbStudio::families[rbStudio::familyIndex(preset)],preset.recipe->loop?"Loop":"One-shot");
+      ImGui::SetTooltip("%s\n%s / %s",preset.name.c_str(),
+        rbStudio::families[rbStudio::familyIndex(preset)],preset.recipe->loop?"Loop":"One-shot");
     if (match && ImGui::BeginPopupContextItem()) {
       if (fav!=s.favourites.end() && ImGui::MenuItem("Remove favourite")) {
         s.favourites.erase(fav);

@@ -3,13 +3,19 @@
 Open **Assets → Procedural Sound Studio**, select **Studio** in
 **Sound editor**, or open an unpacked
 `.rbsound` file from the Mod File Manager. Search the factory library
-and choose a sound. Adjust its macros, render a preview and press
+and choose a sound. The waveform on each factory card shows the preset's
+default render. Adjust its macros, render a preview and press
 **Play**. The preview volume is independent of WAV output. Click the
 waveform to seek, use the zoom slider to inspect the current region
-and drag the loop handles to adjust the source loop.
+and drag the loop handles to adjust the source loop. Open **Layer timeline**
+and drag a layer to change its start time. Press Escape during the drag
+to restore its original position.
 
-**Generate variations** uses the current sound and its locks. Select a
-candidate and choose **Apply selected variation** to edit it. Save an
+**Generate variations** uses the current sound and its locks. Hover over
+a candidate for its seed, peak and RMS. Use **Pin A** and **Pin B** to keep
+the selected candidate or current sound. **Match audition levels** applies
+to comparison playback. Select a candidate and choose
+**Apply selected variation** to edit it. Save an
 editable source with **Save sound**. **Bake WAV into mod** creates a
 content-addressed resource and its manifest in the selected mod.
 

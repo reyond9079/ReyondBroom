@@ -130,6 +130,7 @@ float fb_context_command()
            (profile!=0 && profile!=3 && profile!=4) || cvar("ftebroom_bsp_preview"))return TRUE;
         string name=profile==4?"ambient_generic":"target_speaker";
         string key=profile==4?"message":"noise";
+        float looping=argv(5)=="1";
         vector position=stov(argv(3));
         string path=argv(4),prefix=profile==0?"sound/rb/":"rb/";
         int length=strlen(path);
@@ -150,6 +151,10 @@ float fb_context_command()
         if(fb_selected_entity()>0 && fb_selected_entity()!=previous){
             fb_entity_property("set","origin",fb_context_vector(position));
             fb_entity_property("set",key,path);
+            if(profile==4){
+                fb_entity_property("set","health","8");
+                fb_entity_property("set","spawnflags",looping?"0":"48");
+            }else if(looping) fb_entity_property("set","spawnflags","1");
             fb_tx_commit();
         }else fb_tx_cancel();
         strunzone(path);

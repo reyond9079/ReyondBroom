@@ -25,7 +25,7 @@ inline bool mutableMacro(const Document& d,const Macro& macro) {
   });
 }
 inline std::vector<Document> variations(const Document& parent,const Samples& samples,int count,double intensity,
-                                         Control* control=nullptr) {
+                                         Control* control=nullptr,std::vector<Metrics>* metrics=nullptr) {
   require(count>=1 && count<=64 && inRange(intensity,0,1),"Invalid variation request.");
   auto immutable=parent;
   if (parent.locks.count("pitch")) {
@@ -84,6 +84,7 @@ inline std::vector<Document> variations(const Document& parent,const Samples& sa
       candidate.name=parent.name.substr(0,224)+" - Variant "+std::to_string(i+1);
       candidate.id="variant-"+std::to_string(entropy);
       accepted.push_back(std::move(candidate));
+      if (metrics) metrics->push_back(baked.metrics);
       break;
     }
   }

@@ -16,7 +16,7 @@ inline constexpr Profile profiles[] = {
   {"q1.retro","Quake (8-bit)",11025,1,8,LoopMode::Cue},
   {"q2.classic","Quake II",22050,1,16,LoopMode::Cue},
   {"q3.classic","Quake III Arena",22050,1,16,LoopMode::WholeFile},
-  {"hl.goldsrc","Half-Life",22050,1,16,LoopMode::None},
+  {"hl.goldsrc","Half-Life",22050,1,16,LoopMode::Cue},
   {"fte.baked","FTE",44100,1,16,LoopMode::None},
   {"author.wav","Authoring WAV",48000,2,24,LoopMode::Authoring}
 };

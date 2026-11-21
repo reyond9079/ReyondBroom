@@ -7,10 +7,16 @@
   [Quake II loader](https://github.com/id-Software/Quake-2/blob/master/client/snd_mem.c)
 - Quake III uses mono 16-bit PCM at 22,050 Hz. Loop exports bake the
   selected region as the whole file, for use with the engine's emitter
-  loop settings.
+  loop settings. In the ioquake3/OpenArena test, a trigger stopped a
+  looping speaker with OpenAL. The SDL mixer kept playing it.
   [Quake III loader](https://github.com/id-Software/Quake-III-Arena/blob/master/code/client/snd_mem.c)
-- Half-Life and FTE use mono 16-bit PCM with the rates specified by
-  their profiles. Preview loops remain in the source document.
+- Half-Life uses mono 16-bit PCM at 22,050 Hz and includes cue loop
+  markers for the Steam GoldSrc engine. A newly placed one-shot
+  `ambient_generic` waits for a trigger. A newly placed looping emitter
+  starts with the map.
+  [Half-Life ambient_generic](https://github.com/ValveSoftware/halflife/blob/master/dlls/sound.cpp)
+- FTE uses mono 16-bit PCM at 44,100 Hz. Preview loop settings remain in
+  the source document.
 - Authoring WAV uses stereo 24-bit PCM at 48 kHz.
 
 These profiles describe the emitted file format. Actual in-engine

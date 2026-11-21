@@ -2187,7 +2187,9 @@ static void shutdownEditor()
   soundStudioStop();
   modelCueStop();
   if(soundStudio.control)soundStudio.control->cancelled=true;
+  if(soundStudio.waveformControl)soundStudio.waveformControl->cancelled=true;
   if(soundStudio.job.valid())soundStudio.job.wait();
+  if(soundStudio.waveformJob.valid())soundStudio.waveformJob.wait();
   if(soundStudio.fileJob.valid())soundStudio.fileJob.wait();
   if(modelCues.loading.valid())modelCues.loading.wait();
   if(soundState.control)soundState.control->cancel=true;

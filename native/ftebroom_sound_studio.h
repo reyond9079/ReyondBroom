@@ -11,13 +11,22 @@ struct StudioWork {
   rbStudio::Render rendered;
   std::array<float,64*48> spectrum{};
   std::vector<rbStudio::Document> variants;
+  std::vector<rbStudio::Metrics> variationMetrics;
   std::optional<rbStudio::Document> edited;
   std::optional<std::vector<std::filesystem::path>> userFiles;
   std::filesystem::path path;
   std::string message, bakedRelative;
+  float auditionGain=.25118864f;
   bool timeline=false, audition=false;
 };
 struct StudioPin { rbStudio::Document doc; std::filesystem::path path; float gain=.25118864f; };
+using StudioWaveform=std::array<float,32>;
+struct StudioTransition {
+  rbStudio::Render outgoing;
+  size_t from=0, elapsed=0;
+  float gain=0;
+  bool loop=false;
+};
 struct StudioFileWork {
   std::optional<rbStudio::Document> source;
   std::filesystem::path path;
@@ -33,12 +42,17 @@ struct SoundStudioState {
   std::shared_ptr<rbStudio::Control> control;
   std::future<StudioWork> job;
   std::future<StudioFileWork> fileJob;
+  std::future<std::vector<std::pair<size_t,StudioWaveform>>> waveformJob;
+  std::shared_ptr<rbStudio::Control> waveformControl;
+  std::map<size_t,StudioWaveform> waveforms;
   StudioWork preview;
+  StudioTransition transition;
   SoundImportRequest timelineRequest;
   std::vector<rbStudio::Document> variants;
+  std::vector<rbStudio::Metrics> variationMetrics;
   std::vector<std::string> favourites, recentPresets;
   std::vector<std::filesystem::path> userFiles;
-  std::string message, bakedRelative, savedHash;
+  std::string message, bakedRelative, savedHash, layerDrag;
   bool dirty=false, focused=false, queued=false, playing=false, loop=false, playWhenReady=false;
   bool promptReplace=false, promptClose=false, promptPath=false, savePath=false;
   bool editPending=false, autoPreview=false, promptSample=false, pendingRecovery=false, promptEvent=false;
@@ -46,8 +60,12 @@ struct SoundStudioState {
   enum class AfterSave { None, Replace, Close } afterSave=AfterSave::None;
   int pendingPreset=-1, category=-1, variationCount=8, variant=-1, jobProfile=-1, jobMap=-1, bakedMap=-1;
   int loopHandle=0, waveformZoom=1;
+  int dragStartFrame=0;
+  float dragStartX=0;
+  bool dragWasDirty=false;
   unsigned revision=0, renderRevision=0, previewRevision=0, requestedPreviewRevision=0;
-  float intensity=.45f, previewGain=.25118864f, auditionGain=.25118864f;
+  float intensity=.45f, previewGain=.25118864f;
+  bool matchAuditionLevel=false;
   bool spatialPreview=false, followEmitter=false;
   int emitterId=-1, emitterMap=-1;
   float monitorAzimuth=0, monitorDistance=64;
@@ -59,7 +77,10 @@ struct SoundStudioState {
   int eventFrame=0, eventFrames=30, eventRate=30;
   float eventGain=0,eventPitch=0;
   int libraryMode=0;
-  ~SoundStudioState() { if (control) control->cancelled=true; }
+  ~SoundStudioState() {
+    if (control) control->cancelled=true;
+    if (waveformControl) waveformControl->cancelled=true;
+  }
 };
 static SoundStudioState soundStudio;
 static void soundStudioFinishSave();
@@ -108,6 +129,7 @@ static void soundStudioStop() {
   if (s.queued && soundAPI && s.preview.rendered.rate)
     soundAPI->RawAudio(1836,nullptr,s.preview.rendered.rate,0,2,2,1);
   s.queued=s.playing=false;
+  s.transition={};
   s.playbackFrame=s.playbackGap=0;
 }
 static void soundStudioChanged() {
@@ -144,7 +166,9 @@ static void soundStudioHistory(bool redo) {
 static void soundStudioLoad(rbStudio::Document d,std::filesystem::path p={},bool dirty=false,std::string hash={}) {
   auto& s=soundStudio;
   soundStudioChanged();
-  s.preview={}; s.variants.clear(); s.variant=-1; s.doc=std::move(d); s.path=std::move(p);
+  s.preview={}; s.variants.clear(); s.variationMetrics.clear(); s.variant=-1;
+  s.doc=std::move(d); s.path=std::move(p);
+  s.layerDrag.clear();
   s.loopHandle=0; s.waveformZoom=1;
   s.savedHash=std::move(hash);
   s.undo.clear(); s.redo.clear(); s.committed=s.doc;
@@ -276,6 +300,7 @@ static void soundStudioStart(bool generate=false,bool exportFile=false,bool toTi
                              const StudioPin* audition=nullptr,rbAudio::Id replaceClip=0) {
   auto& s=soundStudio;
   if (s.job.valid() || s.doc.id.empty()) return;
+  if (s.waveformControl) s.waveformControl->cancelled=true;
   try {
     const auto document=audition?audition->doc:s.doc;
     const auto sourcePath=audition?audition->path:s.path;
@@ -296,14 +321,15 @@ static void soundStudioStart(bool generate=false,bool exportFile=false,bool toTi
     s.control=std::make_shared<rbStudio::Control>();
     const auto control=s.control;
     const bool compare=audition!=nullptr;
-    if (compare) { soundStudioStop(); s.auditionGain=audition->gain; s.playWhenReady=true; }
+    const auto auditionGain=compare?audition->gain:0.f;
+    if (compare) s.playWhenReady=true;
     s.message=generate?"Generating variations…":exportFile||toTimeline?"Baking WAV…":"Rendering preview…";
     s.job=std::async(std::launch::async,[=] {
       StudioWork work;
       try {
         const auto samples=rbStudio::resolveSamples(document,sourcePath.parent_path(),control.get());
         if (generate) {
-          work.variants=rbStudio::variations(document,samples,count,intensity,control.get());
+          work.variants=rbStudio::variations(document,samples,count,intensity,control.get(),&work.variationMetrics);
           work.message=std::to_string(work.variants.size())+" of "+std::to_string(count)+" distinct variations.";
         } else {
           work.rendered=rbStudio::render(rbStudio::compile(document,samples),control.get());
@@ -337,6 +363,7 @@ static void soundStudioStart(bool generate=false,bool exportFile=false,bool toTi
           } else {
             soundStudioSpectrum(work,*control);
             work.audition=compare;
+            work.auditionGain=auditionGain;
             work.message=compare?"Audition: "+document.name:"Preview ready.";
           }
         }
@@ -345,7 +372,7 @@ static void soundStudioStart(bool generate=false,bool exportFile=false,bool toTi
       }
       return work;
     });
-  } catch (const std::exception& e) { s.message=e.what(); }
+  } catch (const std::exception& e) { s.playWhenReady=false; s.message=e.what(); }
 }
 static void soundStudioImportSample() {
   auto& s=soundStudio;
@@ -370,6 +397,16 @@ static void soundStudioImportSample() {
       return work;
     });
   } catch (const std::exception& e) { s.message=e.what(); }
+}
+static float soundStudioMonitorGain() {
+  const auto& s=soundStudio;
+  const auto& preview=s.preview;
+  const auto monitor=preview.audition?preview.auditionGain:s.previewGain;
+  if (!std::isfinite(monitor)) return 0;
+  const auto rms=preview.rendered.metrics.rms;
+  const auto matching=preview.audition && s.matchAuditionLevel && rms>0
+    ? std::clamp(.125/rms,.25,4.) : 1.;
+  return float(std::clamp(monitor*matching,0.,1.));
 }
 static void soundStudioPoll() {
   auto& s=soundStudio;
@@ -415,12 +452,28 @@ static void soundStudioPoll() {
       s.message="The Timeline changed during the bake. Send the sound again to use its current state.";
     else soundOpen(result.path,&s.timelineRequest);
   } else if (result.path.empty() && result.rendered.pcm) {
+    StudioTransition transition;
+    if (result.audition && s.playWhenReady && s.playing && s.queued && s.preview.rendered.pcm) {
+      transition.outgoing=s.preview.rendered;
+      transition.loop=s.loop && transition.outgoing.loop.end;
+      const auto remaining=size_t(std::max(0.,s.queueClock-soundStudioPlaybackTime())*transition.outgoing.rate);
+      if (s.cursor>=remaining) transition.from=s.cursor-remaining;
+      else if (transition.loop) {
+        const auto loop=transition.outgoing.loop;
+        const auto span=size_t(loop.end-loop.start);
+        const auto rewind=(remaining+size_t(loop.start)-s.cursor)%span;
+        transition.from=size_t(loop.start)+(span-rewind)%span;
+      }
+      transition.gain=soundStudioMonitorGain();
+    }
     soundStudioStop(); s.preview=std::move(result); s.cursor=0; s.previewRevision=s.revision;
+    s.transition=std::move(transition);
     if (s.playWhenReady && soundStudioMode && soundAPI) { s.queueClock=soundStudioPlaybackTime(); s.playing=true; }
     s.playWhenReady=false;
   } else if (!result.variants.empty()) {
-    s.variants=std::move(result.variants); s.variant=-1;
-  }
+    s.variants=std::move(result.variants);
+    s.variationMetrics=std::move(result.variationMetrics); s.variant=-1;
+  } else s.playWhenReady=false;
 }
 static bool soundStudioSelectedEmitter(int& id,float (&position)[3]) {
   const auto& s=soundStudio;
@@ -482,8 +535,7 @@ static void soundStudioPlayback() {
     s.message="Preview resumed after an audio interruption.";
   }
   std::array<int16_t,16384> block{};
-  const auto monitor=s.preview.audition?s.auditionGain:s.previewGain;
-  const auto gain=std::isfinite(monitor)?std::clamp(monitor,0.f,1.f):0.f;
+  const auto gain=soundStudioMonitorGain();
   const auto azimuth=std::isfinite(s.monitorAzimuth)?s.monitorAzimuth:0.f;
   const auto distance=std::isfinite(s.monitorDistance)?std::max(s.monitorDistance,0.f):0.f;
   const auto direction=std::sin(azimuth*rbStudio::pi/180);
@@ -502,13 +554,30 @@ static void soundStudioPlayback() {
       size_t(std::ceil((now+ahead-s.queueClock)*r.rate))});
     for (size_t i=0;i<count;++i) {
       const auto in=s.cursor*2+2*i;
-      double l=(*r.pcm)[in], rSample=(*r.pcm)[in+1];
+      double l=(*r.pcm)[in]*gain, rSample=(*r.pcm)[in+1]*gain;
+      auto& transition=s.transition;
+      const auto fadeFrames=size_t(r.rate/100);
+      if (s.preview.audition && transition.elapsed<fadeFrames) {
+        const auto fade=double(transition.elapsed)/fadeFrames;
+        l*=fade; rSample*=fade;
+        if (transition.outgoing.pcm) {
+          const auto& old=transition.outgoing;
+          auto frame=transition.from+transition.elapsed*old.rate/r.rate;
+          if (transition.loop && frame>=size_t(old.loop.end))
+            frame=size_t(old.loop.start)+(frame-size_t(old.loop.end))%size_t(old.loop.end-old.loop.start);
+          if (frame<old.pcm->size()/2) {
+            l+=(*old.pcm)[frame*2]*transition.gain*(1-fade);
+            rSample+=(*old.pcm)[frame*2+1]*transition.gain*(1-fade);
+          }
+        }
+        ++transition.elapsed;
+      } else if (transition.outgoing.pcm) transition.outgoing={};
       if (s.spatialPreview || s.followEmitter) {
         const auto mono=(l+rSample)*.5;
         l=mono*left; rSample=mono*right;
       }
-      block[2*i]=int16_t(std::clamp(l*gain,-1.,1.)*32767);
-      block[2*i+1]=int16_t(std::clamp(rSample*gain,-1.,1.)*32767);
+      block[2*i]=int16_t(std::clamp(l,-1.,1.)*32767);
+      block[2*i+1]=int16_t(std::clamp(rSample,-1.,1.)*32767);
     }
     soundAPI->RawAudio(1836,block.data(),r.rate,int(count),2,2,1);
     s.queued=true; s.cursor+=count; s.queueClock+=double(count)/r.rate;
@@ -516,7 +585,7 @@ static void soundStudioPlayback() {
 }
 static void soundStudioTogglePlayback() {
   auto& s=soundStudio;
-  if (s.playing) { soundStudioStop(); return; }
+  if (s.playing || s.playWhenReady) { soundStudioStop(); s.playWhenReady=false; return; }
   if (!soundAPI) return;
   if (!s.preview.rendered.pcm || s.previewRevision!=s.revision || s.preview.audition) {
     if (!s.job.valid()) {
@@ -814,7 +883,7 @@ static void soundStudioDrawPreview() {
       20*std::log10(std::max(1e-6,m.rms)));
   } else ImGui::TextDisabled("Render a preview to see the waveform and spectrum.");
   ImGui::BeginDisabled(!soundAPI);
-  if (ImGui::Button(s.playing?"Stop":"Play")) soundStudioTogglePlayback();
+  if (ImGui::Button(s.playing || s.playWhenReady?"Stop":"Play")) soundStudioTogglePlayback();
   soundStudioTestItem("play");
   ImGui::SameLine(); ImGui::Checkbox("Loop",&s.loop);
   ImGui::SetNextItemWidth(-1);
@@ -840,6 +909,52 @@ static void soundStudioSetDuration(rbStudio::Document& d,int frames) {
   }
   d.frames=frames;
   soundStudioChanged();
+}
+static void soundStudioLayerTimeline() {
+  auto& s=soundStudio;
+  auto& d=s.doc;
+  const bool open=ImGui::TreeNode("Layer timeline");
+  soundStudioTestItem("layer-timeline");
+  if (!open) return;
+  ImGui::TextDisabled("Drag a layer to move it in time.");
+  for (auto& layer:d.layers) {
+    ImGui::PushID(layer.id.c_str());
+    const float width=std::max(1.f,ImGui::GetContentRegionAvail().x);
+    const float height=ImGui::GetFrameHeight();
+    ImGui::InvisibleButton("Layer position",{width,height});
+    const auto origin=ImGui::GetItemRectMin(), end=ImGui::GetItemRectMax();
+    const auto xAt=[&](int frame){ return origin.x+width*float(frame)/d.frames; };
+    float first=xAt(layer.start), last=std::min(end.x,std::max(first+2,xAt(layer.start+layer.frames)));
+    const float mouse=ImGui::GetIO().MousePos.x;
+    if (ImGui::IsItemActivated() && mouse>=first && mouse<=last && layer.frames<d.frames) {
+      soundStudioCommitEdit();
+      s.layerDrag=layer.id; s.dragStartFrame=layer.start; s.dragStartX=mouse; s.dragWasDirty=s.dirty;
+    }
+    if (s.layerDrag==layer.id && ImGui::IsItemActive() && ImGui::IsMouseDragging(0)) {
+      const double delta=std::clamp(double(mouse-s.dragStartX)/width,-1.,1.)*d.frames;
+      const int start=std::clamp(s.dragStartFrame+int(std::llround(delta)),0,d.frames-layer.frames);
+      if (start!=layer.start) {
+        layer.start=start;
+        soundStudioChanged();
+        first=xAt(start); last=std::min(end.x,std::max(first+2,xAt(start+layer.frames)));
+      }
+    }
+    if (ImGui::IsItemHovered())
+      ImGui::SetTooltip("%s, %.3f–%.3f s",layer.name.c_str(),double(layer.start)/d.rate,
+        double(layer.start+layer.frames)/d.rate);
+    if (soundStudioTestActive && ImGui::IsItemVisible())
+      soundStudioTestItems["layer-bar/"+layer.id]={(first+last)*.5f,(origin.y+end.y)*.5f};
+    auto* draw=ImGui::GetWindowDrawList();
+    draw->AddRectFilled(origin,end,ImGui::GetColorU32(ImGuiCol_FrameBg),3);
+    draw->AddRectFilled({first,origin.y},{last,end.y},ImGui::GetColorU32(
+      s.layerDrag==layer.id?ImGuiCol_HeaderActive:ImGuiCol_Header),3);
+    draw->PushClipRect(origin,end,true);
+    draw->AddText({origin.x+ImGui::GetStyle().FramePadding.x,origin.y+ImGui::GetStyle().FramePadding.y},
+      ImGui::GetColorU32(ImGuiCol_Text),layer.name.c_str());
+    draw->PopClipRect();
+    ImGui::PopID();
+  }
+  ImGui::TreePop();
 }
 static void soundStudioDrawParameters() {
   auto& s=soundStudio;
@@ -887,6 +1002,7 @@ static void soundStudioDrawParameters() {
     }
     ImGui::TreePop();
   }
+  soundStudioLayerTimeline();
   for (auto& macro:d.macros) {
     ImGui::PushID(macro.id.c_str());
     float value=float(macro.value);
@@ -979,17 +1095,30 @@ static void soundStudioDrawVariants() {
   for (size_t i=0;i<s.pins.size();++i) {
     auto& pin=s.pins[i];
     ImGui::PushID(int(i));
-    if (ImGui::Button(i?"Pin B":"Pin A")) pin={s.doc,s.path,s.previewGain};
+    if (ImGui::Button(i?"Pin B":"Pin A")) {
+      const auto& selected=s.variant>=0?s.variants[size_t(s.variant)]:s.doc;
+      pin={selected,s.path,s.previewGain};
+    }
+    soundStudioTestItem(i?"pin-b":"pin-a");
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Keep the selected variation or current sound for comparison.");
     ImGui::SameLine();
     ImGui::BeginDisabled(pin.doc.id.empty());
     if (ImGui::Button(i?"Play B":"Play A")) soundStudioStart(false,false,false,&pin);
     ImGui::EndDisabled();
     ImGui::PopID();
   }
+  ImGui::Checkbox("Match audition levels",&s.matchAuditionLevel);
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("Adjust monitor levels for A/B comparison. Export levels stay as saved.");
   for (int i=0;i<int(s.variants.size());++i) {
     ImGui::PushID(i);
     if (ImGui::Selectable(s.variants[size_t(i)].name.c_str(),s.variant==i))
       s.variant=i;
+    if (ImGui::IsItemHovered() && size_t(i)<s.variationMetrics.size()) {
+      const auto& m=s.variationMetrics[size_t(i)];
+      ImGui::SetTooltip("Seed %llu\nRMS %.1f dBFS  Peak %.1f dBFS",
+        static_cast<unsigned long long>(s.variants[size_t(i)].seed),
+        20*std::log10(std::max(1e-6,m.rms)),20*std::log10(std::max(1e-6,m.peak)));
+    }
     ImGui::PopID();
   }
   if (s.variant>=0 && ImGui::Button("Audition selected")) {
@@ -1021,7 +1150,7 @@ static void soundStudioContextEmitter() {
   }
   command(("ftebroom_sound_emitter "+std::to_string(contextPlacement.epoch)+" "+
            std::to_string(contextPlacement.profile)+" "+organizationQuote(point.str())+" "+
-           organizationQuote(value)+"\n").c_str());
+           organizationQuote(value)+(s.doc.loop.end?" 1\n":" 0\n")).c_str());
 }
 static void soundStudioDrawBinding() {
   auto& s=soundStudio;
@@ -1058,6 +1187,31 @@ static void soundStudioDrawBinding() {
     ImGui::TextWrapped("%s",e.what());
   }
 }
+static void soundStudioWaveforms(const std::vector<size_t>& visible) {
+  auto& s=soundStudio;
+  if (s.waveformJob.valid() || visible.empty() || s.job.valid() || s.fileJob.valid() || s.playing) return;
+  const auto control=s.waveformControl=std::make_shared<rbStudio::Control>();
+  s.waveformJob=std::async(std::launch::async,[visible,control] {
+    std::vector<std::pair<size_t,StudioWaveform>> ready;
+    for (const auto index:visible) {
+      if (control->cancelled) break;
+      StudioWaveform waveform{};
+      try {
+        const auto peaks=rbStudio::render(rbStudio::compile(
+          rbStudio::instantiate(rbStudio::presets()[index])),control.get()).peaks;
+        const auto peak=*std::max_element(peaks.begin(),peaks.end());
+        if (peak>0) for (size_t i=0;i<peaks.size();++i) {
+          auto& bucket=waveform[i*waveform.size()/peaks.size()];
+          bucket=std::max(bucket,peaks[i]/peak);
+        }
+      } catch (const std::exception&) {
+        if (control->cancelled) break;
+      }
+      ready.emplace_back(index,waveform);
+    }
+    return ready;
+  });
+}
 static void soundStudioLibrary() {
   auto& s=soundStudio;
   ImGui::SetNextItemWidth(-1);
@@ -1091,14 +1245,43 @@ static void soundStudioLibrary() {
     return;
   }
   int i=0;
+  std::vector<size_t> thumbnails;
   for (const auto& preset:rbStudio::presets()) {
     const auto fav=std::find(s.favourites.begin(),s.favourites.end(),preset.id);
     const bool match=(s.libraryMode!=1 || fav!=s.favourites.end()) &&
       (s.libraryMode!=2 || std::find(s.recentPresets.begin(),s.recentPresets.end(),preset.id)!=s.recentPresets.end()) &&
       (s.category<0 || size_t(s.category)==rbStudio::familyIndex(preset)) &&
-      (query.empty() || entityLower(preset.name).find(query)!=std::string::npos);
-    if (match && ImGui::Selectable(preset.name.c_str(),preset.id==s.doc.preset)) soundStudioSelectPreset(i);
-    if (match && soundStudioTestActive) soundStudioTestItem(preset.id.c_str());
+      (query.empty() || entityLower(preset.name).find(query)!=std::string::npos ||
+       entityLower(rbStudio::families[rbStudio::familyIndex(preset)]).find(query)!=std::string::npos);
+    if (match) {
+      ImGui::PushID(i);
+      const float rowWidth=ImGui::GetContentRegionAvail().x;
+      if (ImGui::Selectable("##preset",preset.id==s.doc.preset,0,{0,ImGui::GetTextLineHeight()}))
+        soundStudioSelectPreset(i);
+      soundStudioTestItem(preset.id.c_str());
+      if (ImGui::IsItemVisible()) {
+        const auto from=ImGui::GetItemRectMin(), to=ImGui::GetItemRectMax();
+        const float chartWidth=std::clamp(rowWidth*.27f,22*uiScale(),74*uiScale());
+        const float textEnd=std::max(from.x,to.x-chartWidth-8*uiScale());
+        auto* draw=ImGui::GetWindowDrawList();
+        draw->PushClipRect(from,{textEnd,to.y},true);
+        draw->AddText({from.x,from.y+(to.y-from.y-ImGui::GetTextLineHeight())*.5f},
+          ImGui::GetColorU32(ImGuiCol_Text),preset.name.data(),preset.name.data()+preset.name.size());
+        draw->PopClipRect();
+        const auto found=s.waveforms.find(size_t(i));
+        if (found==s.waveforms.end()) {
+          if (thumbnails.size()<8) thumbnails.push_back(size_t(i));
+        } else {
+          if (soundStudioTestActive) soundStudioTestItem(("waveform/"+std::string(preset.id)).c_str());
+          const float mid=(from.y+to.y)*.5f, step=chartWidth/found->second.size();
+          for (size_t bin=0;bin<found->second.size();++bin) {
+            const float x=textEnd+3*uiScale()+float(bin)*step;
+            const float h=found->second[bin]*(to.y-from.y)*.42f;
+            if (h>.25f) draw->AddLine({x,mid-h},{x,mid+h},ImGui::GetColorU32(ImGuiCol_PlotLines));
+          }
+        }
+      }
+    }
     if (match && ImGui::IsItemHovered())
       ImGui::SetTooltip("%s / %s",rbStudio::families[rbStudio::familyIndex(preset)],preset.recipe->loop?"Loop":"One-shot");
     if (match && ImGui::BeginPopupContextItem()) {
@@ -1111,9 +1294,11 @@ static void soundStudioLibrary() {
       }
       ImGui::EndPopup();
     }
+    if (match) ImGui::PopID();
     ++i;
   }
   ImGui::EndChild();
+  soundStudioWaveforms(thumbnails);
 }
 static void soundStudioControls() {
   auto& s=soundStudio;
@@ -1258,18 +1443,29 @@ static void soundStudioPanel() {
   if (shortcuts && ctrlHeld && ImGui::IsKeyPressed(ImGuiKey_Z,false))
     soundStudioHistory(shiftHeld);
   if (shortcuts && ImGui::IsKeyPressed(ImGuiKey_Escape,false)) {
-    if (s.editPending || s.loopHandle) {
-      s.doc=s.committed; soundStudioChanged(); s.editPending=false; s.loopHandle=0;
+    if (s.editPending || s.loopHandle || !s.layerDrag.empty()) {
+      const bool dirty=!s.layerDrag.empty()?s.dragWasDirty:s.dirty;
+      s.doc=s.committed; soundStudioChanged(); s.editPending=false; s.loopHandle=0; s.layerDrag.clear();
+      s.dirty=dirty;
     }
     else soundStudioStop();
   }
-  if (!s.loopHandle && !ImGui::IsAnyItemActive()) soundStudioCommitEdit();
+  if (!s.loopHandle && s.layerDrag.empty() && !ImGui::IsAnyItemActive()) soundStudioCommitEdit();
 }
 static void soundStudioTick() {
   auto& s=soundStudio;
   soundStudioPoll();
-  if (s.loopHandle && !ImGui::IsMouseDown(0)) { s.loopHandle=0; soundStudioCommitEdit(); }
-  if (!soundStudioMode) { soundStudioStop(); s.focused=false; s.playWhenReady=false; s.followEmitter=false; return; }
+  if (s.waveformJob.valid() && s.waveformJob.wait_for(std::chrono::seconds(0))==std::future_status::ready) {
+    for (auto& [index,waveform]:s.waveformJob.get()) s.waveforms.emplace(index,waveform);
+    s.waveformControl.reset();
+  }
+  if ((s.loopHandle || !s.layerDrag.empty()) && !ImGui::IsMouseDown(0)) {
+    s.loopHandle=0; s.layerDrag.clear(); soundStudioCommitEdit();
+  }
+  if (!soundStudioMode) {
+    if (s.waveformControl) s.waveformControl->cancelled=true;
+    soundStudioStop(); s.focused=false; s.playWhenReady=false; s.followEmitter=false; return;
+  }
   soundStudioPlayback();
   if (s.scanLibrary && !s.job.valid()) soundStudioScanLibrary();
   auto now=ImGui::GetTime();

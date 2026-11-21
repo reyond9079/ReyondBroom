@@ -50,6 +50,8 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     soundStudioPoll();
     expect(s.preview.rendered.pcm && s.preview.rendered.metrics.rms>0 && s.previewRevision==s.revision,
       "rb22_waveform_from_render");
+    frame();
+    expect(soundStudioTestItems.count("waveform/bolt-driver"),"rb22_factory_card_waveform");
     if (soundStudioTestItems.count("sound-tab")) click("sound-tab");
     expect(click("play") && s.playing,"rb22_native_play_control");
   } else if (action=="rb22edit") {
@@ -62,6 +64,10 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
   } else if (action=="rb22save") {
     soundStudioPoll();
     expect(s.variants.size()==8,"rb22_eight_variations");
+      expect(s.variationMetrics.size()==s.variants.size() &&
+        std::all_of(s.variationMetrics.begin(),s.variationMetrics.end(),[](const auto& metric) {
+          return std::isfinite(metric.rms) && metric.rms>0 && metric.peak>=metric.rms;
+        }),"rb22_variations_have_metrics");
     const auto file=folder/"studio-qa.rbsound";
     savedSeed=s.doc.seed;
     expect(soundStudioSave(file),"rb22_source_save_queued");
@@ -175,6 +181,32 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     expect(s.playing && s.queued && s.message=="Preview resumed after an audio interruption.",
       "rb22_audio_recovers_after_late_frame");
     soundStudioStop();
+  } else if (action=="rb22layers") {
+    auto fixture=s.doc;
+    fixture.layers.front().start=0;
+    fixture.layers.front().frames=fixture.frames/2;
+    const auto layer=fixture.layers.front().id;
+    const auto length=fixture.layers.front().frames;
+    soundStudioLoad(std::move(fixture));
+    frame(); frame();
+    if (soundStudioTestItems.count("sound-tab")) click("sound-tab");
+    const auto key="layer-bar/"+layer;
+    if (!click("layer-timeline") || !soundStudioTestItems.count(key)) {
+      expect(false,"rb22_layer_drag"); return;
+    }
+    const auto pos=soundStudioTestItems.at(key);
+    event(0,0,0,pos.x,pos.y,testW,testH);
+    event(1,mouseKeys[0],0,pos.x,pos.y,testW,testH);
+    frame();
+    event(0,0,0,pos.x+60,pos.y,testW,testH);
+    frame();
+    event(2,mouseKeys[0],0,pos.x+60,pos.y,testW,testH);
+    frame(); frame();
+    expect(s.doc.layers.front().start>0 && s.doc.layers.front().frames==length &&
+      s.undo.size()==1,"rb22_layer_drag");
+    soundStudioHistory(false);
+    expect(s.doc.layers.front().start==0 && s.doc.layers.front().frames==length &&
+      s.undo.empty(),"rb22_layer_drag_undo");
   }
   return;
 }

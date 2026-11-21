@@ -15,6 +15,7 @@ import wave
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = {
+    "variations_have_metrics",
     "tab_opens_studio", "preserves_dirty_timeline", "factory_selection", "render_control",
     "waveform_from_render", "native_play_control", "macro_real_input", "history_records_edit",
     "generate_control", "eight_variations", "source_saved", "source_reopened", "bake_control",
@@ -26,6 +27,7 @@ STORY = {
     "animation_seek_silent", "animation_preview_stream_queued", "animation_close_stops_stream",
     "loop_fixture", "waveform_zoom", "loop_drag", "loop_drag_undo",
     "audio_primes_after_late_frame", "audio_recovers_after_late_frame",
+    "factory_card_waveform", "layer_drag", "layer_drag_undo",
 }
 
 

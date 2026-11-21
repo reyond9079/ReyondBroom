@@ -174,7 +174,15 @@ static void runStartProcess(std::string executable,const std::string& arguments,
   }
   auto line=L"\""+exe+L"\" ";
   if(runStrict){for(const auto& a:ftebroom::profile::parseArguments(arguments)){
-    auto w=runWide(a);line+=L'"';size_t slashes=0;
+    const auto w=runWide(a);
+    // cmd.exe parses the command after /c itself. Quote only arguments that
+    // need it, while keeping whitespace and shell metacharacters protected.
+    if(!w.empty() && w.find_first_of(L" \t\r\n\f\v\"&|<>()^%!")==std::wstring::npos){
+      line+=w;
+      line+=L' ';
+      continue;
+    }
+    line+=L'"';size_t slashes=0;
     for(wchar_t c:w){if(c==L'\\'){++slashes;continue;}if(c==L'"'){line.append(slashes*2+1,L'\\');line+=c;}else{line.append(slashes,L'\\');line+=c;}slashes=0;}
     line.append(slashes*2,L'\\');line+=L"\" ";
   }}else line+=runWide(arguments);

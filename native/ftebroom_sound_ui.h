@@ -2088,8 +2088,7 @@ static void soundPanel() {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,
                         {8 * uiScale(), 6 * uiScale()});
     if (ImGui::Begin("Sound editor", &open,
-                     ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoCollapse |
-                         ImGuiWindowFlags_NoSavedSettings)) {
+                     ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoCollapse)) {
       s.focused = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
       if (soundStudioMode) {
         if (ImGui::Button("Timeline")) {

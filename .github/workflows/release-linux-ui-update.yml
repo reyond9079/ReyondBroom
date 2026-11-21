@@ -670,6 +670,29 @@ jobs:
         python3 scripts/check-texture-studio-release.py --evidence "$RUNNER_TEMP/rb23-evidence" \
           --source "$GITHUB_SHA" --build "$BUILD_HASH" --repository . --publish --publication-authorized \
           --packages "$RUNNER_TEMP/rb23-packages" --version "$VERSION"
+    - name: Verify Procedural Sound Studio acceptance and publication approval
+      shell: bash
+      env:
+        RB22_EVIDENCE_RUN: ${{ inputs.rb22_evidence_run_id }}
+        RB22_OWNER_PUBLIC_KEY: ${{ vars.RB22_OWNER_PUBLIC_KEY }}
+      run: |
+        if [[ ! -f native/soundstudio/rbsound.schema.json ]]; then exit 0; fi
+        [[ "$RB22_EVIDENCE_RUN" =~ ^[0-9]+$ ]]
+        test -n "$RB22_OWNER_PUBLIC_KEY"
+        gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RB22_EVIDENCE_RUN" |
+          jq -e --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            .head_sha == $sha and .head_repository.full_name == $repo and
+            .head_branch == "main" and .status == "completed" and .conclusion == "success"
+          '
+        evidence="$RUNNER_TEMP/rb22-evidence"
+        gh run download "$RB22_EVIDENCE_RUN" --name rb22-release-evidence --dir "$evidence"
+        printf '%s\n' "$RB22_OWNER_PUBLIC_KEY" > "$RUNNER_TEMP/rb22-owner.pem"
+        profiles="$(cat native/soundstudio/wave.h native/soundstudio/binding.h | sha256sum | cut -d' ' -f1)"
+        dependencies="$(sha256sum "$evidence/dependencies.json" | cut -d' ' -f1)"
+        toolchain="$(sha256sum "$evidence/toolchain.json" | cut -d' ' -f1)"
+        python3 scripts/check-sound-studio-gates.py "$evidence" --revision "$GITHUB_SHA" \
+          --profiles "$profiles" --dependencies "$dependencies" --toolchain "$toolchain" \
+          --packages "$BUILD_HASH" --release --owner-key "$RUNNER_TEMP/rb22-owner.pem"
 
   upload-draft:
     needs: verify-rb23-release
@@ -709,29 +732,6 @@ jobs:
         python3 scripts/check-texture-studio-release.py --evidence "$RUNNER_TEMP/rb23-evidence" \
           --source "$GITHUB_SHA" --build "$BUILD_HASH" --repository . --publish --publication-authorized \
           --packages "$RUNNER_TEMP/rb23-packages" --version "$VERSION"
-    - name: Verify Procedural Sound Studio acceptance and publication approval
-      shell: bash
-      env:
-        RB22_EVIDENCE_RUN: ${{ inputs.rb22_evidence_run_id }}
-        RB22_OWNER_PUBLIC_KEY: ${{ vars.RB22_OWNER_PUBLIC_KEY }}
-      run: |
-        if [[ ! -f native/soundstudio/rbsound.schema.json ]]; then exit 0; fi
-        [[ "$RB22_EVIDENCE_RUN" =~ ^[0-9]+$ ]]
-        test -n "$RB22_OWNER_PUBLIC_KEY"
-        gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RB22_EVIDENCE_RUN" |
-          jq -e --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
-            .head_sha == $sha and .head_repository.full_name == $repo and
-            .head_branch == "main" and .status == "completed" and .conclusion == "success"
-          '
-        evidence="$RUNNER_TEMP/rb22-evidence"
-        gh run download "$RB22_EVIDENCE_RUN" --name rb22-release-evidence --dir "$evidence"
-        printf '%s\n' "$RB22_OWNER_PUBLIC_KEY" > "$RUNNER_TEMP/rb22-owner.pem"
-        profiles="$(cat native/soundstudio/wave.h native/soundstudio/binding.h | sha256sum | cut -d' ' -f1)"
-        dependencies="$(sha256sum "$evidence/dependencies.json" | cut -d' ' -f1)"
-        toolchain="$(sha256sum "$evidence/toolchain.json" | cut -d' ' -f1)"
-        python3 scripts/check-sound-studio-gates.py "$evidence" --revision "$GITHUB_SHA" \
-          --profiles "$profiles" --dependencies "$dependencies" --toolchain "$toolchain" \
-          --packages "$BUILD_HASH" --release --owner-key "$RUNNER_TEMP/rb22-owner.pem"
     - name: Create the verified release tag
       shell: bash
       env:

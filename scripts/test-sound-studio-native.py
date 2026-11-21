@@ -68,6 +68,9 @@ def check(runtime, output, width, height, scale=None, theme=None):
         }), encoding="utf-8")
         script = (ROOT / "tests/sound-studio-ui.cfg").read_text()
         script = script.replace("rb22-studio.png", token + ".png")
+        if windows:
+            # Let the default audio device and local map start before sending editor input.
+            script = re.sub(r"(?m)^in (\d+) ", lambda match: f"in {int(match[1]) + 6} ", script)
         required = STORY
     else:
         script = f"in 7 ftebroom_test_desktop rb22layout {scale} {theme}\nin 9 screenshot {token}.png\nin 10 quit force\n"
@@ -91,7 +94,7 @@ def check(runtime, output, width, height, scale=None, theme=None):
     try:
         with (output / "stdout.log").open("wb") as log:
             subprocess.run(cmd, cwd=runtime, env=env, stdout=log, stderr=subprocess.STDOUT,
-                           check=True, timeout=70, **executable)
+                           check=True, timeout=85 if windows and scale is None else 70, **executable)
         log = (output / "stdout.log").read_text(encoding="utf-8", errors="replace")
         if qconsole.is_file():
             console = qconsole.read_bytes()

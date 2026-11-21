@@ -425,7 +425,9 @@ static bool soundStudioSelectedEmitter(int& id,float (&position)[3]) {
   const auto type=fields.find("classname"), origin=fields.find("origin");
   if (binding.entity.empty() || type==fields.end() || type->second!=binding.entity ||
       origin==fields.end()) return false;
-  if (std::sscanf(origin->second.c_str(),"%f %f %f",position,position+1,position+2)!=3) return false;
+  const auto& text=origin->second;
+  const char* value=text.c_str()+(!text.empty() && text.front()=='\'');
+  if (std::sscanf(value,"%f %f %f",position,position+1,position+2)!=3) return false;
   for (auto value:position) if (!std::isfinite(value)) return false;
   id=entityProperties.begin()->first;
   return true;

@@ -148,6 +148,7 @@ float fb_context_command()
         int previous=fb_selected_entity();
         fb_entity_create(name,FALSE,position);
         if(fb_selected_entity()>0 && fb_selected_entity()!=previous){
+            fb_entity_property("set","origin",fb_context_vector(position));
             fb_entity_property("set",key,path);
             fb_tx_commit();
         }else fb_tx_cancel();

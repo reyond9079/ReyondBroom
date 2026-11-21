@@ -94,7 +94,9 @@ static void modelCuePanel(const char* clip,int sequence,int frames,double before
   if (!state.loaded.track.model.empty() && state.root!=modFileRoot()) {
     modelCueStop(); state.enabled=false; state.loaded={};
   }
-  if (ImGui::TreeNode("Animation audio cues")) {
+  const bool expanded=ImGui::TreeNode("Animation audio cues");
+  soundStudioTestItem("model-cues");
+  if (expanded) {
     ImGui::SetNextItemWidth(std::max(100.f,ImGui::GetContentRegionAvail().x-96.f*uiScale()));
     ImGui::InputTextWithHint("##cue-manifest","sound/rb/cue-….rbsoundevents.json",
       state.manifest,sizeof state.manifest);
@@ -108,6 +110,7 @@ static void modelCuePanel(const char* clip,int sequence,int frames,double before
         state.loading=std::async(std::launch::async,modelCueLoad,state.root,std::string(state.manifest));
       } catch (const std::exception& e) { state.message=e.what(); }
     }
+    soundStudioTestItem("model-cues-load");
     ImGui::EndDisabled();
     if (state.loading.valid()) ImGui::TextUnformatted("Loading cue sounds…");
     if (!state.message.empty()) ImGui::TextWrapped("%s",state.message.c_str());

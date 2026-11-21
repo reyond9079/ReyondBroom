@@ -77,12 +77,9 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     if (soundStudioTestItems.count("export-tab")) click("export-tab");
     expect(click("bake"),"rb22_bake_control");
   } else if (action=="rb22send") {
-    auto path=folder/"sound/rb";
-    bool baked=false;
-    if (std::filesystem::is_directory(path))
-      for (const auto& file:std::filesystem::recursive_directory_iterator(path))
-        if (file.path().extension()==".wav") baked|=
-          rbStudio::inspectWave(rbStudio::readBytes(file.path(),128*1024*1024)).rate==22050;
+    const auto path=folder/std::filesystem::u8path(s.bakedRelative);
+    const bool baked=!s.bakedRelative.empty() && std::filesystem::is_regular_file(path) &&
+      rbStudio::inspectWave(rbStudio::readBytes(path,128*1024*1024)).rate==22050;
     expect(baked,"rb22_mod_contains_game_wav");
     soundState.cursor=2400;
     expect(click("timeline-send"),"rb22_send_control");
@@ -118,6 +115,28 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     soundHistory(false);
     expect(p.clips.size()==1 && p.clips.front().source==originalSource && p.sources.size()==1,
       "rb22_update_undo_restores_immutable_source");
+  } else if (action=="rb22cue") {
+    char model[240]{};
+    cvars->GetString("ftebroom_test_cue_model",model,sizeof model);
+    modelViewerLoad(model); modelViewerPlay=false;
+    soundEditorOpen=false;
+    std::snprintf(modelCues.manifest,sizeof modelCues.manifest,"sound/rb/cue.rbsoundevents.json");
+    frame(); frame();
+  } else if (action=="rb22cueload") {
+    expect(cvars->GetFloat("ftebroom_modelviewer_poses")==2,"rb22_animated_model_loaded");
+    expect(click("model-cues") && click("model-cues-load"),"rb22_animation_manifest_control");
+  } else if (action=="rb22cueplay") {
+    expect(modelCues.enabled && modelCues.loaded.samples.size()==1,"rb22_animation_manifest_loaded");
+    const auto duration=cvars->GetFloat("ftebroom_modelviewer_duration");
+    modelViewerClock=duration*.499; modelViewerPlay=false;
+    frame();
+    expect(!modelCues.queued,"rb22_animation_seek_silent");
+    modelViewerPlay=true;
+    frame();
+    expect(modelCues.queued,"rb22_animation_preview_stream_queued");
+    modelViewerOpen=false;
+    frame();
+    expect(!modelCues.queued,"rb22_animation_close_stops_stream");
   }
   return;
 }

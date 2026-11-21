@@ -6,10 +6,12 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import struct
 import subprocess
 import uuid
+import wave
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = {
@@ -20,6 +22,8 @@ STORY = {
     "mod_contains_game_wav", "send_control", "timeline_clip_and_source", "timeline_send_is_one_undo",
     "separate_document_state",
     "update_fixture", "update_control", "update_preserves_timeline_edits", "update_undo_restores_immutable_source",
+    "animated_model_loaded", "animation_manifest_control", "animation_manifest_loaded",
+    "animation_seek_silent", "animation_preview_stream_queued", "animation_close_stops_stream",
 }
 
 
@@ -40,12 +44,29 @@ def check(runtime, output, width, height, scale=None, theme=None):
     if any(c in mod_name for c in '"\r\n;'):
         raise ValueError("The fixture directory name contains an unsupported character.")
     header = f'set ftebroom_test_import_root "{mod_name}"\nset ftebroom_skip_setup 1\n'
+    model = None
     if scale is None:
+        model_key = f"models/qa/{token}.iqm"
+        model = data / model_key
+        model.parent.mkdir(parents=True, exist_ok=True)
+        runpy.run_path(str(ROOT / "tests/make-model33.py"))["write_model"](model)
+        header += f'set ftebroom_test_cue_model "{model_key}"\n'
+        sounds = mod / "sound/rb"
+        sounds.mkdir(parents=True)
+        with wave.open(str(sounds / "cue.wav"), "wb") as fixture:
+            fixture.setparams((1, 2, 22050, 0, "NONE", "not compressed"))
+            fixture.writeframes(struct.pack("<24h", *([256, -256] * 12)) * 442)
+        (sounds / "cue.rbsoundevents.json").write_text(json.dumps({
+            "kind": "reyondbroom-animation-sound-events", "schemaVersion": 1,
+            "model": model_key, "clip": "0", "durationFrames": 2, "framesPerSecond": 5,
+            "events": [{"id": "test-cue", "sound": "sound/rb/cue.wav", "frame": 1,
+                        "timeSeconds": .2, "gainDb": -3, "pitchSemitones": 2, "variantPolicy": "fixed"}],
+        }), encoding="utf-8")
         script = (ROOT / "tests/sound-studio-ui.cfg").read_text()
         script = script.replace("rb22-studio.png", token + ".png")
         required = STORY
     else:
-        script = f"in 4 ftebroom_test_desktop rb22layout {scale} {theme}\nin 6 screenshot {token}.png\nin 7 quit force\n"
+        script = f"in 7 ftebroom_test_desktop rb22layout {scale} {theme}\nin 9 screenshot {token}.png\nin 10 quit force\n"
         required = {"layout_controls_visible"}
     cmd = [engine, "-ftebroom-child-processes", "-nohome", "-noupdates", "-nosound",
            "-window", "-width", str(width), "-height", str(height), "-condebug", "-basedir", runtime,
@@ -66,7 +87,7 @@ def check(runtime, output, width, height, scale=None, theme=None):
     try:
         with (output / "stdout.log").open("wb") as log:
             subprocess.run(cmd, cwd=runtime, env=env, stdout=log, stderr=subprocess.STDOUT,
-                           check=True, timeout=58, **executable)
+                           check=True, timeout=70, **executable)
         log = (output / "stdout.log").read_text(encoding="utf-8", errors="replace")
         if qconsole.is_file():
             console = qconsole.read_bytes()
@@ -89,6 +110,8 @@ def check(runtime, output, width, height, scale=None, theme=None):
         return {"checks": sorted(makes), "status": "PASS"}
     finally:
         config.unlink(missing_ok=True)
+        if model is not None:
+            model.unlink(missing_ok=True)
 
 
 def main():

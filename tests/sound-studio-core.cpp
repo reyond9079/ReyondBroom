@@ -213,6 +213,25 @@ void testStorage(const fs::path& root) {
   bytes.back()^=1;
   writeAtomic(root/"dep.wav",bytes);
   rejects(ErrorCode::Dependency,[&]{resolveSamples(d,root);});
+  const auto& originalSample=hybrid.dependencies.front();
+  const auto replacement=encodeWave(render(compile(tone(650))),profile("q1.conservative"),1);
+  writeAtomic(root/"replacement.wav",replacement.bytes);
+  Control cancelled; cancelled.cancelled=true;
+  rejects(ErrorCode::Cancelled,[&]{
+    relinkSample(hybrid,root,originalSample.id,root/"replacement.wav","CC0-1.0","Synthetic test fixture",&cancelled);
+  });
+  const auto replacementHash=ftebroom::sha256(replacement.bytes);
+  check(!fs::exists(root/"assets"/("wav-"+replacementHash.substr(0,20)+".wav")),"Cancelled relink left a new asset");
+  const auto linked=relinkSample(hybrid,root,originalSample.id,root/"replacement.wav","CC0-1.0","Synthetic test fixture");
+  const auto& linkedSample=linked.dependencies.front();
+  check(linkedSample.id==originalSample.id && linkedSample.sha256==replacementHash && linkedSample.uri!=originalSample.uri,
+    "Relink did not preserve the reference or choose a new content path");
+  const auto originalGraph=writeDocument(hybrid), linkedGraph=writeDocument(linked);
+  check(originalGraph["layers"]==linkedGraph["layers"] && originalGraph["nodes"]==linkedGraph["nodes"],
+    "Relink changed the sample layer or graph");
+  saveDocument(root/"relinked.rbsound",linked);
+  check(resolveSamples(openDocument(root/"relinked.rbsound"),root).size()==1 && resolveSamples(hybrid,root).size()==1,
+    "Relink did not survive a round trip or keep the old sample available");
 }
 void testVariations() {
   auto d=instantiate(presets().front());

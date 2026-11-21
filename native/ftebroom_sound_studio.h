@@ -15,7 +15,7 @@ struct StudioWork {
   std::optional<rbStudio::Document> edited;
   std::optional<std::vector<std::filesystem::path>> userFiles;
   std::filesystem::path path;
-  std::string message, bakedRelative;
+  std::string message, bakedRelative, sampleRelinkNotice;
   float auditionGain=.25118864f;
   bool timeline=false, audition=false;
 };
@@ -59,10 +59,10 @@ struct SoundStudioState {
   std::vector<rbStudio::Metrics> variationMetrics;
   std::vector<std::string> favourites, recentPresets;
   std::vector<std::filesystem::path> userFiles;
-  std::string message, bakedRelative, savedHash, layerDrag;
+  std::string message, bakedRelative, savedHash, layerDrag, relinkSampleId, sampleRelinkNotice;
   bool dirty=false, focused=false, queued=false, playing=false, loop=false, playWhenReady=false;
   bool promptReplace=false, promptClose=false, promptPath=false, savePath=false;
-  bool promptReadOnly=false;
+  bool promptReadOnly=false, promptRelinkNotice=false;
   bool editPending=false, autoPreview=false, promptSample=false, pendingRecovery=false, promptEvent=false;
   bool libraryLoaded=false, scanLibrary=false;
   enum class AfterSave { None, Replace, Close } afterSave=AfterSave::None;
@@ -80,7 +80,7 @@ struct SoundStudioState {
   size_t cursor=0;
   double queueClock=0, playbackFrame=0, playbackGap=0, lastEdit=0, lastRecovery=0;
   char search[128]{}, filename[4096]{};
-  char samplePath[4096]{}, sampleLicense[129]{}, sampleOrigin[1024]{};
+  char samplePath[4096]{}, sampleLicense[129]{}, sampleOrigin[2049]{};
   char eventModel[241]{}, eventClip[97]{}, eventId[97]="sound-cue";
   int eventFrame=0, eventFrames=30, eventRate=30;
   float eventGain=0,eventPitch=0;
@@ -411,16 +411,26 @@ static void soundStudioImportSample() {
     const auto root=s.path.parent_path();
     const auto document=s.doc;
     const std::string license=s.sampleLicense, provenance=s.sampleOrigin;
+    const auto relinkId=s.relinkSampleId;
     s.control=std::make_shared<rbStudio::Control>();
     const auto control=s.control;
     s.renderRevision=s.revision;
     s.jobMod=modFileRoot(); s.jobProfile=gameProfile; s.jobMap=organizationMapEpoch;
-    s.message="Importing sample…";
+    s.message=relinkId.empty()?"Importing sample…":"Relinking sample…";
     s.job=std::async(std::launch::async,[=] {
       StudioWork work;
       try {
-        work.edited=rbStudio::importSample(document,root,source,license,provenance,control.get());
-        work.message="Added an imported sample layer.";
+        if (relinkId.empty()) {
+          work.edited=rbStudio::importSample(document,root,source,license,provenance,control.get());
+          work.message="Added an imported sample layer.";
+        } else {
+          work.edited=rbStudio::relinkSample(document,root,relinkId,source,license,provenance,control.get());
+          const auto old=std::find_if(document.dependencies.begin(),document.dependencies.end(),
+                                     [&](const auto& dep) { return dep.id==relinkId; });
+          const auto& updated=work.edited->dependencies[size_t(old-document.dependencies.begin())];
+          work.message="Sample relinked. Render the sound again.";
+          work.sampleRelinkNotice="Previous SHA-256\n"+old->sha256+"\nCurrent SHA-256\n"+updated.sha256;
+        }
       } catch (const std::exception& e) { work.message=e.what(); }
       return work;
     });
@@ -481,6 +491,10 @@ static void soundStudioPoll() {
     s.doc=std::move(*result.edited);
     soundStudioChanged();
     soundStudioCommitEdit();
+    if (!result.sampleRelinkNotice.empty()) {
+      s.sampleRelinkNotice=std::move(result.sampleRelinkNotice);
+      s.promptRelinkNotice=true;
+    }
   } else if (result.timeline && !result.path.empty()) {
     soundStudioStop();
     if (s.timelineRequest.revision!=soundState.revision)
@@ -752,6 +766,16 @@ static void soundStudioDialogs() {
   if (s.promptClose) { ImGui::OpenPopup("Close procedural sound"); s.promptClose=false; }
   if (s.promptSample) { ImGui::OpenPopup("Import sample"); s.promptSample=false; }
   if (s.promptEvent) { ImGui::OpenPopup("Export animation cue"); s.promptEvent=false; }
+  if (s.promptRelinkNotice) { ImGui::OpenPopup("Sample relinked"); s.promptRelinkNotice=false; }
+  if (ImGui::BeginPopupModal("Sample relinked",nullptr,ImGuiWindowFlags_AlwaysAutoResize)) {
+    ImGui::TextUnformatted("Render the sound again after replacing the sample.");
+    ImGui::TextUnformatted(s.sampleRelinkNotice.c_str());
+    if (ImGui::Button("Close") || ImGui::IsKeyPressed(ImGuiKey_Escape,false)) {
+      ImGui::CloseCurrentPopup();
+      s.sampleRelinkNotice.clear();
+    }
+    ImGui::EndPopup();
+  }
   if (ImGui::BeginPopupModal("Export animation cue",nullptr,ImGuiWindowFlags_AlwaysAutoResize)) {
     ImGui::TextWrapped("Preview cues in the model editor. In game they require an animation handler.");
     ImGui::InputTextWithHint("Model","progs/character.mdl",s.eventModel,sizeof s.eventModel);
@@ -783,11 +807,13 @@ static void soundStudioDialogs() {
     ImGui::EndPopup();
   }
   if (ImGui::BeginPopupModal("Import sample",nullptr,ImGuiWindowFlags_AlwaysAutoResize)) {
-    ImGui::TextUnformatted("Choose a licensed mono or stereo PCM WAV from this mod.");
+    const bool relinking=!s.relinkSampleId.empty();
+    ImGui::TextUnformatted(relinking?"Choose a licensed PCM WAV to replace the linked sample."
+                                    :"Choose a licensed mono or stereo PCM WAV from this mod.");
     ImGui::InputText("WAV file",s.samplePath,sizeof s.samplePath);
     ImGui::InputText("License",s.sampleLicense,sizeof s.sampleLicense);
     ImGui::InputText("Origin",s.sampleOrigin,sizeof s.sampleOrigin);
-    if (ImGui::Button("Import")) { soundStudioImportSample(); ImGui::CloseCurrentPopup(); }
+    if (ImGui::Button(relinking?"Relink":"Import")) { soundStudioImportSample(); ImGui::CloseCurrentPopup(); }
     ImGui::SameLine();
     if (ImGui::Button("Cancel")) ImGui::CloseCurrentPopup();
     ImGui::EndPopup();
@@ -1132,7 +1158,23 @@ static void soundStudioDrawParameters() {
     ImGui::EndDisabled();
   }
   ImGui::BeginDisabled(s.path.empty() || s.job.valid());
-  if (ImGui::Button("Import sample…")) s.promptSample=true;
+  if (ImGui::Button("Import sample…")) { s.relinkSampleId.clear(); s.promptSample=true; }
+  if (!s.doc.dependencies.empty()) {
+    ImGui::SameLine();
+    if (ImGui::Button("Relink sample…")) ImGui::OpenPopup("Choose a linked sample");
+    if (ImGui::BeginPopup("Choose a linked sample")) {
+      for (const auto& dep:s.doc.dependencies) {
+        ImGui::PushID(dep.id.c_str());
+        if (ImGui::Selectable(dep.uri.c_str())) {
+          s.relinkSampleId=dep.id;
+          s.samplePath[0]=s.sampleLicense[0]=s.sampleOrigin[0]='\0';
+          s.promptSample=true;
+        }
+        ImGui::PopID();
+      }
+      ImGui::EndPopup();
+    }
+  }
   ImGui::EndDisabled();
   if (s.path.empty()) ImGui::TextDisabled("Save the sound to add local WAV samples.");
 }

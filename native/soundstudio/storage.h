@@ -134,13 +134,9 @@ inline fs::path childDirectory(const fs::path& root,const fs::path& relative) {
   }
   return directory;
 }
-inline Document importSample(Document d,const fs::path& root,const fs::path& source,
-                             std::string license,std::string provenance,Control* control=nullptr) {
+inline Dependency sampleDependency(std::string_view bytes,std::string license,std::string provenance) {
   require(!license.empty() && license.size()<=128 && !provenance.empty() && provenance.size()<=2048,
           "Enter the sample license and origin.",ErrorCode::Dependency);
-  require(d.nodes.size()<256 && d.layers.size()<16 && d.dependencies.size()<32,
-          "This sound already uses the maximum layers, nodes or dependencies.");
-  auto bytes=readBytes(source,32*1024*1024,ErrorCode::Dependency);
   const auto w=inspectWave(bytes);
   require(w.frames<=w.rate*30,"Import a WAV no longer than 30 seconds.",ErrorCode::Dependency);
   Dependency dep;
@@ -149,6 +145,22 @@ inline Document importSample(Document d,const fs::path& root,const fs::path& sou
   dep.uri="assets/"+dep.id+".wav";
   dep.license=std::move(license); dep.provenance=std::move(provenance);
   dep.frames=w.frames; dep.rate=w.rate; dep.channels=w.channels;
+  return dep;
+}
+inline void storeSampleAsset(const fs::path& root,const Dependency& dep,std::string_view bytes,Control* control) {
+  if (control) control->check();
+  const auto asset=childDirectory(root,"assets")/fs::u8path(dep.uri).filename();
+  if (fs::exists(filesystemAccessPath(asset))) {
+    require(readBytes(dependencyPath(root,dep.uri),32*1024*1024)==bytes,
+      "An unrelated asset already uses the sample destination.",ErrorCode::Io);
+  } else writeAtomic(asset,bytes);
+}
+inline Document importSample(Document d,const fs::path& root,const fs::path& source,
+                             std::string license,std::string provenance,Control* control=nullptr) {
+  require(d.nodes.size()<256 && d.layers.size()<16 && d.dependencies.size()<32,
+          "This sound already uses the maximum layers, nodes or dependencies.");
+  const auto bytes=readBytes(source,32*1024*1024,ErrorCode::Dependency);
+  const auto dep=sampleDependency(bytes,std::move(license),std::move(provenance));
   require(std::none_of(d.dependencies.begin(),d.dependencies.end(),[&](const Dependency& existing) {
     return existing.id==dep.id;
   }),"This sample is already in the sound.");
@@ -156,15 +168,22 @@ inline Document importSample(Document d,const fs::path& root,const fs::path& sou
   Node node;
   node.id=dep.id; node.type=NodeType::Sample; node.dependency=dep.id;
   d.nodes.push_back(node);
-  int duration=std::clamp(int(std::lround(double(w.frames)*d.rate/w.rate)),1,d.frames);
+  const int duration=std::clamp(int(std::lround(double(dep.frames)*d.rate/dep.rate)),1,d.frames);
   d.layers.push_back({node.id,"Imported WAV",node.id,0,duration,.65,0});
   compile(d,{},true);
-  if (control) control->check();
-  const auto asset=childDirectory(root,"assets")/(dep.id+".wav");
-  if (fs::exists(filesystemAccessPath(asset))) {
-    require(readBytes(dependencyPath(root,dep.uri),32*1024*1024)==bytes,
-      "An unrelated asset already uses the sample destination.",ErrorCode::Io);
-  } else writeAtomic(asset,bytes);
+  storeSampleAsset(root,dep,bytes,control);
+  return d;
+}
+inline Document relinkSample(Document d,const fs::path& root,std::string_view id,const fs::path& source,
+                             std::string license,std::string provenance,Control* control=nullptr) {
+  auto dep=std::find_if(d.dependencies.begin(),d.dependencies.end(),[&](const Dependency& item) { return item.id==id; });
+  require(dep!=d.dependencies.end(),"The sample is missing from this document.",ErrorCode::Dependency);
+  const auto bytes=readBytes(source,32*1024*1024,ErrorCode::Dependency);
+  auto replacement=sampleDependency(bytes,std::move(license),std::move(provenance));
+  replacement.id=dep->id;
+  *dep=std::move(replacement);
+  compile(d,{},true);
+  storeSampleAsset(root,*dep,bytes,control);
   return d;
 }
 inline fs::path portableCopy(const Document& document,const fs::path& sourceRoot,const fs::path& destination,

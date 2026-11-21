@@ -28,6 +28,11 @@ layer. The importer stores a content-addressed copy in `assets/`. The
 CLI can relocate the document and its dependencies together with
 `rb-sound portable`.
 
+If a sample is missing or has changed, choose **Relink sample** and
+select the replacement WAV. Studio shows the previous and current
+SHA-256 values. Render again before baking the edited sound. The layer
+keeps its timing and settings, and Undo restores its previous link.
+
 After baking, copy the relative path, assign it to a compatible
 selected emitter or choose **Create → Sound emitter here** in the
 viewport context menu. **Export animation cue** writes a separate

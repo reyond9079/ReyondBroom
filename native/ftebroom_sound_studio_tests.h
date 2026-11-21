@@ -165,6 +165,16 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     expect(s.doc.loop.start>before && s.undo.size()==1,"rb22_loop_drag");
     soundStudioHistory(false);
     expect(s.doc.loop.start==before && s.undo.empty(),"rb22_loop_drag_undo");
+    s.loop=true;
+    s.playing=true;
+    s.queueClock=soundStudioPlaybackTime()-1;
+    soundStudioPlayback();
+    expect(s.playing && s.queued,"rb22_audio_primes_after_late_frame");
+    s.queueClock=soundStudioPlaybackTime()-1;
+    soundStudioPlayback();
+    expect(s.playing && s.queued && s.message=="Preview resumed after an audio interruption.",
+      "rb22_audio_recovers_after_late_frame");
+    soundStudioStop();
   }
   return;
 }

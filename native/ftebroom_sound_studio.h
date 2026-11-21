@@ -100,6 +100,9 @@ static void soundStudioRememberPreset(const std::string& id) {
   if (list.size()>16) list.resize(16);
   soundStudioLibraryPreference("ftebroom_sound_studio_recent",list);
 }
+static double soundStudioPlaybackTime() {
+  return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
 static void soundStudioStop() {
   auto& s=soundStudio;
   if (s.queued && soundAPI && s.preview.rendered.rate)
@@ -412,7 +415,7 @@ static void soundStudioPoll() {
     else soundOpen(result.path,&s.timelineRequest);
   } else if (result.path.empty() && result.rendered.pcm) {
     soundStudioStop(); s.preview=std::move(result); s.cursor=0; s.previewRevision=s.revision;
-    if (s.playWhenReady && soundStudioMode && soundAPI) { s.queueClock=ImGui::GetTime(); s.playing=true; }
+    if (s.playWhenReady && soundStudioMode && soundAPI) { s.queueClock=soundStudioPlaybackTime(); s.playing=true; }
     s.playWhenReady=false;
   } else if (!result.variants.empty()) {
     s.variants=std::move(result.variants); s.variant=-1;
@@ -461,8 +464,17 @@ static void soundStudioPlayback() {
   auto frames=r.pcm->size()/2;
   const bool looping=s.loop && r.loop.end;
   auto end=looping?size_t(r.loop.end):frames;
-  auto now=ImGui::GetTime();
-  if (now-s.queueClock>.25) { soundStudioStop(); s.message="Preview audio underrun."; return; }
+  const double now=soundStudioPlaybackTime();
+  if (s.queued && !looping && s.cursor>=end) {
+    if (now>=s.queueClock+.08) soundStudioStop();
+    return;
+  }
+  if (!s.queued) s.queueClock=now;
+  else if (s.queueClock+.06<now) {
+    soundAPI->RawAudio(1836,nullptr,r.rate,0,2,2,1);
+    s.queueClock=now;
+    s.message="Preview resumed after an audio interruption.";
+  }
   std::array<int16_t,2048> block{};
   const auto monitor=s.preview.audition?s.auditionGain:s.previewGain;
   const auto gain=std::isfinite(monitor)?std::clamp(monitor,0.f,1.f):0.f;
@@ -472,7 +484,7 @@ static void soundStudioPlayback() {
   const auto attenuation=1./(1.+distance/256.);
   const double left=std::sqrt((1-direction)*.5)*attenuation;
   const double right=std::sqrt((1+direction)*.5)*attenuation;
-  for (int queued=0;queued<6 && s.queueClock<now+.06;++queued) {
+  for (int queued=0;queued<8 && s.queueClock<now+.12;++queued) {
     if (s.cursor>=end) {
       if (looping) s.cursor=size_t(r.loop.start);
       else {
@@ -510,7 +522,7 @@ static void soundStudioTogglePlayback() {
   const auto& r=s.preview.rendered;
   const auto end=s.loop && r.loop.end?size_t(r.loop.end):r.pcm->size()/2;
   if (s.cursor>=end) s.cursor=0;
-  s.queueClock=ImGui::GetTime(); s.playing=true;
+  s.queueClock=soundStudioPlaybackTime(); s.playing=true;
 }
 static void soundStudioPathDialog(bool save) {
   auto& s=soundStudio;
@@ -772,7 +784,7 @@ static void soundStudioDrawPreview() {
       const bool resume=s.playing;
       soundStudioStop();
       s.cursor=seek;
-      if (resume) { s.playing=true; s.queueClock=ImGui::GetTime(); }
+      if (resume) { s.playing=true; s.queueClock=soundStudioPlaybackTime(); }
     }
     const auto position=xAt(std::min(s.cursor,frames));
     if (position>=chartMin.x && position<=chartMax.x)

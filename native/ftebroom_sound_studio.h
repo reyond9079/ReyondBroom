@@ -52,7 +52,7 @@ struct SoundStudioState {
   int emitterId=-1, emitterMap=-1;
   float monitorAzimuth=0, monitorDistance=64;
   size_t cursor=0;
-  double queueClock=0, lastEdit=0, lastRecovery=0;
+  double queueClock=0, playbackFrame=0, playbackGap=0, lastEdit=0, lastRecovery=0;
   char search[128]{}, filename[4096]{};
   char samplePath[4096]{}, sampleLicense[129]{}, sampleOrigin[1024]{};
   char eventModel[241]{}, eventClip[97]{}, eventId[97]="sound-cue";
@@ -108,6 +108,7 @@ static void soundStudioStop() {
   if (s.queued && soundAPI && s.preview.rendered.rate)
     soundAPI->RawAudio(1836,nullptr,s.preview.rendered.rate,0,2,2,1);
   s.queued=s.playing=false;
+  s.playbackFrame=s.playbackGap=0;
 }
 static void soundStudioChanged() {
   auto& s=soundStudio;
@@ -465,17 +466,22 @@ static void soundStudioPlayback() {
   const bool looping=s.loop && r.loop.end;
   auto end=looping?size_t(r.loop.end):frames;
   const double now=soundStudioPlaybackTime();
+  if (s.playbackFrame)
+    s.playbackGap=std::max(s.playbackGap*.94,std::min(1.,now-s.playbackFrame));
+  s.playbackFrame=now;
+  // Allow the driver's queue to bridge delayed viewport frames. Decay the
+  // window when the viewport recovers so transport changes stay responsive.
+  const double ahead=std::clamp(.12+3*s.playbackGap,.20,1.4);
   if (s.queued && !looping && s.cursor>=end) {
     if (now>=s.queueClock+.08) soundStudioStop();
     return;
   }
   if (!s.queued) s.queueClock=now;
   else if (s.queueClock+.06<now) {
-    soundAPI->RawAudio(1836,nullptr,r.rate,0,2,2,1);
     s.queueClock=now;
     s.message="Preview resumed after an audio interruption.";
   }
-  std::array<int16_t,2048> block{};
+  std::array<int16_t,16384> block{};
   const auto monitor=s.preview.audition?s.auditionGain:s.previewGain;
   const auto gain=std::isfinite(monitor)?std::clamp(monitor,0.f,1.f):0.f;
   const auto azimuth=std::isfinite(s.monitorAzimuth)?s.monitorAzimuth:0.f;
@@ -484,7 +490,7 @@ static void soundStudioPlayback() {
   const auto attenuation=1./(1.+distance/256.);
   const double left=std::sqrt((1-direction)*.5)*attenuation;
   const double right=std::sqrt((1+direction)*.5)*attenuation;
-  for (int queued=0;queued<8 && s.queueClock<now+.12;++queued) {
+  for (int queued=0;queued<10 && s.queueClock<now+ahead;++queued) {
     if (s.cursor>=end) {
       if (looping) s.cursor=size_t(r.loop.start);
       else {
@@ -492,7 +498,8 @@ static void soundStudioPlayback() {
         return;
       }
     }
-    auto count=std::min(size_t(1024),end-s.cursor);
+    auto count=std::min({block.size()/2,end-s.cursor,
+      size_t(std::ceil((now+ahead-s.queueClock)*r.rate))});
     for (size_t i=0;i<count;++i) {
       const auto in=s.cursor*2+2*i;
       double l=(*r.pcm)[in], rSample=(*r.pcm)[in+1];

@@ -137,6 +137,34 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     modelViewerOpen=false;
     frame();
     expect(!modelCues.queued,"rb22_animation_close_stops_stream");
+  } else if (action=="rb22loop") {
+    const auto& presets=rbStudio::presets();
+    const auto found=std::find_if(presets.begin(),presets.end(),[](const auto& p) {
+      return p.id=="ridge-wind";
+    });
+    if (found==presets.end()) { expect(false,"rb22_loop_fixture"); return; }
+    soundStudioOpen();
+    soundStudioLoad(rbStudio::instantiate(*found));
+    soundStudioStart();
+    expect(s.doc.loop.end>0,"rb22_loop_fixture");
+  } else if (action=="rb22loopedit") {
+    soundStudioPoll(); frame();
+    if (soundStudioTestItems.count("sound-tab")) click("sound-tab");
+    expect(click("waveform-zoom") && s.waveformZoom>1,"rb22_waveform_zoom");
+    s.waveformZoom=1; frame(); frame();
+    if (!soundStudioTestItems.count("loop-start")) { expect(false,"rb22_loop_drag"); return; }
+    const auto position=soundStudioTestItems.at("loop-start");
+    const auto before=s.doc.loop.start;
+    event(0,0,0,position.x,position.y,testW,testH);
+    event(1,mouseKeys[0],0,position.x,position.y,testW,testH);
+    frame();
+    event(0,0,0,position.x+60,position.y,testW,testH);
+    frame();
+    event(2,mouseKeys[0],0,position.x+60,position.y,testW,testH);
+    frame(); frame();
+    expect(s.doc.loop.start>before && s.undo.size()==1,"rb22_loop_drag");
+    soundStudioHistory(false);
+    expect(s.doc.loop.start==before && s.undo.empty(),"rb22_loop_drag_undo");
   }
   return;
 }

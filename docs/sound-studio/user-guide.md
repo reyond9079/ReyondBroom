@@ -1,9 +1,12 @@
 # Use Procedural Sound Studio
 
-Open **Studio** from **Sound editor**, or open an unpacked
+Open **Assets → Procedural Sound Studio**, select **Studio** in
+**Sound editor**, or open an unpacked
 `.rbsound` file from the Mod File Manager. Search the factory library
 and choose a sound. Adjust its macros, render a preview and press
-**Play**. The preview volume is independent of WAV output.
+**Play**. The preview volume is independent of WAV output. Click the
+waveform to seek, use the zoom slider to inspect the current region
+and drag the loop handles to adjust the source loop.
 
 **Generate variations** uses the current sound and its locks. Select a
 candidate and choose **Apply selected variation** to edit it. Save an
@@ -19,6 +22,9 @@ layer. The importer stores a content-addressed copy in `assets/`. The
 CLI can relocate the document and its dependencies together with
 `rb-sound portable`.
 
-After baking, copy the relative path or assign it to an existing
-compatible emitter in the active map. **Export animation cue** creates
-a separate event manifest for a mod's animation handler.
+After baking, copy the relative path, assign it to a compatible
+selected emitter or choose **Create → Sound emitter here** in the
+viewport context menu. **Export animation cue** writes a separate
+event manifest. In the model editor, open **Animation audio cues**
+and load the mod-relative manifest path to preview events during playback.
+In-game animation triggers use the mod's animation handler.

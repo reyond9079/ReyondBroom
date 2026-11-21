@@ -24,6 +24,7 @@ STORY = {
     "update_fixture", "update_control", "update_preserves_timeline_edits", "update_undo_restores_immutable_source",
     "animated_model_loaded", "animation_manifest_control", "animation_manifest_loaded",
     "animation_seek_silent", "animation_preview_stream_queued", "animation_close_stops_stream",
+    "loop_fixture", "waveform_zoom", "loop_drag", "loop_drag_undo",
 }
 
 

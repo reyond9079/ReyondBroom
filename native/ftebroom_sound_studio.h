@@ -45,6 +45,7 @@ struct SoundStudioState {
   bool libraryLoaded=false, scanLibrary=false;
   enum class AfterSave { None, Replace, Close } afterSave=AfterSave::None;
   int pendingPreset=-1, category=-1, variationCount=8, variant=-1, jobProfile=-1, jobMap=-1, bakedMap=-1;
+  int loopHandle=0, waveformZoom=1;
   unsigned revision=0, renderRevision=0, previewRevision=0, requestedPreviewRevision=0;
   float intensity=.45f, previewGain=.25118864f, auditionGain=.25118864f;
   bool spatialPreview=false, followEmitter=false;
@@ -140,6 +141,7 @@ static void soundStudioLoad(rbStudio::Document d,std::filesystem::path p={},bool
   auto& s=soundStudio;
   soundStudioChanged();
   s.preview={}; s.variants.clear(); s.variant=-1; s.doc=std::move(d); s.path=std::move(p);
+  s.loopHandle=0; s.waveformZoom=1;
   s.savedHash=std::move(hash);
   s.undo.clear(); s.redo.clear(); s.committed=s.doc;
   s.dirty=dirty; s.editPending=false; s.message.clear();
@@ -713,27 +715,68 @@ static void soundStudioDrawPreview() {
   auto& s=soundStudio;
   auto& preview=s.preview;
   if (preview.rendered.pcm) {
-    ImGui::PlotHistogram("##Waveform",preview.rendered.peaks.data(),int(preview.rendered.peaks.size()),0,
-                         "Waveform",0.f,1.f,{-1,88*uiScale()});
-    auto chartMin=ImGui::GetItemRectMin(), chartMax=ImGui::GetItemRectMax();
     const auto frames=preview.rendered.pcm->size()/2;
-    const auto xAt=[&](int frame) {return chartMin.x+(chartMax.x-chartMin.x)*float(frame)/frames;};
-    auto* chart=ImGui::GetWindowDrawList();
-    const auto loop=preview.rendered.loop;
-    if (loop.end) {
-      auto color=ImGui::GetColorU32(ImGuiCol_PlotLinesHovered);
-      chart->AddLine({xAt(loop.start),chartMin.y},{xAt(loop.start),chartMax.y},color);
-      chart->AddLine({xAt(loop.end),chartMin.y},{xAt(loop.end),chartMax.y},color);
+    const auto& peaks=preview.rendered.peaks;
+    const size_t columns=peaks.size(), visible=std::max(size_t(1),columns/size_t(s.waveformZoom));
+    if (!s.playing && !s.loopHandle && !s.fileJob.valid()) {
+      ImGui::SetNextItemWidth(-1);
+      ImGui::SliderInt("##Waveform zoom",&s.waveformZoom,1,8,"Waveform zoom: %dx");
+      soundStudioTestItem("waveform-zoom");
     }
-    if (ImGui::IsItemClicked() && s.previewRevision==s.revision) {
-      const auto t=rbStudio::bounded((ImGui::GetIO().MousePos.x-chartMin.x)/(chartMax.x-chartMin.x));
+    const auto cursorBin=std::min(columns-1,s.cursor*columns/frames);
+    const auto first=std::min(columns-visible,cursorBin-std::min(cursorBin,visible/2));
+    const auto start=double(first)*frames/columns;
+    const auto viewFrames=double(visible)*frames/columns;
+    ImGui::PlotHistogram("##Waveform",peaks.data()+first,int(visible),0,
+                         "Waveform",0.f,1.f,{-1,88*uiScale()});
+    const bool clicked=ImGui::IsItemClicked();
+    const auto chartMin=ImGui::GetItemRectMin(), chartMax=ImGui::GetItemRectMax();
+    const auto xAt=[&](size_t frame) {return chartMin.x+(chartMax.x-chartMin.x)*float((frame-start)/viewFrames);};
+    auto* chart=ImGui::GetWindowDrawList();
+    const bool current=s.previewRevision==s.revision;
+    const auto loop=current || s.loopHandle?s.doc.loop:preview.rendered.loop;
+    const auto mouse=ImGui::GetIO().MousePos;
+    const auto seek=std::min(frames-1,size_t(start+viewFrames*
+      rbStudio::bounded((mouse.x-chartMin.x)/std::max(1.f,chartMax.x-chartMin.x))));
+    if (loop.end) {
+      const auto color=ImGui::GetColorU32(ImGuiCol_PlotLinesHovered);
+      for (auto edge:{loop.start,loop.end}) {
+        const auto x=xAt(size_t(edge)), grip=6*uiScale();
+        if (x<chartMin.x-.5f || x>chartMax.x+.5f) continue;
+        chart->AddLine({x,chartMin.y},{x,chartMax.y},color);
+        chart->AddTriangleFilled({x-grip,chartMin.y},{x+grip,chartMin.y},{x,chartMin.y+grip*1.4f},color);
+        if (soundStudioTestActive && current && ImGui::IsItemVisible())
+          soundStudioTestItems[edge==loop.start?"loop-start":"loop-end"]={
+            std::clamp(x,chartMin.x+2,chartMax.x-2),(chartMin.y+chartMax.y)/2};
+        if (current && std::abs(mouse.x-x)<=grip && ImGui::IsItemHovered())
+          ImGui::SetTooltip(edge==loop.start?"Drag loop start":"Drag loop end");
+      }
+      if (clicked && current && !s.fileJob.valid() && !preview.audition) {
+        const auto a=std::abs(mouse.x-xAt(size_t(loop.start))), b=std::abs(mouse.x-xAt(size_t(loop.end)));
+        if (std::min(a,b)<=6*uiScale()) { soundStudioStop(); s.loopHandle=a<=b?1:2; }
+      }
+    }
+    if (s.loopHandle && ImGui::IsMouseDown(0) && !s.fileJob.valid()) {
+      auto& points=s.doc.loop;
+      const int frame=int(seek)+(s.loopHandle==2 && mouse.x>=chartMax.x?1:0);
+      auto& boundary=s.loopHandle==1?points.start:points.end;
+      const int value=s.loopHandle==1?std::clamp(frame,0,points.end-2):
+                                     std::clamp(frame,points.start+2,s.doc.frames);
+      if (value!=boundary) {
+        boundary=value;
+        points.crossfade=std::min(points.crossfade,(points.end-points.start-1)/2);
+        soundStudioChanged();
+      }
+    }
+    if (clicked && current && !s.loopHandle) {
       const bool resume=s.playing;
       soundStudioStop();
-      s.cursor=std::min(frames-1,size_t(t*frames));
+      s.cursor=seek;
       if (resume) { s.playing=true; s.queueClock=ImGui::GetTime(); }
     }
-    const auto position=xAt(int(std::min(s.cursor,frames)));
-    chart->AddLine({position,chartMin.y},{position,chartMax.y},ImGui::GetColorU32(ImGuiCol_Text),1);
+    const auto position=xAt(std::min(s.cursor,frames));
+    if (position>=chartMin.x && position<=chartMax.x)
+      chart->AddLine({position,chartMin.y},{position,chartMax.y},ImGui::GetColorU32(ImGuiCol_Text),1);
     ImGui::TextDisabled("%.2f s / %.2f s",double(s.cursor)/preview.rendered.rate,
       double(frames)/preview.rendered.rate);
     auto from=ImGui::GetCursorScreenPos();
@@ -1196,14 +1239,17 @@ static void soundStudioPanel() {
   if (shortcuts && ctrlHeld && ImGui::IsKeyPressed(ImGuiKey_Z,false))
     soundStudioHistory(shiftHeld);
   if (shortcuts && ImGui::IsKeyPressed(ImGuiKey_Escape,false)) {
-    if (s.editPending) { s.doc=s.committed; soundStudioChanged(); s.editPending=false; }
+    if (s.editPending || s.loopHandle) {
+      s.doc=s.committed; soundStudioChanged(); s.editPending=false; s.loopHandle=0;
+    }
     else soundStudioStop();
   }
-  if (!ImGui::IsAnyItemActive()) soundStudioCommitEdit();
+  if (!s.loopHandle && !ImGui::IsAnyItemActive()) soundStudioCommitEdit();
 }
 static void soundStudioTick() {
   auto& s=soundStudio;
   soundStudioPoll();
+  if (s.loopHandle && !ImGui::IsMouseDown(0)) { s.loopHandle=0; soundStudioCommitEdit(); }
   if (!soundStudioMode) { soundStudioStop(); s.focused=false; s.playWhenReady=false; s.followEmitter=false; return; }
   soundStudioPlayback();
   if (s.scanLibrary && !s.job.valid()) soundStudioScanLibrary();

@@ -26,6 +26,7 @@ p.add_argument('--engine-source', type=Path)
 p.add_argument('--imgui-source', type=Path)
 p.add_argument('--audio-dir', type=Path)
 p.add_argument('--texture-cli', type=Path)
+p.add_argument('--sound-cli', type=Path)
 p.add_argument('--csprogs', type=Path, required=True)
 p.add_argument('--version', required=True)
 p.add_argument('--output', type=Path, required=True)
@@ -115,6 +116,11 @@ shutil.copytree(src / 'runtime/texture-studio', root / 'ftebroom/texture-studio'
 if a.texture_cli:
     destination = root / 'tools' / ('texture-studio.exe' if windows else 'texture-studio')
     shutil.copy2(a.texture_cli, destination)
+    if not windows:
+        destination.chmod(0o755)
+if a.sound_cli:
+    destination = root / 'tools' / ('rb-sound.exe' if windows else 'rb-sound')
+    shutil.copy2(a.sound_cli, destination)
     if not windows:
         destination.chmod(0o755)
 shutil.copytree(src / 'runtime/glsl', root / 'ftebroom/glsl', dirs_exist_ok=True)

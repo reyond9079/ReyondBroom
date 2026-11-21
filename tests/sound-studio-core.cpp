@@ -2,6 +2,7 @@
 #include "../native/soundstudio/presets.h"
 #include "../native/soundstudio/variations.h"
 #include "../native/soundstudio/binding.h"
+#include "../native/soundstudio/events.h"
 #include <iostream>
 
 using namespace ftebroom::soundstudio;
@@ -78,6 +79,38 @@ void testGraph() {
   Control cancel; cancel.cancelled=true;
   rejects(ErrorCode::Cancelled,[&]{ render(compile(d),&cancel); });
 }
+void testSignalFixtures() {
+  const auto d=tone(1000);
+  const auto signal=render(compile(d));
+  const double amplitude=d.gain/std::sqrt(2.);
+  double worst=0;
+  for (int i=128;i<d.frames-128;++i) {
+    const auto expected=amplitude*std::sin(2*pi*i/48.);
+    worst=std::max(worst,std::abs((*signal.pcm)[size_t(i)*2]-expected));
+  }
+  check(signal.pcm->size()==96000 && worst/amplitude<.0001 &&
+        std::abs(signal.metrics.dcLeft)<1e-5,"1 kHz oscillator reference fixture");
+  Biquad low;
+  low.setup(Shape::Low,1000,.70710678,48000);
+  double actual=0;
+  for (int i=0;i<48000;++i) {
+    const auto x=low.apply(std::sin(2*pi*i/48));
+    if (i>=4800) actual+=x*x;
+  }
+  const double gainDb=10*std::log10(actual/43200*2);
+  check(std::abs(gainDb+3.0103)<.05,"Biquad -3 dB frequency");
+  auto delayed=tone();
+  delayed.nodes[0].type=NodeType::Impulse;
+  Node delay; delay.id="delay"; delay.type=NodeType::Delay;
+  delay.p.seconds=.10; delay.p.feedback=.5; delay.p.mix=1;
+  delayed.nodes.push_back(delay);
+  delayed.connections={{"sine","delay","audio"}};
+  delayed.layers[0].output="delay";
+  const auto echo=render(compile(delayed));
+  auto value=[&](size_t frame){ return (*echo.pcm)[frame*2]; };
+  check(value(4800)-value(4799)>.34 && std::abs((value(9600)-value(9599))/(value(4800)-value(4799))-.5)<1e-5,
+        "Delay length and feedback");
+}
 void testWave(const fs::path& root) {
   auto d=tone();
   d.loop={1200,45000,720};
@@ -124,10 +157,12 @@ void testWave(const fs::path& root) {
 void testStorage(const fs::path& root) {
   auto d=tone();
   auto path=root/"check.rbsound";
-  saveDocument(path,d);
+  const auto previous=saveDocument(path,d);
   d.seed=100;
   saveDocument(path,d);
   check(openDocument(path).seed==100 && openDocument(root/"check.rbsound.bak").seed==1,"Backup and atomic save");
+  rejects(ErrorCode::Io,[&]{saveDocument(path,d,previous);});
+  check(openDocument(path).seed==100,"External change guard altered the source");
   check(!restrictedUri("../a.wav") && !restrictedUri("C:/a.wav") && !restrictedUri("a.wav:s"),"Traversal path validation");
   const auto samples=render(compile(tone()));
   auto baked=encodeWave(samples,profile("q1.conservative"),1);
@@ -142,6 +177,9 @@ void testStorage(const fs::path& root) {
   const auto bundled=resolveSamples(packaged,copy.parent_path());
   check(*render(compile(d,loaded)).pcm==*render(compile(packaged,bundled)).pcm,
     "Portable sample package changed the sound");
+  const auto hybrid=importSample(tone(),root,root/"dep.wav","CC0-1.0","Synthetic test fixture");
+  check(hybrid.layers.size()==2 && hybrid.dependencies.size()==1 && !resolveSamples(hybrid,root).empty(),
+    "Imported sample was not attached to a separate layer");
   auto bytes=baked.bytes;
   bytes.back()^=1;
   writeAtomic(root/"dep.wav",bytes);
@@ -164,6 +202,16 @@ void testVariations() {
   }
   for (const auto& macro:d.macros) d.locks.insert(macro.id);
   rejects(ErrorCode::Schema,[&]{variations(d,{},1,.8);});
+}
+void testEvents() {
+  const std::string wav="sound/rb/object/chime.wav";
+  const EventTrack track{"models/fixture.mdl","walk",24,24,{{"left",wav,4},{"right",wav,16}}};
+  const auto restored=readEvents(writeEvents(track));
+  check(eventsCrossed(restored,3,4,true,false).size()==1,"Animation event did not fire when crossed");
+  check(eventsCrossed(restored,4,4,true,false).empty(),"Animation event fired twice");
+  check(eventsCrossed(restored,0,17,false,false).empty(),"Scrubbing fired an animation event");
+  const auto loop=eventsCrossed(restored,14,6,true,true);
+  check(loop.size()==2 && loop[0].id=="right" && loop[1].id=="left","Animation loop order");
 }
 void testProfile(const Document& d,const Render& render,const Profile& p) {
   const auto wav=encodeWave(render,p,d.seed);
@@ -250,9 +298,11 @@ int main(int argc,char** argv) {
     check(seeds>=1 && seeds<=32,"Seed count is outside the test range");
     testDocument();
     testGraph();
+    testSignalFixtures();
     testWave(root);
     testStorage(root);
     testVariations();
+    testEvents();
     const bool full=argc>3 && std::string_view(argv[3])=="--full-acoustics";
     auto evidence=catalogue(seeds,full);
     evidence["status"]="PASS";

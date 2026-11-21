@@ -1,20 +1,30 @@
 # RB-22 implementation status
 
-This branch provides a development build. It is not a release candidate.
-The issue remains open until the acceptance conditions in RB-22 are met.
+This branch provides a development build. RB-22 remains open until the
+technical gates and both owner approvals are complete.
 
 - The published alpha.37 baseline passed the core Timeline suite, 28
   Linux desktop Timeline checks and the three baseline package checksum
   comparisons.
-- The headless Studio suite passed on Linux, including 6,400 factory
-  renders. These results cover basic acoustic bounds and exact
-  duplicates. They do not qualify the game runtimes or the artistic
-  quality of the presets.
-- The Studio workspace can render, compare, save and bake sounds. It
-  reuses the Timeline import transaction for a baked WAV.
-- Advanced editing, emitter and event binding, comprehensive runtime
-  and usability verification, fuzz and stress qualification, and
-  candidate packaging are open.
+- The Studio suite passed on Linux and Windows, including 6,400 factory
+  renders per platform. The extended Linux run checked 89,600 decoded
+  WAV files across two authoring sample rates and seven export profiles.
+- A native editor journey exercised the preview, variation generation,
+  document save and reopen, WAV export and a one-transaction send to
+  Timeline. An extended journey covers replacement of a linked clip's
+  immutable source and preservation of its trim and automation.
+- Digital playback was captured in QuakeSpasm, Yamagi Quake II,
+  ioquake3 with OpenArena assets, GoldSrc Half-Life and FTE. The
+  Half-Life fixture triggered the same 1 kHz WAV from an
+  `ambient_generic` three times. Full packaging, spatial, event and
+  runtime matrices remain open.
+- The short stress suite passed 10,000 constrained graph renders and
+  1,000 pre-cancellation checks. A 2 s render with eight layers took
+  75 ms p95 across 100 measurements on the Intel Core Ultra 7 155H.
+  The timed fuzz and reliability qualification are separate gates.
+- The Studio exports a versioned animation cue for mod gamecode.
+  Model-editor cue playback and target-specific runtime handlers remain
+  open. Candidate usability and packaging evidence remains open.
 - The human acceptance and separate publication approval in RB-22
   apply only after the technical gates have passed for a frozen
   candidate.

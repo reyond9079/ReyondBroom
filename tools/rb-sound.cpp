@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "../native/soundstudio/presets.h"
 #include "../native/soundstudio/storage.h"
+#include "../native/soundstudio/events.h"
 #include <iostream>
 #ifdef _WIN32
 #include <shellapi.h>
@@ -14,6 +15,7 @@ rb-sound render <file> --profile <profile> --output <wav> --report <json>
 rb-sound batch <directory> --seeds <json-array> --profiles all --output <new-directory> --report <json>
 rb-sound verify <wav> --manifest <manifest> --report <json>
 rb-sound portable <file> --output <new-directory> --report <json>
+rb-sound events <manifest> --report <json>
 rb-sound presets [--output <directory>]
 )";
 struct Options {
@@ -34,6 +36,7 @@ Options parse(int argc,char** argv) {
     {"validate",{"--report"}},{"render",{"--profile","--output","--report"}},
     {"batch",{"--profiles","--seeds","--output","--report"}},{"verify",{"--manifest","--report"}},
     {"portable",{"--output","--report"}},
+    {"events",{"--report"}},
     {"presets",{"--output"}}
   };
   auto command=commands.find(o.command);
@@ -146,6 +149,10 @@ Json execute(const Options& o) {
   }
   auto report=o.path("--report");
   protectInput(o.input,report);
+  if (o.command=="events") {
+    const auto track=readEvents(parseJson(readBytes(o.input,256*1024)));
+    return {{"caseCount",track.cues.size()},{"manifest",writeEvents(track)}};
+  }
   if (o.command=="validate") {
     auto d=openDocument(o.input);
     const auto plan=compile(d,resolveSamples(d,o.input.parent_path()));

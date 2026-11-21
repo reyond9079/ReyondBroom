@@ -111,6 +111,57 @@ inline Samples resolveSamples(const Document& d,const fs::path& root,Control* co
   }
   return result;
 }
+inline fs::path childDirectory(const fs::path& root,const fs::path& relative) {
+  require(!relative.empty() && !relative.has_root_path(),"Expected a relative child directory.",ErrorCode::Io);
+  auto directory=fs::canonical(filesystemAccessPath(root));
+  for (const auto& segment:relative) {
+    require(segment!="." && segment!=".." && !segment.empty(),"Invalid staging directory.",ErrorCode::Io);
+    directory/=segment;
+    const auto candidate=filesystemAccessPath(directory);
+    if (!fs::exists(candidate)) fs::create_directory(candidate);
+    const auto status=fs::symlink_status(candidate);
+    require(fs::is_directory(status) && !fs::is_symlink(status),"Directory is missing or redirected.",ErrorCode::Io);
+#ifdef _WIN32
+    const auto attributes=GetFileAttributesW(candidate.c_str());
+    require(attributes!=INVALID_FILE_ATTRIBUTES && !(attributes&FILE_ATTRIBUTE_REPARSE_POINT),
+      "Directory has a Windows reparse point.",ErrorCode::Io);
+#endif
+  }
+  return directory;
+}
+inline Document importSample(Document d,const fs::path& root,const fs::path& source,
+                             std::string license,std::string provenance,Control* control=nullptr) {
+  require(!license.empty() && license.size()<=128 && !provenance.empty() && provenance.size()<=2048,
+          "Enter the sample license and origin.",ErrorCode::Dependency);
+  require(d.nodes.size()<256 && d.layers.size()<16 && d.dependencies.size()<32,
+          "This sound already uses the maximum layers, nodes or dependencies.");
+  auto bytes=readBytes(source,32*1024*1024,ErrorCode::Dependency);
+  const auto w=inspectWave(bytes);
+  require(w.frames<=w.rate*30,"Import a WAV no longer than 30 seconds.",ErrorCode::Dependency);
+  Dependency dep;
+  dep.sha256=sha256(bytes);
+  dep.id="wav-"+dep.sha256.substr(0,20);
+  dep.uri="assets/"+dep.id+".wav";
+  dep.license=std::move(license); dep.provenance=std::move(provenance);
+  dep.frames=w.frames; dep.rate=w.rate; dep.channels=w.channels;
+  require(std::none_of(d.dependencies.begin(),d.dependencies.end(),[&](const Dependency& existing) {
+    return existing.id==dep.id;
+  }),"This sample is already in the sound.");
+  d.dependencies.push_back(dep);
+  Node node;
+  node.id=dep.id; node.type=NodeType::Sample; node.dependency=dep.id;
+  d.nodes.push_back(node);
+  int duration=std::clamp(int(std::lround(double(w.frames)*d.rate/w.rate)),1,d.frames);
+  d.layers.push_back({node.id,"Imported WAV",node.id,0,duration,.65,0});
+  compile(d,{},true);
+  if (control) control->check();
+  const auto asset=childDirectory(root,"assets")/(dep.id+".wav");
+  if (fs::exists(filesystemAccessPath(asset))) {
+    require(readBytes(dependencyPath(root,dep.uri),32*1024*1024)==bytes,
+      "An unrelated asset already uses the sample destination.",ErrorCode::Io);
+  } else writeAtomic(asset,bytes);
+  return d;
+}
 inline fs::path portableCopy(const Document& document,const fs::path& sourceRoot,const fs::path& destination,
                              Control* control=nullptr) {
   compile(document,{},true);

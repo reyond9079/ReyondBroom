@@ -2054,6 +2054,7 @@ static void soundPlayer() {
 static void soundPanel() {
   auto &s = soundState;
   try {
+    if (soundStudioTestActive) soundStudioTestItems.clear();
     soundFinish();
     soundStudioTick();
     if (!soundEditorOpen) {

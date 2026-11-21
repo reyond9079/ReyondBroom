@@ -590,6 +590,7 @@ inline void peakGuard(Pcm& pcm,Metrics& metrics,double ceiling,Control* control=
 }
 inline Render render(const Plan& plan,Control* control=nullptr,unsigned block=256) {
   require(block>=1 && block<=1024,"Invalid block length.");
+  if (control) control->check();
   auto pcm=std::make_shared<Pcm>(size_t(plan.frames)*2);
   uint64_t total=0, done=0;
   for (const auto& layer:plan.layers) total+=layer.layer.frames;

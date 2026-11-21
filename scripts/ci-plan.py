@@ -69,6 +69,7 @@ RULES = [
       'scripts/build-plant*'], {'plants'}),
     (['native/ftebroom_plant*', 'qc/*plant*', 'scripts/*plant*'], {'plant_ui'}),
     (['native/*audio*', 'native/ftebroom_sound*', 'tests/audio*', 'scripts/*audio*'], {'audio'}),
+    (['native/soundstudio/**', 'tests/sound-studio*', 'scripts/*sound-studio*.py', 'tools/rb-sound.cpp'], {'audio'}),
     (['native/ftebroom_model*', 'native/ftebroom_bb*', 'tests/*model*'], {'models'}),
     (['native/character/**', 'runtime/characters/**', 'native/ftebroom_character_editor.h',
       'scripts/test-character-placement.py'], {'character_ui'}),

@@ -57,3 +57,8 @@ Polygon Cut/Spawn and symmetry behavior were studied against UltimateTrenchBroom
   The package includes `texture-studio-sbom.json` with the linked zlib version
   and dependency hashes. stb_image and stb_image_write retain the MIT notice
   in their source headers. zlib retains the license in its source distribution.
+- Procedural Sound Studio uses the existing nlohmann/json dependency. Factory
+  sound recipes and synthetic audio fixtures are original and dedicated under
+  CC0-1.0. The separate C++ implementation and CLI retain their source licenses.
+  Game installations and captured PCM used for local verification are excluded
+  from the distribution.

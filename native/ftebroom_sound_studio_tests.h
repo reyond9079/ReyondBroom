@@ -2,6 +2,8 @@
 if (std::string_view(mode).substr(0,4)=="rb22") {
   const auto folder=std::filesystem::u8path(root);
   if (folder.empty() || !std::filesystem::is_directory(folder)) return;
+  const auto actual=ImGui::GetIO().DisplaySize;
+  testW=actual.x; testH=actual.y;
   auto& s=soundStudio;
   auto click=[&](const char* key) {
     auto item=soundStudioTestItems.find(key);
@@ -15,7 +17,22 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     return true;
   };
   const std::string_view action(mode);
-  if (action=="rb22open") {
+  static rbAudio::Id originalSource=0;
+  if (action=="rb22layout") {
+    char factor[16]{}, theme[16]{};
+    commands->Argv(2,factor,sizeof factor); commands->Argv(3,theme,sizeof theme);
+    recentWindow=false; setupNeeded=false; firstSetupStep=-1;
+    uiScaleChoice=std::clamp(int(std::strtol(factor,nullptr,10)),0,4);
+    uiTheme=std::string_view(theme)=="light"?3:0; uiStyle();
+    auto display=ImGui::GetIO().DisplaySize;
+    testW=display.x; testH=display.y;
+    soundStudioTestActive=true;
+    soundStudioOpen(); frame(); frame();
+    auto* window=ImGui::FindWindowByName("Sound editor");
+    expect(window && window->Size.x<=display.x && window->Size.y<=display.y &&
+      soundStudioTestItems.count("render") && soundStudioTestItems.count("bolt-driver"),
+      "rb22_layout_controls_visible");
+  } else if (action=="rb22open") {
     recentWindow=false; setupNeeded=false; firstSetupStep=-1;
     gameProfile=0; std::snprintf(baseq3,sizeof baseq3,"%s",root);
     soundStudioTestActive=true;
@@ -32,12 +49,14 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     soundStudioPoll();
     expect(s.preview.rendered.pcm && s.preview.rendered.metrics.rms>0 && s.previewRevision==s.revision,
       "rb22_waveform_from_render");
+    if (soundStudioTestItems.count("sound-tab")) click("sound-tab");
     expect(click("play") && s.playing,"rb22_native_play_control");
   } else if (action=="rb22edit") {
     auto before=s.doc.macros.front().value;
     expect(click("macro/weight") && before!=s.doc.macros.front().value,"rb22_macro_real_input");
     soundStudioCommitEdit();
     expect(s.dirty && !s.undo.empty(),"rb22_history_records_edit");
+    if (soundStudioTestItems.count("export-tab")) click("export-tab");
     expect(click("generate"),"rb22_generate_control");
   } else if (action=="rb22save") {
     soundStudioPoll();
@@ -47,6 +66,7 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     expect(soundStudioSave(file) && !s.dirty,"rb22_source_saved");
     soundStudioOpen(file);
     expect(s.doc.seed==seed && s.path==file,"rb22_source_reopened");
+    if (soundStudioTestItems.count("export-tab")) click("export-tab");
     expect(click("bake"),"rb22_bake_control");
   } else if (action=="rb22send") {
     auto path=folder/"sound/rb";
@@ -66,6 +86,30 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     soundHistory(false);
     expect(p.clips.empty() && p.sources.empty(),"rb22_timeline_send_is_one_undo");
     expect(soundStudio.path==folder/"studio-qa.rbsound","rb22_separate_document_state");
+  } else if (action=="rb22update") {
+    auto& p=soundState.project;
+    soundHistory(true);
+    if (p.clips.size()!=1) { expect(false,"rb22_update_fixture"); return; }
+    auto& clip=p.clips.front();
+    clip.db=-3.5f; clip.in=100; clip.out-=100;
+    clip.keys={{1200,-7}};
+    originalSource=clip.source;
+    soundState.selected={clip.id};
+    expect(click("studio-tab") && soundStudioMode,"rb22_update_fixture");
+    if (soundStudioTestItems.count("export-tab")) click("export-tab");
+    ++s.doc.seed;
+    soundStudioChanged();
+    expect(click("timeline-update"),"rb22_update_control");
+  } else if (action=="rb22updated") {
+    soundStudioPoll(); soundFinish();
+    auto& p=soundState.project;
+    expect(p.clips.size()==1 && p.sources.size()==2 && p.clips.front().source!=originalSource &&
+      p.clips.front().at==2400 && p.clips.front().db==-3.5f && p.clips.front().in==100 &&
+      p.clips.front().keys.size()==1 && p.clips.front().keys[0].db==-7,
+      "rb22_update_preserves_timeline_edits");
+    soundHistory(false);
+    expect(p.clips.size()==1 && p.clips.front().source==originalSource && p.sources.size()==1,
+      "rb22_update_undo_restores_immutable_source");
   }
   return;
 }

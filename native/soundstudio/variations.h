@@ -37,7 +37,7 @@ inline std::vector<Document> variations(const Document& parent,const Samples& sa
   }
   const bool reseed=!parent.locks.count("seed") &&
     std::any_of(parent.nodes.begin(),parent.nodes.end(),[](const auto& n) {
-      return !n.seedLocked && (n.type==NodeType::Noise || n.type==NodeType::Oscillator || n.type==NodeType::Friction ||
+      return !n.seedLocked && (n.type==NodeType::Noise || n.type==NodeType::Friction ||
         n.type==NodeType::Granular || n.type==NodeType::Modal ||
         (n.type==NodeType::Lfo && n.p.shape==Shape::SampleHold));
     });
@@ -72,7 +72,12 @@ inline std::vector<Document> variations(const Document& parent,const Samples& sa
         const auto value=macro.value+change;
         macro.value=value<0?-value:value>1?2-value:value;
       }
-      auto plan=compile(candidate,samples);
+      Plan plan;
+      try { plan=compile(candidate,samples); }
+      catch (const Error& error) {
+        if (error.code==ErrorCode::Schema) continue;
+        throw;
+      }
       if (!hashes.insert(signature(plan)+std::to_string(candidate.seed)).second) continue;
       auto baked=render(plan,control);
       if (baked.metrics.rms<.0001 || baked.metrics.rawPeak>1.4 || !addAudio(baked)) continue;

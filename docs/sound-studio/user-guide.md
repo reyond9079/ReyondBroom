@@ -13,3 +13,12 @@ content-addressed resource and its manifest in the selected mod.
 **Send to Timeline** adds a baked source and a clip to the existing
 project. The Timeline action can be undone independently of changes in
 Studio.
+
+Save the source before importing a licensed local PCM WAV as a sample
+layer. The importer stores a content-addressed copy in `assets/`. The
+CLI can relocate the document and its dependencies together with
+`rb-sound portable`.
+
+After baking, copy the relative path or assign it to an existing
+compatible emitter in the active map. **Export animation cue** creates
+a separate event manifest for a mod's animation handler.

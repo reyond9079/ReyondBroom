@@ -201,7 +201,7 @@ inline Document instantiate(const Preset& preset) {
   const auto macro=[&](const char* id,const char* label,std::initializer_list<Target> targets) {
     d.macros.push_back({id,label,"",.5,.5,.65,targets});
   };
-  macro("weight",r.voice==Voice::Chime?"Pitch":"Weight",{{"tone","frequency",f*.77,f*1.23},
+  macro("weight",r.voice==Voice::Chime?"Pitch":"Weight",{{"tone","frequency",std::max(20.,f*.77),f*1.23},
     {"body","amplitude",.85,1.15}});
   macro("colour",r.voice==Voice::Throat?"Formant":"Brightness",{{"colour","cutoff",high*.65,high*1.35},
     {"texture","amplitude",.75,1.25}});

@@ -48,6 +48,7 @@ struct SoundWorkResult {
   rbAudio::Id sourceId = 0, track = 0;
   rbAudio::Frame at = 0;
   bool addTrack = false;
+  rbAudio::Id replaceClip = 0;
   std::string error;
   bool loaded = false;
   std::filesystem::path path;
@@ -57,6 +58,8 @@ struct SoundImportRequest {
   rbAudio::Id track = 0;
   rbAudio::Frame at = 0;
   bool addTrack = false;
+  rbAudio::Id replaceClip = 0;
+  uint64_t revision = 0;
 };
 struct SoundState {
   rbAudio::Project project;
@@ -392,9 +395,12 @@ static void soundImportNext() {
     r.track = request.track;
     r.at = request.at;
     r.addTrack = request.addTrack;
+    r.replaceClip = request.replaceClip;
+    if (request.replaceClip) r.revision = request.revision;
   });
 }
-static void soundOpen(const std::filesystem::path &path) {
+static void soundOpen(const std::filesystem::path &path,
+                      const SoundImportRequest* studioRequest=nullptr) {
   try {
     modFileValidate(path);
     if (!soundFile(path))
@@ -409,7 +415,11 @@ static void soundOpen(const std::filesystem::path &path) {
     soundStudioMode = false;
     soundStudioStop();
     s.requestFocus = true;
-    s.imports.push_back({path, s.track, s.cursor, s.importAddTrack});
+    if (studioRequest) {
+      auto request=*studioRequest;
+      request.path=path;
+      s.imports.push_back(std::move(request));
+    } else s.imports.push_back({path, s.track, s.cursor, s.importAddTrack});
     s.importAddTrack = false;
     soundImportNext();
   } catch (const std::exception &e) {
@@ -656,6 +666,25 @@ static void soundFinish() {
     return;
   }
   if (result.kind == SoundWorkResult::Import) {
+    if (result.replaceClip) {
+      if (result.revision!=s.revision || !s.project.clip(result.replaceClip)) {
+        soundMessage="The Timeline changed. Select the clip and update its source again.";
+        return;
+      }
+      soundApply("Update procedural source", [&] {
+        auto* clip=s.project.clip(result.replaceClip);
+        if (!s.project.editable(*clip) || result.source.length()<clip->out)
+          throw std::runtime_error("Unlock the track and use a sound long enough for the existing trim.");
+        const auto source=s.project.addSource(std::move(result.source));
+        clip->source=source;
+        s.project.validate();
+        s.source=source;
+        s.selected={clip->id};
+        s.revealSource=source;
+        soundMessage="Updated the selected clip's source.";
+      });
+      return;
+    }
     soundApply("Import audio", [&] {
       auto sid = s.project.addSource(std::move(result.source));
       auto tid = result.track;

@@ -823,6 +823,7 @@ static void soundStudioDialogs() {
       ImGui::CloseCurrentPopup();
       soundStudioFinishReplace();
     }
+    soundStudioTestItem("replace-discard");
     ImGui::SameLine();
     if (ImGui::Button("Keep editing")) {
       s.afterSave=SoundStudioState::AfterSave::None;

@@ -220,7 +220,9 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     const auto file=folder/"future.rbsound";
     rbStudio::writeAtomic(file,fixture.dump(2)+"\n");
     soundStudioOpen(file);
-    expect(s.fileJob.valid(),"rb22_future_source_open_queued");
+    frame(); frame();
+    expect(s.dirty && click("replace-discard") && (s.fileJob.valid() || s.readOnlySource),
+      "rb22_future_source_open_queued");
   } else if (action=="rb22futurecheck") {
     const auto file=folder/"future.rbsound";
     const auto before=rbStudio::readBytes(file,rbStudio::documentLimit);
@@ -229,7 +231,7 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     frame(); frame();
     expect(s.readOnlySource && s.readOnlySource->path==file && s.readOnlySource->text==before &&
       soundStudioTestItems.count("future-source"),"rb22_future_source_visible_read_only");
-    expect(click("future-close") && !s.readOnlySource && s.path==activePath &&
+    expect(click("future-close") && !s.readOnlySource && s.dirty && s.path==activePath &&
       activePath!=file && rbStudio::writeDocument(s.doc)==document &&
       rbStudio::readBytes(file,rbStudio::documentLimit)==before,"rb22_future_source_close_preserves_documents");
   }

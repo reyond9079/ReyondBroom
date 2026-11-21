@@ -28,6 +28,7 @@ STORY = {
     "loop_fixture", "waveform_zoom", "loop_drag", "loop_drag_undo",
     "audio_primes_after_late_frame", "audio_recovers_after_late_frame",
     "factory_card_waveform", "layer_drag", "layer_drag_undo", "escape_cancels_pending_preview",
+    "future_source_open_queued", "future_source_visible_read_only", "future_source_close_preserves_documents",
 }
 
 

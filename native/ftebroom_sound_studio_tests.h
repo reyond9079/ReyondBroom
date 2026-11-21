@@ -213,6 +213,25 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     ImGui::GetIO().AddKeyEvent(ImGuiKey_Escape,false);
     frame();
     expect(!s.playWhenReady && !s.playing,"rb22_escape_cancels_pending_preview");
+  } else if (action=="rb22future") {
+    auto fixture=rbStudio::writeDocument(s.doc);
+    fixture["schemaVersion"]=2;
+    fixture["futureSetting"]="Preserve this field";
+    const auto file=folder/"future.rbsound";
+    rbStudio::writeAtomic(file,fixture.dump(2)+"\n");
+    soundStudioOpen(file);
+    expect(s.fileJob.valid(),"rb22_future_source_open_queued");
+  } else if (action=="rb22futurecheck") {
+    const auto file=folder/"future.rbsound";
+    const auto before=rbStudio::readBytes(file,rbStudio::documentLimit);
+    const auto document=rbStudio::writeDocument(s.doc);
+    const auto activePath=s.path;
+    frame(); frame();
+    expect(s.readOnlySource && s.readOnlySource->path==file && s.readOnlySource->text==before &&
+      soundStudioTestItems.count("future-source"),"rb22_future_source_visible_read_only");
+    expect(click("future-close") && !s.readOnlySource && s.path==activePath &&
+      activePath!=file && rbStudio::writeDocument(s.doc)==document &&
+      rbStudio::readBytes(file,rbStudio::documentLimit)==before,"rb22_future_source_close_preserves_documents");
   }
   return;
 }

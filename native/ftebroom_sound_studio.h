@@ -27,8 +27,14 @@ struct StudioTransition {
   float gain=0;
   bool loop=false;
 };
+struct StudioReadOnlySource {
+  std::filesystem::path path;
+  std::string text;
+  bool truncated=false;
+};
 struct StudioFileWork {
   std::optional<rbStudio::Document> source;
+  std::optional<StudioReadOnlySource> readOnlySource;
   std::filesystem::path path;
   std::string hash;
   bool recovered=false,autosaved=false;
@@ -42,6 +48,7 @@ struct SoundStudioState {
   std::shared_ptr<rbStudio::Control> control;
   std::future<StudioWork> job;
   std::future<StudioFileWork> fileJob;
+  std::optional<StudioReadOnlySource> readOnlySource;
   std::future<std::vector<std::pair<size_t,StudioWaveform>>> waveformJob;
   std::shared_ptr<rbStudio::Control> waveformControl;
   std::map<size_t,StudioWaveform> waveforms;
@@ -55,6 +62,7 @@ struct SoundStudioState {
   std::string message, bakedRelative, savedHash, layerDrag;
   bool dirty=false, focused=false, queued=false, playing=false, loop=false, playWhenReady=false;
   bool promptReplace=false, promptClose=false, promptPath=false, savePath=false;
+  bool promptReadOnly=false;
   bool editPending=false, autoPreview=false, promptSample=false, pendingRecovery=false, promptEvent=false;
   bool libraryLoaded=false, scanLibrary=false;
   enum class AfterSave { None, Replace, Close } afterSave=AfterSave::None;
@@ -207,7 +215,27 @@ static void soundStudioReadSource(const std::filesystem::path& path,bool recover
         work.hash=j.at("fileSha256").get<std::string>();
         work.recovered=true;
       } else {
-        work.source=rbStudio::openDocument(path,&work.hash);
+        auto bytes=rbStudio::readBytes(path,rbStudio::documentLimit);
+        const auto json=rbStudio::parseJson(bytes);
+        const auto schema=json.find("schemaVersion");
+        const auto generator=json.find("generatorVersion");
+        if (json.is_object() && json.contains("kind") && json.at("kind")==rbStudio::kind &&
+            schema!=json.end() && schema->is_number_integer() && *schema>=1 &&
+            generator!=json.end() && generator->is_string() &&
+            (*schema>1 || *generator!=rbStudio::generatorVersion)) {
+          constexpr size_t limit=64*1024;
+          const bool truncated=bytes.size()>limit;
+          if (truncated) {
+            size_t end=limit;
+            while ((static_cast<unsigned char>(bytes[end])&0xc0)==0x80) --end;
+            bytes.resize(end);
+          }
+          work.readOnlySource=StudioReadOnlySource{path,std::move(bytes),truncated};
+          return work;
+        }
+        work.source=rbStudio::readDocument(json);
+        rbStudio::compile(*work.source,{},true);
+        work.hash=ftebroom::sha256(bytes);
         work.path=path;
       }
       return work;
@@ -416,6 +444,13 @@ static void soundStudioPoll() {
       if (file.source) {
         soundStudioLoad(std::move(*file.source),std::move(file.path),file.recovered,std::move(file.hash));
         s.message=file.recovered?"Recovered unsaved procedural edits.":"Procedural sound opened.";
+      } else if (file.readOnlySource) {
+        soundStudioStop();
+        if (s.control) s.control->cancelled=true;
+        s.playWhenReady=false;
+        s.readOnlySource=std::move(file.readOnlySource);
+        s.promptReadOnly=true;
+        s.message.clear();
       } else if (!file.autosaved) {
         s.savedHash=std::move(file.hash); s.path=std::move(file.path); s.dirty=false;
         s.message="Procedural sound saved.";
@@ -688,6 +723,27 @@ static void soundStudioSelectPreset(int i) {
 }
 static void soundStudioDialogs() {
   auto& s=soundStudio;
+  if (s.promptReadOnly) { ImGui::OpenPopup("Read-only procedural source"); s.promptReadOnly=false; }
+  if (s.readOnlySource && ImGui::BeginPopupModal("Read-only procedural source",nullptr,ImGuiWindowFlags_AlwaysAutoResize)) {
+    auto& file=*s.readOnlySource;
+    const auto display=ImGui::GetIO().DisplaySize;
+    const float width=std::min(620*uiScale(),display.x*.8f);
+    ImGui::PushTextWrapPos(ImGui::GetCursorPosX()+width);
+    ImGui::TextUnformatted(file.path.filename().u8string().c_str());
+    ImGui::TextUnformatted("This file uses a different sound format version. Open it with a compatible ReyondBroom version to edit or render it.");
+    if (file.truncated) ImGui::TextUnformatted("Showing the first 64 KiB of the source file.");
+    ImGui::PopTextWrapPos();
+    ImGui::InputTextMultiline("##read-only-source",file.text.data(),file.text.size()+1,
+                             {width,std::min(270*uiScale(),display.y*.45f)},ImGuiInputTextFlags_ReadOnly);
+    soundStudioTestItem("future-source");
+    const bool close=ImGui::Button("Close") || ImGui::IsKeyPressed(ImGuiKey_Escape,false);
+    soundStudioTestItem("future-close");
+    if (close) {
+      ImGui::CloseCurrentPopup();
+      s.readOnlySource.reset();
+    }
+    ImGui::EndPopup();
+  }
   if (s.promptPath) { ImGui::OpenPopup("Procedural sound file"); s.promptPath=false; }
   if (s.promptReplace) { ImGui::OpenPopup("Replace procedural sound"); s.promptReplace=false; }
   if (s.promptClose) { ImGui::OpenPopup("Close procedural sound"); s.promptClose=false; }
@@ -1474,6 +1530,7 @@ static void soundStudioTick() {
     if (s.waveformControl) s.waveformControl->cancelled=true;
     soundStudioStop(); s.focused=false; s.playWhenReady=false; s.followEmitter=false; return;
   }
+  if (s.readOnlySource) return;
   soundStudioPlayback();
   if (s.scanLibrary && !s.job.valid()) soundStudioScanLibrary();
   auto now=ImGui::GetTime();

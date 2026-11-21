@@ -6,7 +6,9 @@
 string. Stable identifiers use lowercase ASCII. The format schema is
 in `native/soundstudio/rbsound.schema.json`. The compiler also checks
 port types, topology, interval relationships, duplicate identifiers and
-cross-document budgets. It refuses a future generator or schema version.
+cross-document budgets. The editor opens an unrecognized schema or generator
+version in a read-only source viewer. Rendering and saving require the
+matching format version. Opening the viewer preserves the active document.
 
 PCM samples referenced by a document must be WAV files inside the
 document directory. Relocation requires keeping the relative path to

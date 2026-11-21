@@ -1304,6 +1304,7 @@ static void panel(float w, float h)
     textureFolderPanel();prefabPanel();
   } else {
     modFilesVisible=false;
+    modelCueStop();
     if (soundStudio.playing || soundStudio.queued) soundStudioStop();
     if (soundStudio.control) soundStudio.control->cancelled=true;
     soundStudio.playWhenReady=false;
@@ -2184,6 +2185,11 @@ static void shutdownEditor()
   textureFolderCancel=true;if(textureFolderJob.valid())textureFolderJob.wait();
   soundStop();
   soundStudioStop();
+  modelCueStop();
+  if(soundStudio.control)soundStudio.control->cancelled=true;
+  if(soundStudio.job.valid())soundStudio.job.wait();
+  if(soundStudio.fileJob.valid())soundStudio.fileJob.wait();
+  if(modelCues.loading.valid())modelCues.loading.wait();
   if(soundState.control)soundState.control->cancel=true;
   soundState.capture.end();
   if(soundState.job.valid())soundState.job.wait();

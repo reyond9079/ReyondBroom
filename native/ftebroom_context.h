@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 static void bspModelShow(bool mdl=false,bool worldOnly=false);
 static void plantBrushShow();
+static void soundStudioContextEmitter();
 namespace { static void characterCreateHere(); }
 static bool sceneContextPending = false, sceneContextCandidate = false;
 static int sceneContextSerial = 0,sceneContextEpoch=0;
@@ -69,6 +70,7 @@ static void sceneContextCreateMenu()
   placementRect("context/create");
   if(!create)return;
   if(!jamEditing()){
+    soundStudioContextEmitter();
     const bool model=ImGui::BeginMenu("Model");
     placementRect("context/model");
     if(model){

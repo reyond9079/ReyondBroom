@@ -124,6 +124,36 @@ void fb_authoring_save()
 float fb_context_command()
 {
     if(argv(0)=="ftebroom_authoring_save"){fb_authoring_save();return TRUE;}
+    if(argv(0)=="ftebroom_sound_emitter"){
+        int profile=stoi(argv(2));
+        if(stoi(argv(1))!=cvar("ftebroom_map_instance") || profile!=cvar("ftebroom_game_profile") ||
+           (profile!=0 && profile!=3 && profile!=4) || cvar("ftebroom_bsp_preview"))return TRUE;
+        string name=profile==4?"ambient_generic":"target_speaker";
+        string key=profile==4?"message":"noise";
+        vector position=stov(argv(3));
+        string path=argv(4),prefix=profile==0?"sound/rb/":"rb/";
+        int length=strlen(path);
+        if(length<=strlen(prefix)+4 || length>=64 || substring(path,0,strlen(prefix))!=prefix ||
+           substring(path,length-4,4)!=".wav" || strstrofs(path,"..",0)>=0 || strstrofs(path,"//",0)>=0)
+            return TRUE;
+        for(int i=0;i<length;i++){
+            int ch=str2chr(path,i);
+            if(!(ch>='a' && ch<='z') && !(ch>='0' && ch<='9') && ch!='/' && ch!='-' && ch!='_' && ch!='.')
+                return TRUE;
+        }
+        for(int axis=0;axis<3;axis++)
+            if(!fb_geom_finite(position[axis]) || fabs(position[axis])>autocvar_ftebroom_world_bound)return TRUE;
+        path=strzone(path);
+        fb_tx_begin("Create sound emitter");
+        int previous=fb_selected_entity();
+        fb_entity_create(name,FALSE,position);
+        if(fb_selected_entity()>0 && fb_selected_entity()!=previous){
+            fb_entity_property("set",key,path);
+            fb_tx_commit();
+        }else fb_tx_cancel();
+        strunzone(path);
+        return TRUE;
+    }
     if(argv(0)=="ftebroom_entity_at_cursor") {
         string classname=strzone(argv(1));vector cursorPosition=fb_entity_drop_position(classname,curmousepos);
         fb_entity_create(classname,FALSE,cursorPosition);strunzone(classname);return TRUE;

@@ -162,6 +162,10 @@ void testStorage(const fs::path& root) {
   saveDocument(path,d);
   check(openDocument(path).seed==100 && openDocument(root/"check.rbsound.bak").seed==1,"Backup and atomic save");
   rejects(ErrorCode::Io,[&]{saveDocument(path,d,previous);});
+  rejects(ErrorCode::Io,[&]{saveDocument(path,d,{},true);});
+  bool blocked=false;
+  try { writeAtomic(path,"wrong",false); } catch (const std::exception&) { blocked=true; }
+  check(blocked,"Exclusive atomic write replaced an existing destination");
   check(openDocument(path).seed==100,"External change guard altered the source");
   check(!restrictedUri("../a.wav") && !restrictedUri("C:/a.wav") && !restrictedUri("a.wav:s"),"Traversal path validation");
   const auto samples=render(compile(tone()));
@@ -212,6 +216,13 @@ void testEvents() {
   check(eventsCrossed(restored,0,17,false,false).empty(),"Scrubbing fired an animation event");
   const auto loop=eventsCrossed(restored,14,6,true,true);
   check(loop.size()==2 && loop[0].id=="right" && loop[1].id=="left","Animation loop order");
+  const EventTrack quake{"progs/fixture.mdl","frames",24,24,{{"start",wav,0},{"mid",wav,12}}};
+  const auto preview=readEvents(writeEvents(quake));
+  check(eventsDuringPlayback(preview,.49,.51,1).size()==1,"Playback missed the next cue");
+  check(eventsDuringPlayback(preview,.51,.49,1).empty(),"A seek emitted a cue");
+  const auto wrap=eventsDuringPlayback(preview,.99,1.01,1);
+  check(wrap.size()==1 && wrap[0].id=="start","Playback missed the frame-zero cue at wrap");
+  check(eventsDuringPlayback(preview,.1,3.5,1).size()==2,"A stalled frame repeated its cues");
 }
 void testProfile(const Document& d,const Render& render,const Profile& p) {
   const auto wav=encodeWave(render,p,d.seed);

@@ -10,6 +10,8 @@ static void modelEditorCloseCheck(bool open);
 static void modelEditorCameraStep();
 static void modelEditorCameraEnd(bool restore=true);
 static bool modelEditorZoom(float wheel);
+static void modelCueStop();
+static void modelCuePanel(const char*,int,int,double,double,double);
 static bool modelViewerOpen=false,modelViewerPlay=false,modelViewerBones=false;
 static bool modelViewerStudio=false;
 static std::string modelViewerPath;
@@ -45,7 +47,7 @@ static void modelViewerLoad(const std::string& path) {
 static void modelViewerPanel() {
   bbNewDialog();if(bbActive){bbPanel();return;}
   if(modelEditorActive)modelEditorCameraStep();
-  cvars->SetFloat("ftebroom_modelviewer_open",0);cvars->SetFloat("ftebroom_modeleditor_active",modelEditorActive&&modelViewerOpen);if(!modelViewerOpen){bspUVPanel();return;}
+  cvars->SetFloat("ftebroom_modelviewer_open",0);cvars->SetFloat("ftebroom_modeleditor_active",modelEditorActive&&modelViewerOpen);if(!modelViewerOpen){modelCueStop();bspUVPanel();return;}
   ImGui::SetNextWindowSize(modelEditorActive?ImVec2(1100*uiScale(),760*uiScale()):ImVec2(760,650),ImGuiCond_FirstUseEver);
   bool keepOpen=modelViewerOpen;
   if(ImGui::Begin(modelEditorActive?"Model editor":"Model viewer",&keepOpen,modelEditorActive?ImGuiWindowFlags_MenuBar:0)) {
@@ -111,7 +113,12 @@ static void modelViewerPanel() {
       else dl->AddTriangleFilled({c.x-r*.6f,c.y-r},{c.x-r*.6f,c.y+r},{c.x+r,c.y},colour);
       if(ImGui::IsItemHovered())ImGui::SetTooltip(modelViewerPlay?"Pause":"Play");}
     ImGui::SameLine();ImGui::SetNextItemWidth(140);ImGui::SliderFloat("Frames / second",&modelViewerFPS,1,60,"%.1f");
-    if(modelViewerPlay){modelViewerClock+=ImGui::GetIO().DeltaTime*(poses>1?(duration>0?modelViewerFPS*duration/poses:1):1);if(poses>1&&duration>0){modelViewerClock=std::fmod(modelViewerClock,duration);modelViewerPose=std::min(poses-1,int(modelViewerClock*poses/duration));}else modelViewerSequence=int(modelViewerClock*modelViewerFPS)%sequences;}
+    const double cuePeriod=poses>1?duration:sequences/double(modelViewerFPS);
+    const double cueBefore=cuePeriod>0?std::fmod(modelViewerClock,cuePeriod):0;
+    double cueAdvanced=cueBefore;
+    if(modelViewerPlay){const auto advance=ImGui::GetIO().DeltaTime*(poses>1?(duration>0?modelViewerFPS*duration/poses:1):1);cueAdvanced+=advance;modelViewerClock+=advance;if(poses>1&&duration>0){modelViewerClock=std::fmod(modelViewerClock,duration);modelViewerPose=std::min(poses-1,int(modelViewerClock*poses/duration));}else modelViewerSequence=int(modelViewerClock*modelViewerFPS)%sequences;}
+    modelCuePanel(poses>1?name:"frames",poses>1?modelViewerSequence:0,poses>1?poses:sequences,
+                  cueBefore,cueAdvanced,cuePeriod);
     ImGui::Text("Frame %i / %i",poses>1?modelViewerPose:modelViewerSequence,poses>1?poses-1:sequences-1);
     int bones=(int)cvars->GetFloat("ftebroom_modelviewer_bones");
     ImGui::BeginDisabled(!bones);ImGui::Checkbox("Show bones",&modelViewerBones);
@@ -133,7 +140,9 @@ static void modelViewerPanel() {
     cvars->SetFloat("ftebroom_modelviewer_yaw",modelViewerYaw);cvars->SetFloat("ftebroom_modelviewer_pitch",modelViewerPitch);cvars->SetFloat("ftebroom_modelviewer_zoom",modelViewerZoom);
     cvars->SetFloat("ftebroom_modelviewer_showbones",modelViewerBones);cvars->SetFloat("ftebroom_modelviewer_bone",modelViewerBone);
     if(modelEditorActive){ImGui::EndChild();ImGui::EndTable();ImGui::PopStyleColor();ImGui::PopStyleVar();}
-  }ImGui::End();
+  }else modelCueStop();
+  ImGui::End();
   if(modelEditorActive)modelEditorCloseCheck(keepOpen);else modelViewerOpen=keepOpen;
+  if(!modelViewerOpen||modelViewerIsBsp()) modelCueStop();
   bspUVPanel();
 }

@@ -23,8 +23,13 @@ technical gates and both owner approvals are complete.
   75 ms p95 across 100 measurements on the Intel Core Ultra 7 155H.
   The timed fuzz and reliability qualification are separate gates.
 - The Studio exports a versioned animation cue for mod gamecode.
-  Model-editor cue playback and target-specific runtime handlers remain
-  open. Candidate usability and packaging evidence remains open.
+  The model editor can load the cue manifest and preview forward
+  playback with per-event gain and pitch. Runtime animation handlers
+  are mod-specific. Spatial audition can follow the viewport camera
+  and one selected emitter, with attenuation approximated by the editor.
+- New emitters can be placed at the viewport context position and undone
+  in one transaction. Opening, saving, and recovery file writes use
+  background jobs. The full usability and packaging gates remain open.
 - The human acceptance and separate publication approval in RB-22
   apply only after the technical gates have passed for a frozen
   candidate.

@@ -20,7 +20,7 @@ inline std::string readBytes(const fs::path& path,size_t limit,ErrorCode code=Er
           in.peek()==std::char_traits<char>::eof(),"Cannot read complete file: "+path.u8string(),code);
   return bytes;
 }
-inline void writeAtomic(const fs::path& path,std::string_view bytes) {
+inline void writeAtomic(const fs::path& path,std::string_view bytes,bool replace=true) {
   const auto target=filesystemAccessPath(path);
   fs::path staging;
   std::random_device entropy;
@@ -39,11 +39,13 @@ inline void writeAtomic(const fs::path& path,std::string_view bytes) {
     out.close();
     require(bool(out),"Cannot write temporary file for "+path.u8string(),ErrorCode::Io);
 #ifdef _WIN32
-    if (!MoveFileExW(tmp.c_str(),target.c_str(),MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+    const auto flags=MOVEFILE_WRITE_THROUGH | (replace?MOVEFILE_REPLACE_EXISTING:0);
+    if (!MoveFileExW(tmp.c_str(),target.c_str(),flags))
       throw Error(ErrorCode::Io,"Cannot replace "+path.u8string()+" (Windows error "+
         std::to_string(GetLastError())+").");
 #else
-    fs::rename(tmp,target);
+    if (replace) fs::rename(tmp,target);
+    else fs::create_hard_link(tmp,target);
 #endif
   } catch (...) {
     std::error_code ignored;
@@ -52,12 +54,15 @@ inline void writeAtomic(const fs::path& path,std::string_view bytes) {
     throw;
   }
   std::error_code ignored;
+  fs::remove(tmp,ignored);
   fs::remove(staging,ignored);
 }
-inline std::string saveDocument(const fs::path& path,const Document& d,std::string_view expectedHash={}) {
+inline std::string saveDocument(const fs::path& path,const Document& d,std::string_view expectedHash={},
+                                bool createOnly=false) {
   compile(d,{},true);
   auto saved=writeDocument(d).dump(2)+"\n";
   if (fs::exists(filesystemAccessPath(path))) {
+    require(!createOnly,"A procedural sound already exists at the destination.",ErrorCode::Io);
     auto previous=readBytes(path,documentLimit);
     require(expectedHash.empty() || sha256(previous)==expectedHash,
       "This sound source changed on disk. Reopen it or save a copy.",ErrorCode::Io);
@@ -68,7 +73,7 @@ inline std::string saveDocument(const fs::path& path,const Document& d,std::stri
   } else {
     require(expectedHash.empty(),"The sound source was removed. Save a new copy.",ErrorCode::Io);
   }
-  writeAtomic(path,saved);
+  writeAtomic(path,saved,!createOnly);
   return sha256(saved);
 }
 inline Document openDocument(const fs::path& path,std::string* hash=nullptr) {

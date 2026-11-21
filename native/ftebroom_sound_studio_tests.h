@@ -5,6 +5,7 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
   const auto actual=ImGui::GetIO().DisplaySize;
   testW=actual.x; testH=actual.y;
   auto& s=soundStudio;
+  static uint64_t savedSeed=0;
   auto click=[&](const char* key) {
     auto item=soundStudioTestItems.find(key);
     if (item==soundStudioTestItems.end()) return false;
@@ -62,10 +63,17 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     soundStudioPoll();
     expect(s.variants.size()==8,"rb22_eight_variations");
     const auto file=folder/"studio-qa.rbsound";
-    auto seed=s.doc.seed;
-    expect(soundStudioSave(file) && !s.dirty,"rb22_source_saved");
+    savedSeed=s.doc.seed;
+    expect(soundStudioSave(file),"rb22_source_save_queued");
+  } else if (action=="rb22reopen") {
+    soundStudioPoll();
+    const auto file=folder/"studio-qa.rbsound";
+    expect(!s.fileJob.valid() && !s.dirty && std::filesystem::is_regular_file(file),"rb22_source_saved");
     soundStudioOpen(file);
-    expect(s.doc.seed==seed && s.path==file,"rb22_source_reopened");
+    expect(s.fileJob.valid(),"rb22_source_open_queued");
+  } else if (action=="rb22bake") {
+    soundStudioPoll();
+    expect(!s.fileJob.valid() && s.doc.seed==savedSeed && s.path==folder/"studio-qa.rbsound","rb22_source_reopened");
     if (soundStudioTestItems.count("export-tab")) click("export-tab");
     expect(click("bake"),"rb22_bake_control");
   } else if (action=="rb22send") {

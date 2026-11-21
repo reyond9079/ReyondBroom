@@ -16,6 +16,7 @@ STORY = {
     "tab_opens_studio", "preserves_dirty_timeline", "factory_selection", "render_control",
     "waveform_from_render", "native_play_control", "macro_real_input", "history_records_edit",
     "generate_control", "eight_variations", "source_saved", "source_reopened", "bake_control",
+    "source_save_queued", "source_open_queued",
     "mod_contains_game_wav", "send_control", "timeline_clip_and_source", "timeline_send_is_one_undo",
     "separate_document_state",
     "update_fixture", "update_control", "update_preserves_timeline_edits", "update_undo_restores_immutable_source",
@@ -39,7 +40,6 @@ def check(runtime, output, width, height, scale=None, theme=None):
     if any(c in mod_name for c in '"\r\n;'):
         raise ValueError("The fixture directory name contains an unsupported character.")
     header = f'set ftebroom_test_import_root "{mod_name}"\nset ftebroom_skip_setup 1\n'
-    header += f'set vid_width {width}\nset vid_height {height}\nset vid_fullscreen 0\nvid_restart\n'
     if scale is None:
         script = (ROOT / "tests/sound-studio-ui.cfg").read_text()
         script = script.replace("rb22-studio.png", token + ".png")
@@ -53,6 +53,13 @@ def check(runtime, output, width, height, scale=None, theme=None):
     env = dict(os.environ)
     if not windows:
         env.update(SDL_AUDIODRIVER="dummy", LIBGL_ALWAYS_SOFTWARE="1")
+        # Xvfb supplies DISPLAY but may inherit stale Wayland variables from
+        # WSLg. FTE's Wayland fallback otherwise resets the window to 640x480.
+        if env.get("DISPLAY"):
+            env.pop("WAYLAND_DISPLAY", None)
+            env.pop("WAYLAND_SOCKET", None)
+            env["SDL_VIDEODRIVER"] = "x11"
+            env["XDG_SESSION_TYPE"] = "x11"
     qconsole = data / "qconsole.log"
     offset = qconsole.stat().st_size if qconsole.is_file() else 0
     config.write_text(header + script, encoding="utf-8")

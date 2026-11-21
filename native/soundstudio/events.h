@@ -14,7 +14,8 @@ struct EventTrack {
   std::vector<SoundEvent> cues;
 };
 inline void validateEvents(const EventTrack& track) {
-  require(restrictedUri(track.model) && track.model.rfind("models/",0)==0 &&
+  require(restrictedUri(track.model) &&
+    (track.model.rfind("models/",0)==0 || track.model.rfind("progs/",0)==0) &&
     !track.clip.empty() && track.clip.size()<=96 && track.frames>=1 && track.frames<=24000 &&
     track.rate>=1 && track.rate<=240 && !track.cues.empty() && track.cues.size()<=256,
     "Invalid model animation event track.");
@@ -63,5 +64,15 @@ inline std::vector<SoundEvent> eventsCrossed(const EventTrack& track,int previou
            b.frame+(wrapped && b.frame<=next?track.frames:0);
   });
   return result;
+}
+inline std::vector<SoundEvent> eventsDuringPlayback(const EventTrack& track, double before,
+                                                  double advanced, double period) {
+  if (!std::isfinite(before) || !std::isfinite(advanced) || !std::isfinite(period) ||
+      period<=0 || before<0 || before>=period || advanced<=before) return {};
+  const auto frame=[&](double seconds) {
+    return std::min(track.frames-1,int(seconds/period*track.frames));
+  };
+  if (advanced-before>=period) return eventsCrossed(track,-1,track.frames-1,true,false);
+  return eventsCrossed(track,frame(before),frame(std::fmod(advanced,period)),true,advanced>=period);
 }
 } // namespace ftebroom::soundstudio

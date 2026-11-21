@@ -207,6 +207,12 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     soundStudioHistory(false);
     expect(s.doc.layers.front().start==0 && s.doc.layers.front().frames==length &&
       s.undo.empty(),"rb22_layer_drag_undo");
+    s.playWhenReady=true;
+    ImGui::GetIO().AddKeyEvent(ImGuiKey_Escape,true);
+    frame();
+    ImGui::GetIO().AddKeyEvent(ImGuiKey_Escape,false);
+    frame();
+    expect(!s.playWhenReady && !s.playing,"rb22_escape_cancels_pending_preview");
   }
   return;
 }

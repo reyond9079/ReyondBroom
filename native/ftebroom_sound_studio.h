@@ -1396,7 +1396,10 @@ static void soundStudioPanel() {
     ImGui::ProgressBar(s.control?s.control->progress.load()*.01f:0.f,
       {ImGui::GetContentRegionAvail().x-92*uiScale(),0});
     ImGui::SameLine();
-    if (ImGui::Button("Cancel job") && s.control) s.control->cancelled=true;
+    if (ImGui::Button("Cancel job") && s.control) {
+      s.control->cancelled=true;
+      s.playWhenReady=false;
+    }
   }
   const float statusHeight=s.message.empty()?0:
     std::min(2*ImGui::GetTextLineHeightWithSpacing(),ImGui::GetContentRegionAvail().y*.22f);
@@ -1450,7 +1453,10 @@ static void soundStudioPanel() {
       s.doc=s.committed; soundStudioChanged(); s.editPending=false; s.loopHandle=0; s.layerDrag.clear();
       s.dirty=dirty;
     }
-    else soundStudioStop();
+    else {
+      soundStudioStop();
+      s.playWhenReady=false;
+    }
   }
   if (!s.loopHandle && s.layerDrag.empty() && !ImGui::IsAnyItemActive()) soundStudioCommitEdit();
 }

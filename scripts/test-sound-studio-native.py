@@ -27,7 +27,7 @@ STORY = {
     "animation_seek_silent", "animation_preview_stream_queued", "animation_close_stops_stream",
     "loop_fixture", "waveform_zoom", "loop_drag", "loop_drag_undo",
     "audio_primes_after_late_frame", "audio_recovers_after_late_frame",
-    "factory_card_waveform", "layer_drag", "layer_drag_undo",
+    "factory_card_waveform", "layer_drag", "layer_drag_undo", "escape_cancels_pending_preview",
 }
 
 

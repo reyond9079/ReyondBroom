@@ -6,9 +6,11 @@
   [Quake loader](https://github.com/id-Software/Quake/blob/master/WinQuake/snd_mem.c)
   [Quake II loader](https://github.com/id-Software/Quake-2/blob/master/client/snd_mem.c)
 - Quake III uses mono 16-bit PCM at 22,050 Hz. Loop exports bake the
-  selected region as the whole file, for use with the engine's emitter
-  loop settings. In the ioquake3/OpenArena test, a trigger stopped a
-  looping speaker with OpenAL. The SDL mixer kept playing it.
+  selected region as the whole file. Trigger-controlled loops on
+  `target_speaker` require the OpenAL sound backend. Start ioquake3
+  with `+set s_useOpenAL 1` and check that its console reports OpenAL
+  initialization. The stock SDL mixer can keep playing the loop after
+  the stop trigger.
   [Quake III loader](https://github.com/id-Software/Quake-III-Arena/blob/master/code/client/snd_mem.c)
 - Half-Life uses mono 16-bit PCM at 22,050 Hz and includes cue loop
   markers for the Steam GoldSrc engine. A newly placed one-shot

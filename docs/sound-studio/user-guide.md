@@ -35,7 +35,11 @@ keeps its timing and settings, and Undo restores its previous link.
 
 After baking, copy the relative path, assign it to a compatible
 selected emitter or choose **Create → Sound emitter here** in the
-viewport context menu. **Export animation cue** writes a separate
+viewport context menu. For a Quake III loop that starts or stops with
+a trigger, enable OpenAL in the game. See
+[game compatibility](game-compatibility.md) for the launch option.
+
+**Export animation cue** writes a separate
 event manifest. In the model editor, open **Animation audio cues**
 and load the mod-relative manifest path to preview events during playback.
 In-game animation triggers use the mod's animation handler.

@@ -18,13 +18,14 @@ technical gates and both owner approvals are complete.
   The Half-Life fixture triggered the same 1 kHz WAV ten times. A
   separate GoldSrc fixture sustained a cue loop for almost 32 s and
   stopped on command. Quake II and Quake III with OpenAL also sustained
-  loops for more than 30 s and stopped through map triggers. Quake III
-  with the SDL sound mixer kept playing after the stop trigger.
-- A development build passed a 60-minute FTE runtime loop, a 100-cycle
-  Studio open/close run and the three-platform archive smoke tests.
-  An earlier sanitizer run exercised four parsers for 60 minutes each.
-  A 2 s render with eight layers took 75 ms p95 across 100 measurements
-  on the Intel Core Ultra 7 155H.
+  loops for more than 30 s and stopped through map triggers. OpenAL
+  is the supported Quake III backend for trigger-controlled loops.
+- On `b96e7e6`, the three packaged builds passed startup checks. The
+  Linux build passed an hour of Studio loop playback and 100 Studio
+  open/close cycles. ASan and UBSan exercised the JSON, WAV, graph
+  and manifest parsers for 60 minutes each. An optimized build
+  rendered a 2 s fixture with eight layers in 58.2 ms p95 across
+  100 measurements on the Intel Core Ultra 7 155H.
 - The Studio exports a versioned animation cue for mod gamecode.
   The model editor can load the cue manifest and preview forward
   playback with per-event gain and pitch. Runtime animation handlers

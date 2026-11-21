@@ -173,9 +173,14 @@ if (std::string_view(mode).substr(0,4)=="rb22") {
     expect(s.doc.loop.start==before && s.undo.empty(),"rb22_loop_drag_undo");
     s.loop=true;
     s.playing=true;
-    s.queueClock=soundStudioPlaybackTime()-1;
+    const auto originalLoop=s.preview.rendered.loop;
+    s.preview.rendered.loop.end=s.preview.rendered.loop.start+60;
+    const auto beforePrime=soundStudioPlaybackTime();
+    s.queueClock=beforePrime-1;
     soundStudioPlayback();
-    expect(s.playing && s.queued,"rb22_audio_primes_after_late_frame");
+    expect(s.playing && s.queued && s.queueClock>=beforePrime+1.18,
+      "rb22_audio_primes_after_late_frame");
+    s.preview.rendered.loop=originalLoop;
     s.queueClock=soundStudioPlaybackTime()-1;
     soundStudioPlayback();
     expect(s.playing && s.queued && s.message=="Preview resumed after an audio interruption.",

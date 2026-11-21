@@ -557,9 +557,10 @@ static void soundStudioPlayback() {
   if (s.playbackFrame)
     s.playbackGap=std::max(s.playbackGap*.94,std::min(1.,now-s.playbackFrame));
   s.playbackFrame=now;
-  // Allow the driver's queue to bridge delayed viewport frames. Decay the
-  // window when the viewport recovers so transport changes stay responsive.
-  const double ahead=std::clamp(.12+3*s.playbackGap,.20,1.4);
+  // The mixer can keep playing a stationary loop while the viewport stalls.
+  // Keep spatial and A/B previews short so live updates stay responsive.
+  const bool stationaryLoop=looping && !s.spatialPreview && !s.followEmitter && !s.preview.audition;
+  const double ahead=std::clamp(.12+3*s.playbackGap,stationaryLoop?1.2:.20,1.4);
   if (s.queued && !looping && s.cursor>=end) {
     if (now>=s.queueClock+.08) soundStudioStop();
     return;
@@ -585,10 +586,12 @@ static void soundStudioPlayback() {
         return;
       }
     }
-    auto count=std::min({block.size()/2,end-s.cursor,
-      size_t(std::ceil((now+ahead-s.queueClock)*r.rate))});
+    const auto available=looping?block.size()/2:std::min(block.size()/2,end-s.cursor);
+    const auto count=std::min(available,size_t(std::ceil((now+ahead-s.queueClock)*r.rate)));
     for (size_t i=0;i<count;++i) {
-      const auto in=s.cursor*2+2*i;
+      // Fill whole blocks even when one loop is shorter than a block.
+      if (s.cursor==end) s.cursor=size_t(r.loop.start);
+      const auto in=s.cursor++*2;
       double l=(*r.pcm)[in]*gain, rSample=(*r.pcm)[in+1]*gain;
       auto& transition=s.transition;
       const auto fadeFrames=size_t(r.rate/100);
@@ -615,7 +618,7 @@ static void soundStudioPlayback() {
       block[2*i+1]=int16_t(std::clamp(rSample,-1.,1.)*32767);
     }
     soundAPI->RawAudio(1836,block.data(),r.rate,int(count),2,2,1);
-    s.queued=true; s.cursor+=count; s.queueClock+=double(count)/r.rate;
+    s.queued=true; s.queueClock+=double(count)/r.rate;
   }
 }
 static void soundStudioTogglePlayback() {

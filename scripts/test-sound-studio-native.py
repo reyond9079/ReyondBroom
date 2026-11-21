@@ -70,7 +70,8 @@ def check(runtime, output, width, height, scale=None, theme=None):
         script = script.replace("rb22-studio.png", token + ".png")
         if windows:
             # Let the default audio device and local map start before sending editor input.
-            script = re.sub(r"(?m)^in (\d+) ", lambda match: f"in {int(match[1]) + 6} ", script)
+            script = re.sub(r"(?m)^in (\d+(?:\.\d+)?) ",
+                            lambda match: f"in {float(match[1]) + 6:g} ", script)
         required = STORY
     else:
         script = f"in 7 ftebroom_test_desktop rb22layout {scale} {theme}\nin 9 screenshot {token}.png\nin 10 quit force\n"

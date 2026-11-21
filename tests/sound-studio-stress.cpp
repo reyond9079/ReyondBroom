@@ -4,6 +4,7 @@
 #include <chrono>
 #include <future>
 #include <iostream>
+#include <thread>
 
 using namespace ftebroom::soundstudio;
 namespace {
@@ -109,7 +110,29 @@ Json stress() {
     if (i>=10) timings.push_back(ms);
   }
   std::sort(timings.begin(),timings.end());
+  std::vector<double> cancellation;
+  for (int i=0;i<1000;++i) {
+    Control c;
+    auto renderJob=std::async(std::launch::async,[&] {
+      try { render(p,&c); }
+      catch (const Error& e) { return e.code==ErrorCode::Cancelled; }
+      return false;
+    });
+    const auto waiting=Clock::now();
+    while (c.progress.load()==0 && std::chrono::duration<double>(Clock::now()-waiting).count()<1)
+      std::this_thread::yield();
+    require(c.progress.load()>0,"No progress from render worker");
+    const auto start=Clock::now();
+    c.cancelled=true;
+    const auto success=renderJob.get();
+    const auto ms=std::chrono::duration<double,std::milli>(Clock::now()-start).count();
+    require(success,"In-flight cancellation did not stop its render");
+    cancellation.push_back(ms);
+  }
+  std::sort(cancellation.begin(),cancellation.end());
   return {{"randomGraphs",runs},{"cancelledBeforeRender",runs/10},
+    {"cancelledWhileRendering",cancellation.size()},{"cancelMsMax",cancellation.back()},
+    {"cancelMsP95",cancellation[949]},
     {"warm2s8LayersMs",{{"attempts",timings.size()},{"p95",timings[94]},{"p99",timings[98]},
        {"targetP95",250},{"targetPassed",timings[94]<=250}}}};
 }

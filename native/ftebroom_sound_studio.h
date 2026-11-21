@@ -12,6 +12,7 @@ struct StudioWork {
   std::array<float,64*48> spectrum{};
   std::vector<rbStudio::Document> variants;
   std::optional<rbStudio::Document> edited;
+  std::optional<std::vector<std::filesystem::path>> userFiles;
   std::filesystem::path path;
   std::string message, bakedRelative;
   bool timeline=false, audition=false;
@@ -28,20 +29,26 @@ struct SoundStudioState {
   StudioWork preview;
   SoundImportRequest timelineRequest;
   std::vector<rbStudio::Document> variants;
+  std::vector<std::string> favourites, recentPresets;
+  std::vector<std::filesystem::path> userFiles;
   std::string message, bakedRelative, savedHash;
   bool dirty=false, focused=false, queued=false, playing=false, loop=false, playWhenReady=false;
   bool promptReplace=false, promptClose=false, promptPath=false, savePath=false;
   bool editPending=false, autoPreview=false, promptSample=false, pendingRecovery=false, promptEvent=false;
+  bool libraryLoaded=false, scanLibrary=false;
   enum class AfterSave { None, Replace, Close } afterSave=AfterSave::None;
   int pendingPreset=-1, category=-1, variationCount=8, variant=-1, jobProfile=-1, jobMap=-1, bakedMap=-1;
   unsigned revision=0, renderRevision=0, previewRevision=0, requestedPreviewRevision=0;
   float intensity=.45f, previewGain=.25118864f, auditionGain=.25118864f;
+  bool spatialPreview=false;
+  float monitorAzimuth=0, monitorDistance=64;
   size_t cursor=0;
   double queueClock=0, lastEdit=0, lastRecovery=0;
   char search[128]{}, filename[4096]{};
   char samplePath[4096]{}, sampleLicense[129]{}, sampleOrigin[1024]{};
   char eventModel[241]{}, eventClip[97]{}, eventId[97]="sound-cue";
   int eventFrame=0, eventFrames=30, eventRate=30;
+  int libraryMode=0;
   ~SoundStudioState() { if (control) control->cancelled=true; }
 };
 static SoundStudioState soundStudio;
@@ -54,6 +61,31 @@ static void soundStudioTestItem(const char* id) {
 }
 static bool soundStudioFile(const std::filesystem::path& path) {
   return !modFileMember(path) && entityLower(path.extension().u8string())==".rbsound";
+}
+static std::vector<std::string> soundStudioLibraryPreference(const char* key,size_t maximum) {
+  char value[4096]{};
+  cvars->GetString(key,value,sizeof value);
+  std::istringstream input(value);
+  std::vector<std::string> ids;
+  for (std::string id;input>>id && ids.size()<maximum;)
+    if (rbStudio::identifier(id) && std::find(ids.begin(),ids.end(),id)==ids.end()) ids.push_back(id);
+  return ids;
+}
+static void soundStudioLibraryPreference(const char* key,const std::vector<std::string>& ids) {
+  std::string text;
+  for (const auto& id:ids) {
+    if (!text.empty()) text+=' ';
+    text+=id;
+  }
+  command(("seta "+std::string(key)+" "+organizationQuote(text)+"\n").c_str());
+}
+static void soundStudioRememberPreset(const std::string& id) {
+  if (!rbStudio::identifier(id)) return;
+  auto& list=soundStudio.recentPresets;
+  list.erase(std::remove(list.begin(),list.end(),id),list.end());
+  list.insert(list.begin(),id);
+  if (list.size()>16) list.resize(16);
+  soundStudioLibraryPreference("ftebroom_sound_studio_recent",list);
 }
 static void soundStudioStop() {
   auto& s=soundStudio;
@@ -104,11 +136,27 @@ static const char* soundStudioProfile() {
   constexpr const char* ids[]={"q3.classic","fte.baked","q1.conservative","q2.classic","hl.goldsrc"};
   return gameProfile>=0 && gameProfile<5?ids[gameProfile]:ids[2];
 }
+static rbStudio::Document soundStudioNewDocument() {
+  rbStudio::Document doc;
+  doc.id="new-sound";
+  doc.name="New sound";
+  doc.profile=soundStudioProfile();
+  rbStudio::Node oscillator;
+  oscillator.id="tone";
+  doc.nodes.push_back(std::move(oscillator));
+  doc.layers.push_back({"tone-layer","Tone","tone",0,doc.frames});
+  return doc;
+}
 static void soundStudioOpen(std::filesystem::path path={}) {
   soundStudioMode=true;
   soundEditorOpen=true; soundState.requestFocus=true;
   soundStop();
   auto& s=soundStudio;
+  if (!s.libraryLoaded) {
+    s.libraryLoaded=true;
+    s.favourites=soundStudioLibraryPreference("ftebroom_sound_studio_favourites",64);
+    s.recentPresets=soundStudioLibraryPreference("ftebroom_sound_studio_recent",16);
+  }
   if (path.empty()) {
     if (s.doc.id.empty()) {
       auto d=rbStudio::instantiate(rbStudio::presets().front()); d.profile=soundStudioProfile();
@@ -127,6 +175,33 @@ static void soundStudioOpen(std::filesystem::path path={}) {
     auto document=rbStudio::openDocument(path,&hash);
     soundStudioLoad(std::move(document),path,false,std::move(hash));
   } catch (const std::exception& e) { s.message=e.what(); }
+}
+static void soundStudioScanLibrary() {
+  auto& s=soundStudio;
+  const auto root=modFileRoot();
+  if (s.job.valid() || root.empty()) return;
+  s.scanLibrary=false;
+  s.renderRevision=s.revision;
+  s.jobMod=root; s.jobProfile=gameProfile; s.jobMap=organizationMapEpoch;
+  s.control=std::make_shared<rbStudio::Control>();
+  const auto control=s.control;
+  s.job=std::async(std::launch::async,[root,control] {
+    StudioWork result;
+    try {
+      std::vector<std::filesystem::path> files;
+      for (const auto& item:std::filesystem::directory_iterator(ftebroom::filesystemAccessPath(root))) {
+        control->check();
+        if (item.is_regular_file() && !item.is_symlink() && item.path().extension()==".rbsound")
+          files.push_back(item.path());
+        if (files.size()==256) break;
+      }
+      std::sort(files.begin(),files.end());
+      result.message=std::to_string(files.size())+" saved sounds in this mod.";
+      result.userFiles=std::move(files);
+    } catch (const std::exception& e) { result.message=e.what(); }
+    control->progress=100;
+    return result;
+  });
 }
 static void soundStudioSpectrum(StudioWork& work,rbStudio::Control& control) {
   constexpr size_t bins=512;
@@ -273,7 +348,8 @@ static void soundStudioPoll() {
     s.bakedRelative=std::move(result.bakedRelative);
     s.bakedMod=s.jobMod; s.bakedMap=s.jobMap;
   }
-  if (result.edited) {
+  if (result.userFiles) s.userFiles=std::move(*result.userFiles);
+  else if (result.edited) {
     soundStudioCommitEdit();
     s.doc=std::move(*result.edited);
     soundStudioChanged();
@@ -301,6 +377,14 @@ static void soundStudioPlayback() {
   auto now=ImGui::GetTime();
   if (now-s.queueClock>.25) { soundStudioStop(); s.message="Preview audio underrun."; return; }
   std::array<int16_t,2048> block{};
+  const auto monitor=s.preview.audition?s.auditionGain:s.previewGain;
+  const auto gain=std::isfinite(monitor)?std::clamp(monitor,0.f,1.f):0.f;
+  const auto azimuth=std::isfinite(s.monitorAzimuth)?s.monitorAzimuth:0.f;
+  const auto distance=std::isfinite(s.monitorDistance)?std::max(s.monitorDistance,0.f):0.f;
+  const auto direction=std::sin(azimuth*rbStudio::pi/180);
+  const auto attenuation=1./(1.+distance/256.);
+  const double left=std::sqrt((1-direction)*.5)*attenuation;
+  const double right=std::sqrt((1+direction)*.5)*attenuation;
   for (int queued=0;queued<6 && s.queueClock<now+.06;++queued) {
     if (s.cursor>=end) {
       if (looping) s.cursor=size_t(r.loop.start);
@@ -310,9 +394,16 @@ static void soundStudioPlayback() {
       }
     }
     auto count=std::min(size_t(1024),end-s.cursor);
-    for (size_t i=0;i<count*2;++i)
-      block[i]=int16_t(std::clamp((*r.pcm)[s.cursor*2+i]*
-        (s.preview.audition?s.auditionGain:s.previewGain),-1.f,1.f)*32767);
+    for (size_t i=0;i<count;++i) {
+      const auto in=s.cursor*2+2*i;
+      double l=(*r.pcm)[in], rSample=(*r.pcm)[in+1];
+      if (s.spatialPreview) {
+        const auto mono=(l+rSample)*.5;
+        l=mono*left; rSample=mono*right;
+      }
+      block[2*i]=int16_t(std::clamp(l*gain,-1.,1.)*32767);
+      block[2*i+1]=int16_t(std::clamp(rSample*gain,-1.,1.)*32767);
+    }
     soundAPI->RawAudio(1836,block.data(),r.rate,int(count),2,2,1);
     s.queued=true; s.cursor+=count; s.queueClock+=double(count)/r.rate;
   }
@@ -389,10 +480,13 @@ static void soundStudioFinishReplace() {
       const auto file=std::filesystem::u8path(j.at("file").get<std::string>());
       soundStudioLoad(std::move(restored),file,true,j.at("fileSha256").get<std::string>());
       s.message="Recovered unsaved procedural edits.";
+    } else if (index==-2) {
+      soundStudioLoad(soundStudioNewDocument());
     } else if (index>=0) {
       auto doc=rbStudio::instantiate(rbStudio::presets()[size_t(index)]);
       doc.profile=soundStudioProfile();
       soundStudioLoad(std::move(doc));
+      soundStudioRememberPreset(s.doc.preset);
       if (s.autoPreview) soundStudioStart();
     } else {
       if (!soundStudioFile(path)) throw std::runtime_error("Choose an unpacked .rbsound document.");
@@ -416,6 +510,7 @@ static void soundStudioSelectPreset(int i) {
   auto doc=rbStudio::instantiate(rbStudio::presets()[size_t(i)]);
   doc.profile=soundStudioProfile();
   soundStudioLoad(std::move(doc));
+  soundStudioRememberPreset(s.doc.preset);
   if (s.autoPreview) soundStudioStart();
 }
 static void soundStudioDialogs() {
@@ -584,6 +679,21 @@ static void soundStudioDrawPreview() {
     soundStudioTogglePlayback();
 }
 #include "ftebroom_sound_studio_graph_ui.h"
+static void soundStudioSetDuration(rbStudio::Document& d,int frames) {
+  frames=std::clamp(frames,d.loop.end?2:1,d.rate*(d.loop.end?120:30));
+  const auto scale=[&](int n){ return int(std::llround(double(n)*frames/d.frames)); };
+  for (auto& layer:d.layers) {
+    layer.start=std::min(frames-1,scale(layer.start));
+    layer.frames=std::clamp(scale(layer.frames),1,frames-layer.start);
+  }
+  if (d.loop.end) {
+    d.loop.end=std::clamp(scale(d.loop.end),2,frames);
+    d.loop.start=std::min(d.loop.end-2,scale(d.loop.start));
+    d.loop.crossfade=std::min({scale(d.loop.crossfade),d.rate/20,(d.loop.end-d.loop.start-1)/2});
+  }
+  d.frames=frames;
+  soundStudioChanged();
+}
 static void soundStudioDrawParameters() {
   auto& s=soundStudio;
   auto& d=s.doc;
@@ -598,6 +708,38 @@ static void soundStudioDrawParameters() {
     catch (const std::exception& e) { s.message=e.what(); }
   }
   if (ImGui::IsItemHovered()) ImGui::SetTooltip("Deterministic seed. Press Enter to apply.");
+  if (ImGui::TreeNode("Time and variation locks")) {
+    int frames=d.frames;
+    if (ImGui::SliderInt("Duration",&frames,d.loop.end?2:1,d.rate*(d.loop.end?120:30),
+                         "%d frames",ImGuiSliderFlags_AlwaysClamp))
+      soundStudioSetDuration(d,frames);
+    bool looping=d.loop.end!=0;
+    ImGui::BeginDisabled(d.frames<2 || d.frames>d.rate*30);
+    if (ImGui::Checkbox("Author loop",&looping)) {
+      d.loop=looping?rbStudio::Loop{0,d.frames,std::min(d.rate*15/1000,(d.frames-1)/2)}:rbStudio::Loop{};
+      soundStudioChanged();
+    }
+    ImGui::EndDisabled();
+    if (d.loop.end) {
+      bool edited=ImGui::SliderInt("Loop start",&d.loop.start,0,d.loop.end-2,"%d",ImGuiSliderFlags_AlwaysClamp);
+      edited|=ImGui::SliderInt("Loop end",&d.loop.end,d.loop.start+2,d.frames,"%d",ImGuiSliderFlags_AlwaysClamp);
+      edited|=ImGui::SliderInt("Crossfade",&d.loop.crossfade,0,
+        std::min(d.rate/20,(d.loop.end-d.loop.start-1)/2),"%d frames",ImGuiSliderFlags_AlwaysClamp);
+      if (edited) {
+        d.loop.crossfade=std::min(d.loop.crossfade,(d.loop.end-d.loop.start-1)/2);
+        soundStudioChanged();
+      }
+    }
+    for (const auto& binding:{std::pair{"seed","Lock seed"},std::pair{"pitch","Lock pitch"},std::pair{"duration","Lock duration"}}) {
+      bool locked=d.locks.count(binding.first)!=0;
+      if (ImGui::Checkbox(binding.second,&locked)) {
+        if (locked) d.locks.insert(binding.first);
+        else d.locks.erase(binding.first);
+        soundStudioChanged();
+      }
+    }
+    ImGui::TreePop();
+  }
   for (auto& macro:d.macros) {
     ImGui::PushID(macro.id.c_str());
     float value=float(macro.value);
@@ -611,6 +753,7 @@ static void soundStudioDrawParameters() {
     }
     ImGui::PopID();
   }
+  std::string removeLayer;
   if (ImGui::CollapsingHeader("Layers")) for (auto& layer:d.layers) {
     ImGui::PushID(layer.id.c_str());
     if (ImGui::TreeNode(layer.name.c_str())) {
@@ -635,11 +778,25 @@ static void soundStudioDrawParameters() {
         ImGui::EndCombo();
       }
       if (changed) soundStudioChanged();
+      if (d.layers.size()>1 && ImGui::SmallButton("Remove layer")) removeLayer=layer.id;
       ImGui::TreePop();
     }
     ImGui::PopID();
   }
+  if (!removeLayer.empty()) {
+    d.layers.erase(std::remove_if(d.layers.begin(),d.layers.end(),[&](const auto& layer) {
+      return layer.id==removeLayer;
+    }),d.layers.end());
+    soundStudioChanged();
+  }
   if (ImGui::CollapsingHeader("Graph")) soundStudioGraph();
+  if (ImGui::CollapsingHeader("Spatial audition")) {
+    ImGui::Checkbox("Position preview sound",&s.spatialPreview);
+    ImGui::BeginDisabled(!s.spatialPreview);
+    ImGui::SliderFloat("Azimuth",&s.monitorAzimuth,-180,180,"%.0f deg");
+    ImGui::SliderFloat("Distance",&s.monitorDistance,0,2048,"%.0f units");
+    ImGui::EndDisabled();
+  }
   ImGui::BeginDisabled(s.path.empty() || s.job.valid());
   if (ImGui::Button("Import sample…")) s.promptSample=true;
   ImGui::EndDisabled();
@@ -654,6 +811,13 @@ static void soundStudioDrawVariants() {
   ImGui::BeginDisabled(s.job.valid());
   if (ImGui::Button("Generate variations")) soundStudioStart(true);
   soundStudioTestItem("generate");
+  ImGui::SameLine();
+  if (ImGui::Button("Mutate")) {
+    const auto count=s.variationCount;
+    s.variationCount=1;
+    soundStudioStart(true);
+    s.variationCount=count;
+  }
   for (size_t i=0;i<s.pins.size();++i) {
     auto& pin=s.pins[i];
     ImGui::PushID(int(i));
@@ -719,6 +883,9 @@ static void soundStudioLibrary() {
   auto& s=soundStudio;
   ImGui::SetNextItemWidth(-1);
   ImGui::InputTextWithHint("##Search sounds","Search factory presets",s.search,sizeof s.search);
+  const char* views[]={"Factory","Favourites","Recent","User"};
+  if (ImGui::Combo("Library",&s.libraryMode,views,4) && s.libraryMode==3)
+    s.scanLibrary=true;
   if (ImGui::BeginCombo("##Families",s.category<0?"All families":rbStudio::families[s.category])) {
     if (ImGui::Selectable("All families",s.category<0)) s.category=-1;
     for (int i=0;i<10;++i)
@@ -727,12 +894,38 @@ static void soundStudioLibrary() {
   }
   const auto query=entityLower(s.search);
   ImGui::BeginChild("Factory library");
+  if (s.libraryMode==3) {
+    if (ImGui::Button("Refresh saved sounds")) s.scanLibrary=true;
+    for (const auto& path:s.userFiles) {
+      const auto name=path.filename().u8string();
+      if ((query.empty() || entityLower(name).find(query)!=std::string::npos) &&
+          ImGui::Selectable(name.c_str(),path==s.path))
+        soundStudioOpen(path);
+    }
+    ImGui::EndChild();
+    return;
+  }
   int i=0;
   for (const auto& preset:rbStudio::presets()) {
-    const bool match=(s.category<0 || size_t(s.category)==rbStudio::familyIndex(preset)) &&
+    const auto fav=std::find(s.favourites.begin(),s.favourites.end(),preset.id);
+    const bool match=(s.libraryMode!=1 || fav!=s.favourites.end()) &&
+      (s.libraryMode!=2 || std::find(s.recentPresets.begin(),s.recentPresets.end(),preset.id)!=s.recentPresets.end()) &&
+      (s.category<0 || size_t(s.category)==rbStudio::familyIndex(preset)) &&
       (query.empty() || entityLower(preset.name).find(query)!=std::string::npos);
     if (match && ImGui::Selectable(preset.name.c_str(),preset.id==s.doc.preset)) soundStudioSelectPreset(i);
     if (match && soundStudioTestActive) soundStudioTestItem(preset.id.c_str());
+    if (match && ImGui::IsItemHovered())
+      ImGui::SetTooltip("%s / %s",rbStudio::families[rbStudio::familyIndex(preset)],preset.recipe->loop?"Loop":"One-shot");
+    if (match && ImGui::BeginPopupContextItem()) {
+      if (fav!=s.favourites.end() && ImGui::MenuItem("Remove favourite")) {
+        s.favourites.erase(fav);
+        soundStudioLibraryPreference("ftebroom_sound_studio_favourites",s.favourites);
+      } else if (fav==s.favourites.end() && s.favourites.size()<64 && ImGui::MenuItem("Add favourite")) {
+        s.favourites.push_back(preset.id);
+        soundStudioLibraryPreference("ftebroom_sound_studio_favourites",s.favourites);
+      }
+      ImGui::EndPopup();
+    }
     ++i;
   }
   ImGui::EndChild();
@@ -793,6 +986,11 @@ static void soundStudioPanel() {
   if (s.doc.id.empty()) soundStudioOpen();
   if (ImGui::Button("Open sound…")) ImGui::OpenPopup("Open procedural source");
   if (ImGui::BeginPopup("Open procedural source")) {
+    if (ImGui::MenuItem("New sound")) {
+      s.pendingPreset=-2; s.pendingPath.clear(); s.pendingRecovery=false;
+      if (s.dirty) s.promptReplace=true;
+      else soundStudioFinishReplace();
+    }
     if (ImGui::MenuItem("Open .rbsound…")) soundStudioPathDialog(false);
     if (ImGui::MenuItem("Recover autosave…")) {
       s.pendingRecovery=true;
@@ -877,6 +1075,7 @@ static void soundStudioTick() {
   soundStudioPoll();
   if (!soundStudioMode) { soundStudioStop(); s.focused=false; s.playWhenReady=false; return; }
   soundStudioPlayback();
+  if (s.scanLibrary && !s.job.valid()) soundStudioScanLibrary();
   auto now=ImGui::GetTime();
   if (s.autoPreview && !s.job.valid() && s.previewRevision!=s.revision && now>=s.lastEdit+.125 &&
       !s.doc.id.empty() && s.requestedPreviewRevision!=s.revision) {

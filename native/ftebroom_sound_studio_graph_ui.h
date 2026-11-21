@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 static bool soundStudioParameterSlider(const char* label,double& value,double low,double high) {
-  return ImGui::SliderScalar(label,ImGuiDataType_Double,&value,&low,&high,"%.3f");
+  return ImGui::SliderScalar(label,ImGuiDataType_Double,&value,&low,&high,"%.3f",ImGuiSliderFlags_AlwaysClamp);
 }
 static void soundStudioPorts(const rbStudio::Node& node,const char* port,bool required) {
   auto& s=soundStudio;
@@ -74,6 +74,40 @@ static void soundStudioNodeParameters(rbStudio::Node& node) {
   };
   static const std::vector<const char*> amplitude={"amplitude"};
   auto& s=soundStudio;
+  auto shapePicker=[&](std::initializer_list<rbStudio::Shape> choices) {
+    if (!ImGui::BeginCombo("Shape",rbStudio::shapeNames[size_t(node.p.shape)].data())) return;
+    for (const auto shape:choices)
+      if (ImGui::Selectable(rbStudio::shapeNames[size_t(shape)].data(),node.p.shape==shape)) {
+        node.p.shape=shape;
+        soundStudioChanged();
+      }
+    ImGui::EndCombo();
+  };
+  using rbStudio::NodeType;
+  using rbStudio::Shape;
+  if (node.type==NodeType::Oscillator)
+    shapePicker({Shape::Sine,Shape::Triangle,Shape::Saw,Shape::Pulse});
+  else if (node.type==NodeType::Noise)
+    shapePicker({Shape::White,Shape::Pink,Shape::Brown});
+  else if (node.type==NodeType::Lfo)
+    shapePicker({Shape::Sine,Shape::Triangle,Shape::SampleHold});
+  else if (node.type==NodeType::Filter)
+    shapePicker({Shape::Low,Shape::High,Shape::Band,Shape::Notch,Shape::Peak});
+  if (node.type==NodeType::Modal && ImGui::SliderInt("Resonators",&node.p.count,4,32))
+    soundStudioChanged();
+  if (node.type==NodeType::Bitcrush) {
+    if (ImGui::SliderInt("Bits",&node.p.bits,4,16)) soundStudioChanged();
+    if (ImGui::SliderInt("Decimation",&node.p.downsample,1,32)) soundStudioChanged();
+  }
+  if (rbStudio::sampleInput(node.type)) {
+    bool granular=node.type==NodeType::Granular;
+    if (ImGui::Checkbox("Granular",&granular)) {
+      node.type=granular?NodeType::Granular:NodeType::Sample;
+      if (granular) { node.p.seconds=.04; node.p.rate=24.; }
+      soundStudioChanged();
+    }
+    if (ImGui::Checkbox("Reverse sample",&node.p.reverse)) soundStudioChanged();
+  }
   auto category=fields.find(node.type);
   for (auto name:category==fields.end()?amplitude:category->second) {
     const auto& p=rbStudio::parameter(name);
@@ -111,8 +145,62 @@ static void soundStudioNodeParameters(rbStudio::Node& node) {
     ImGui::PopID();
   }
 }
+static void soundStudioAddNode(rbStudio::NodeType type,size_t layer) {
+  auto& s=soundStudio;
+  auto candidate=s.doc;
+  if (candidate.nodes.size()>=256) { s.message="The graph already has 256 nodes."; return; }
+  using rbStudio::NodeType;
+  using rbStudio::Shape;
+  rbStudio::Node node;
+  for (size_t suffix=candidate.nodes.size()+1;;++suffix) {
+    node.id="node-"+std::to_string(suffix);
+    if (std::none_of(candidate.nodes.begin(),candidate.nodes.end(),[&](const auto& n){return n.id==node.id;})) break;
+  }
+  node.type=type;
+  if (type==NodeType::Filter) node.p.shape=Shape::Low;
+  if (type==NodeType::Noise) node.p.shape=Shape::Pink;
+  if (type==NodeType::Friction) { node.p.rate=50; node.p.depth=.5; node.p.spread=.35; }
+  if (type==NodeType::Saturate) node.p.index=1;
+  if (type==NodeType::Compressor) node.p.ratio=4;
+  if (type==NodeType::Lfo) { node.p.depth=.4; node.p.rate=2.; }
+  if (rbStudio::audioInput(type)) {
+    auto& use=candidate.layers.at(layer);
+    candidate.connections.push_back({use.output,node.id,"audio"});
+    use.output=node.id;
+  } else if (type!=NodeType::Lfo) {
+    candidate.layers.push_back({node.id,std::string(rbStudio::typeNames[size_t(type)]),node.id,0,
+      candidate.frames,.55,0});
+  }
+  candidate.nodes.push_back(std::move(node));
+  try {
+    rbStudio::compile(candidate,{},true);
+    s.doc=std::move(candidate);
+    soundStudioChanged();
+  } catch (const std::exception& e) { s.message=e.what(); }
+}
 static void soundStudioGraph() {
+  static size_t layer=0;
   auto& d=soundStudio.doc;
+  if (d.layers.empty()) return;
+  layer=std::min(layer,d.layers.size()-1);
+  if (ImGui::BeginCombo("New effect target",d.layers[layer].name.c_str())) {
+    for (size_t i=0;i<d.layers.size();++i) {
+      ImGui::PushID(int(i));
+      if (ImGui::Selectable(d.layers[i].name.c_str(),layer==i)) layer=i;
+      ImGui::PopID();
+    }
+    ImGui::EndCombo();
+  }
+  if (ImGui::Button("Add node…")) ImGui::OpenPopup("Node types");
+  if (ImGui::BeginPopup("Node types")) {
+    for (size_t i=0;i<std::size(rbStudio::typeNames);++i) {
+      const auto type=rbStudio::NodeType(i);
+      if (!rbStudio::sampleInput(type) && ImGui::MenuItem(rbStudio::typeNames[i].data()))
+        soundStudioAddNode(type,layer);
+    }
+    ImGui::EndPopup();
+  }
+  std::string remove;
   for (auto& node:d.nodes) {
     ImGui::PushID(node.id.c_str());
     auto title=node.id+" / "+std::string(rbStudio::typeNames[size_t(node.type)]);
@@ -132,8 +220,20 @@ static void soundStudioGraph() {
       }
       soundStudioNodeParameters(node);
       if (node.type==rbStudio::NodeType::Envelope) soundStudioEnvelopePoints(node);
+      const bool used=std::any_of(d.layers.begin(),d.layers.end(),[&](const auto& l){return l.output==node.id;}) ||
+        std::any_of(d.connections.begin(),d.connections.end(),[&](const auto& e){return e.from==node.id||e.to==node.id;}) ||
+        std::any_of(d.macros.begin(),d.macros.end(),[&](const auto& m){
+          return std::any_of(m.targets.begin(),m.targets.end(),[&](const auto& t){return t.node==node.id;});
+        });
+      ImGui::BeginDisabled(used);
+      if (ImGui::SmallButton("Remove unused node")) remove=node.id;
+      ImGui::EndDisabled();
       ImGui::TreePop();
     }
     ImGui::PopID();
+  }
+  if (!remove.empty()) {
+    d.nodes.erase(std::remove_if(d.nodes.begin(),d.nodes.end(),[&](const auto& node){return node.id==remove;}),d.nodes.end());
+    soundStudioChanged();
   }
 }

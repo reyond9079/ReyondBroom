@@ -4,11 +4,21 @@ on:
     paths:
       - 'native/soundstudio/**'
       - 'native/ftebroom_sound*.h'
+      - 'qc/fb_context.qc'
       - 'tests/sound-studio*'
       - 'scripts/*sound-studio*.py'
       - 'tools/rb-sound.cpp'
       - '.github/workflows/sound-studio-checks.yml'
   workflow_dispatch:
+    inputs:
+      rb22_evidence_commit:
+        description: Direct child of the candidate containing qa/rb-22/evidence
+        type: string
+        default: ''
+      rb22_package_sha256:
+        description: Build checksum for the frozen set of release packages
+        type: string
+        default: ''
 permissions:
   contents: read
 
@@ -25,3 +35,44 @@ jobs:
         run: python3 scripts/test-sound-studio.py --output "$RUNNER_TEMP/rb22-sanitizers" --sanitize
       - name: Fail-closed gate fixtures
         run: python3 -B scripts/test-sound-studio-gates.py
+
+  import-release-evidence:
+    if: inputs.rb22_evidence_commit != '' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    needs: headless
+    runs-on: ubuntu-24.04
+    env:
+      PROOF_COMMIT: ${{ inputs.rb22_evidence_commit }}
+      PACKAGE_HASH: ${{ inputs.rb22_package_sha256 }}
+      OWNER_PUBLIC_KEY: ${{ vars.RB22_OWNER_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the frozen candidate and both owner signatures
+        shell: bash
+        run: |
+          [[ "$PROOF_COMMIT" =~ ^[0-9a-f]{40}$ && "$PACKAGE_HASH" =~ ^[0-9a-f]{64}$ ]]
+          test -n "$OWNER_PUBLIC_KEY"
+          git fetch --no-tags --depth=2 origin "$PROOF_COMMIT"
+          test "$(git rev-list --parents -n1 "$PROOF_COMMIT")" = "$PROOF_COMMIT $GITHUB_SHA"
+          proof="$PROOF_COMMIT:qa/rb-22/evidence"
+          manifest="$RUNNER_TEMP/rb22-proof-files.txt"
+          git ls-tree -r "$proof" > "$manifest"
+          test -s "$manifest"
+          awk '$1 != "100644" || $2 != "blob" {exit 1}' "$manifest"
+          evidence="$RUNNER_TEMP/rb22-release-evidence"
+          mkdir "$evidence"
+          git archive "$proof" | tar -x -C "$evidence"
+          printf '%s\n' "$OWNER_PUBLIC_KEY" > "$RUNNER_TEMP/rb22-owner.pem"
+          profiles="$(cat native/soundstudio/wave.h native/soundstudio/binding.h | sha256sum | cut -d' ' -f1)"
+          dependencies="$(sha256sum "$evidence/dependencies.json" | cut -d' ' -f1)"
+          toolchain="$(sha256sum "$evidence/toolchain.json" | cut -d' ' -f1)"
+          python3 scripts/check-sound-studio-gates.py "$evidence" --revision "$GITHUB_SHA" \
+            --profiles "$profiles" --dependencies "$dependencies" --toolchain "$toolchain" \
+            --packages "$PACKAGE_HASH" --release --owner-key "$RUNNER_TEMP/rb22-owner.pem"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rb22-release-evidence
+          path: ${{ runner.temp }}/rb22-release-evidence
+          if-no-files-found: error
+          retention-days: 7

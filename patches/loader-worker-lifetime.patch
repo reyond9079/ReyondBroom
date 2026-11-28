@@ -1,0 +1,61 @@
+diff --git a/engine/common/common.c b/engine/common/common.c
+index c198aa0..d09d2d1 100644
+--- a/engine/common/common.c
++++ b/engine/common/common.c
+@@ -6335,7 +6335,6 @@ static int COM_WorkerThread(void *arg)
+ 	struct com_worker_s *thread = arg;
+ 	int group = WG_LOADER;
+ 	Sys_LockConditional(com_workercondition[group]);
+-	com_liveworkers[group]++;
+ 	for(;;)
+ 	{
+ 		while(COM_DoWork(group, true))
+@@ -6374,6 +6373,20 @@ static int COM_WorkerThread(void *arg)
+ 	COM_AddWork(WG_MAIN, COM_WorkerSync_WorkerStopped, thread, NULL, 0, group);
+ 	return 0;
+ }
++static qboolean COM_StartWorker(int index)
++{
++	struct com_worker_s *worker = &com_worker[index];
++
++	// Count the thread before it can start or shutdown can free its condition.
++	Sys_LockConditional(com_workercondition[WG_LOADER]);
++	worker->request = WR_NONE;
++	worker->thread = Sys_CreateThread(va("loadworker_%i", index), COM_WorkerThread, worker, 0, 256*1024);
++	if (worker->thread)
++		com_liveworkers[WG_LOADER]++;
++	Sys_UnlockConditional(com_workercondition[WG_LOADER]);
++	return worker->thread != NULL;
++}
++
+ static void Sys_ErrorThread(void *ctx, void *data, size_t a, size_t b)
+ {
+ 	if (ctx)
+@@ -6485,13 +6498,8 @@ void COM_WorkerUnlock(void)
+ 			continue;	//worker stays dead
+ 
+ 		//lower thread indexes need to be (re)created
+-		if (!com_worker[i].thread)
+-		{
+-			com_worker[i].request = WR_NONE;
+-			com_worker[i].thread = Sys_CreateThread(va("loadworker_%i", i), COM_WorkerThread, &com_worker[i], 0, 256*1024);
+-			if (com_worker[i].thread)
+-				restarted = true;
+-		}
++		if (!com_worker[i].thread && COM_StartWorker(i))
++			restarted = true;
+ 	}
+ 
+ 	if (!restarted)
+@@ -6695,10 +6703,7 @@ static void QDECL COM_WorkerCount_Change(cvar_t *var, char *oldvalue)
+ 		{
+ 			//lower thread indexes need to be created
+ 			if (!com_worker[i].thread)
+-			{
+-				com_worker[i].request = WR_NONE;
+-				com_worker[i].thread = Sys_CreateThread(va("loadworker_%i", i), COM_WorkerThread, &com_worker[i], 0, 256*1024);
+-			}
++				COM_StartWorker(i);
+ 		}
+ 	}
+ 	Sys_ConditionBroadcast(com_workercondition[WG_LOADER]);	//and make sure they ALL wake up to check their new death values.

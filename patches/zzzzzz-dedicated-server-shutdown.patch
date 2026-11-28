@@ -1,0 +1,35 @@
+diff --git a/engine/client/cl_main.c b/engine/client/cl_main.c
+index 162c446..11d165b 100644
+--- a/engine/client/cl_main.c
++++ b/engine/client/cl_main.c
+@@ -8018,6 +8018,16 @@ void Host_Shutdown(void)
+ 		return;
+ 	host_initialized = false;
+ 
++#ifdef HAVE_SERVER
++	if (isDedicated)
++	{
++		// Client state was never initialized in dedicated mode.
++		SV_Shutdown();
++		Sys_Shutdown();
++		return;
++	}
++#endif
++
+ 	CL_UseIndepPhysics(false);
+ 
+ #ifdef WEBCLIENT
+diff --git a/engine/server/sv_ccmds.c b/engine/server/sv_ccmds.c
+index 41cea8c..0f41e4a 100644
+--- a/engine/server/sv_ccmds.c
++++ b/engine/server/sv_ccmds.c
+@@ -178,7 +178,9 @@ static void SV_Quit_f (void)
+ 	if (sv.state >= ss_loading)
+ 		SV_FinalMessage ("server shutdown\n");
+ 	Con_TPrintf ("Shutting down.\n");
++#ifdef SERVERONLY
+ 	SV_Shutdown ();
++#endif
+ 	Sys_Quit ();
+ }
+ 

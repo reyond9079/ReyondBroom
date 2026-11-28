@@ -1,0 +1,4 @@
+{
+  "graphRejectedAndExistingDocumentPreserved": "files/ui-graph-rejected.png",
+  "missingDependencyIdentifiedByRelativePath": "files/ui-dependency-missing.png"
+}

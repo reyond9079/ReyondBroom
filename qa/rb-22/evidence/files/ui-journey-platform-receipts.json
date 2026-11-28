@@ -1,0 +1,17 @@
+{
+  "linux": {
+    "cases": 44,
+    "file": "linux-journey.json",
+    "sha256": "50afa4689b137f09165a25fcdbe243f0ae20a8aa70729d32fe3e1005089d231c"
+  },
+  "linux-sdl2": {
+    "cases": 44,
+    "file": "linux-sdl2-journey.json",
+    "sha256": "50afa4689b137f09165a25fcdbe243f0ae20a8aa70729d32fe3e1005089d231c"
+  },
+  "windows": {
+    "cases": 44,
+    "file": "windows-journey.json",
+    "sha256": "6d0eb984678a89a334d9059d9e3fe546a40c414319203ea66140379bbb28ea8f"
+  }
+}

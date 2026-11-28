@@ -1,0 +1,11 @@
+{
+  "capturedSeconds": 24.98,
+  "maxWindowRms": 0.019365597244926813,
+  "active100msWindows": [
+    89,
+    90,
+    91,
+    92
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,7 @@
+{
+  "failureOnSecondInputRolledBack": true,
+  "previousReportPreserved": true,
+  "previousBatchPreserved": true,
+  "hardLinkedInputProtected": true,
+  "sourceSha256": "ee5836c8b7bf338b9030976c335ea7b6670aba1034640c85bf608201e9a0388c"
+}

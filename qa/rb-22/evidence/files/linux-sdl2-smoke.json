@@ -1,0 +1,15 @@
+{
+  "platform": "Linux-SDL2-x64",
+  "version": "0.6.0-alpha.39",
+  "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+  "manifest_files": 687,
+  "components": {
+    "ftebroom/csaddon.dat": "1dc6bfd907a08582212cb2a19ef85728ef538abfd5a8cf0c2250ed8719a07944",
+    "ftebroom/ui/update-splash.png": "22eaf787b9cb9a823a46db8647bf951c15b1545cee489801a8a93964d1a854d3",
+    "fteqw-gl64": "036b862761f794b8a8c1edb3a7d7c1e34fb416d2ed1e9fe8eadbe88dccb4cba4",
+    "fteplug_ftebroom_amd64.so": "8aeff3bda823a6831f1b5352d33b3bff4f296c6d1a8943d551bd9d38b37c22d5",
+    "tools/mapping-jams/prepare-resources": "2dd568ce9a5d3f4b4c638a7014307487d98a79285450222f19c6cde4fdfd383c",
+    "texture-studio-sbom.json": "3ca1e8abfbf49630997b18a736d0bbc06561d09a9ef4078568aa4a1e8d8ec663"
+  },
+  "native_startup": true
+}

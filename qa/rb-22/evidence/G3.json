@@ -1,0 +1,199 @@
+{
+  "candidate": {
+    "dependencies": "6edaca196a69ef51dab70cc0ef37a3412a1da1b2e58a046d49d1a6a45e3f8d78",
+    "packages": "dd484a22ce7d55168ab489ee2a2bc7b2964f6efc1bb6ec08a1031d99172ae889",
+    "profiles": "cd91b210261dac53a8f2cd33944f0b4337b497f13f22e0507804b111df470ec0",
+    "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+    "toolchain": "4fd8baf7192ae4a71cdadf8260857c30ae20978468867dc3cf4993144e088f2a"
+  },
+  "cases": {
+    "1280x720-100-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1280x720-100-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1280x720-125-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1280x720-125-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1280x720-150-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1280x720-150-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1280x720-200-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1280x720-200-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1600x900-100-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1600x900-100-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1600x900-125-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1600x900-125-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1600x900-150-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1600x900-150-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1600x900-200-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1600x900-200-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1920x1080-100-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1920x1080-100-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1920x1080-125-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1920x1080-125-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1920x1080-150-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1920x1080-150-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1920x1080-200-dark": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "1920x1080-200-light": {
+      "count": 3,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "UI-01": {
+      "count": 72,
+      "evidence": "files/ui-layout-platform-receipts.json",
+      "status": "PASS"
+    },
+    "UI-02": {
+      "count": 3,
+      "evidence": "files/editor-focus-proofs.json",
+      "status": "PASS"
+    },
+    "UI-03": {
+      "count": 1,
+      "evidence": "files/window-geometry-restored.json",
+      "status": "PASS"
+    },
+    "UI-04": {
+      "count": 3,
+      "evidence": "files/ui-journey-platform-receipts.json",
+      "status": "PASS"
+    },
+    "UI-05": {
+      "count": 3,
+      "evidence": "files/search-favourites-user-library.json",
+      "status": "PASS"
+    },
+    "UI-06": {
+      "count": 2,
+      "evidence": "files/invalid-graph-and-sample-errors.json",
+      "status": "PASS"
+    },
+    "UI-07": {
+      "count": 3,
+      "evidence": "files/ui-journey-platform-receipts.json",
+      "status": "PASS"
+    },
+    "UI-08": {
+      "count": 2,
+      "evidence": "files/native-audio-device-receipts.json",
+      "status": "PASS"
+    },
+    "UI-09": {
+      "count": 1,
+      "evidence": "files/export-profile-switch.json",
+      "status": "PASS"
+    },
+    "UI-10": {
+      "count": 3,
+      "evidence": "files/ui-journey-platform-receipts.json",
+      "status": "PASS"
+    },
+    "scripted-user-journey": {
+      "count": 3,
+      "evidence": "files/ui-journey-platform-receipts.json",
+      "status": "PASS"
+    }
+  },
+  "evidence": {
+    "files/editor-focus-proofs.json": "2ad4822bc27752ccbcb4d90db35153420bb4b8d3928d2e293203e76ba136342d",
+    "files/export-profile-switch.json": "91a5755de4f83698713dab054e328bb857bdcf244d374237c29e505e8d8d824c",
+    "files/invalid-graph-and-sample-errors.json": "5769ad69316da5a06e9188d37e973c08618f6dc17113909fd22a012012136e00",
+    "files/native-audio-device-receipts.json": "45ddd7b97677eeff9a70a04977d7ab19904b90a609c8d0d7a41022fda1077a95",
+    "files/search-favourites-user-library.json": "9bb37c8cc07fde658371922b0e1128453ca9f326924e25346a511d604912bc9a",
+    "files/ui-journey-platform-receipts.json": "ec9d27f3943f6227b1285877c4d9265c9f0b41f3a495f3f67cadf8ab617c550b",
+    "files/ui-layout-platform-receipts.json": "c406924a9167800f37a1679347af2a9d80fd2c7d7b46f5475bde18c5303702ac",
+    "files/window-geometry-restored.json": "1a6562d0edd649fb7eec0b3e1a739a4d0f674db647252fbccb1e1b435ddf4c04"
+  },
+  "gate": "G3",
+  "schemaVersion": 1,
+  "status": "PASS"
+}

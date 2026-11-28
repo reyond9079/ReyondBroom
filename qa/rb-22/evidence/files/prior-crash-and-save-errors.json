@@ -1,0 +1,6 @@
+{
+  "backupWriteRejected": "Cannot write temporary file for /tmp/rb22-save-qa-044c45e-retry/backupWriteRejected/last-valid.rbsound.bak",
+  "stagedReplacementWriteRejected": "Cannot write temporary file for /tmp/rb22-save-qa-044c45e-retry/stagedReplacementWriteRejected/last-valid.rbsound",
+  "crashBeforeActivationPreservedSourceAndBackup": true,
+  "referenceSha256": "859f0f9c89eb4352386356e0a9d8e5a949dbd99a04fefc4f65066b1b83b03e85"
+}

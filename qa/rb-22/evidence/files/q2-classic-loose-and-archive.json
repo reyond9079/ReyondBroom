@@ -1,0 +1,6 @@
+{
+  "archiveOnly": "files/q2-classic-archive-source.json",
+  "capabilityNotes": "files/runtime-game-compatibility.md",
+  "case": "q2-classic",
+  "looseEmitter": "files/q2-classic-moving-listener.json"
+}

@@ -1,0 +1,34 @@
+{
+  "baseAlpha38Revision": "18591a0ba6a6f80959d59c836d2b5187da5b8223",
+  "baselineRevision": "d792ecb685d29a057b715eeca7e0f5deaf29e276",
+  "dependencySha256": "6edaca196a69ef51dab70cc0ef37a3412a1da1b2e58a046d49d1a6a45e3f8d78",
+  "dirty": false,
+  "engineComponents": {
+    "linux": {
+      "ftebroom/csaddon.dat": "1dc6bfd907a08582212cb2a19ef85728ef538abfd5a8cf0c2250ed8719a07944",
+      "ftebroom/ui/update-splash.png": "22eaf787b9cb9a823a46db8647bf951c15b1545cee489801a8a93964d1a854d3",
+      "fteplug_ftebroom_amd64.so": "8aeff3bda823a6831f1b5352d33b3bff4f296c6d1a8943d551bd9d38b37c22d5",
+      "fteqw-gl64": "8d0e1b63c62816ad2c6ffb9b3ce3d135df2b0c531e04f576aeaa030194581721",
+      "texture-studio-sbom.json": "5a483442a5b2b9f4490661ab9bd6cc356057348e2f8ce0c548c674384a65a663",
+      "tools/mapping-jams/prepare-resources": "2dd568ce9a5d3f4b4c638a7014307487d98a79285450222f19c6cde4fdfd383c"
+    },
+    "linux-sdl2": {
+      "ftebroom/csaddon.dat": "1dc6bfd907a08582212cb2a19ef85728ef538abfd5a8cf0c2250ed8719a07944",
+      "ftebroom/ui/update-splash.png": "22eaf787b9cb9a823a46db8647bf951c15b1545cee489801a8a93964d1a854d3",
+      "fteplug_ftebroom_amd64.so": "8aeff3bda823a6831f1b5352d33b3bff4f296c6d1a8943d551bd9d38b37c22d5",
+      "fteqw-gl64": "036b862761f794b8a8c1edb3a7d7c1e34fb416d2ed1e9fe8eadbe88dccb4cba4",
+      "texture-studio-sbom.json": "3ca1e8abfbf49630997b18a736d0bbc06561d09a9ef4078568aa4a1e8d8ec663",
+      "tools/mapping-jams/prepare-resources": "2dd568ce9a5d3f4b4c638a7014307487d98a79285450222f19c6cde4fdfd383c"
+    },
+    "windows": {
+      "bin/fteqw64.exe": "08258115cff6a50cf698c05db08889e47aeaeef800561bc8857b8d231152f5e4",
+      "ftebroom/csaddon.dat": "1dc6bfd907a08582212cb2a19ef85728ef538abfd5a8cf0c2250ed8719a07944",
+      "ftebroom/ui/update-splash.png": "22eaf787b9cb9a823a46db8647bf951c15b1545cee489801a8a93964d1a854d3",
+      "fteplug_ftebroom_x64.dll": "2970bc53cd73ee3c36baf288ee62c93c48462e7884a620dd1bb108e3a3ddb7c8",
+      "texture-studio-sbom.json": "98a1922a3e6a7856ca51fd3bdfcb5e76bd522da6505358bbeeacceb1f56f4920"
+    }
+  },
+  "profileSha256": "cd91b210261dac53a8f2cd33944f0b4337b497f13f22e0507804b111df470ec0",
+  "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+  "tree": "5b965cccf4f0f2137880c7f9e56c284b63535fe5"
+}

@@ -1,0 +1,14 @@
+{
+  "cancelMsMax": 0.267865,
+  "cancelMsP95": 0.094895,
+  "cancelledBeforeRender": 1000,
+  "cancelledWhileRendering": 1000,
+  "randomGraphs": 10000,
+  "warm2s8LayersMs": {
+    "attempts": 100,
+    "p95": 50.996634,
+    "p99": 52.74133,
+    "targetP95": 250,
+    "targetPassed": true
+  }
+}

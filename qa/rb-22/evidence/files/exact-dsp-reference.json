@@ -1,0 +1,46 @@
+{
+  "envelope": {
+    "pass": true
+  },
+  "filter": {
+    "maximumPassbandErrorDb": 2.252829039935772e-09,
+    "pass": true,
+    "settings": 18,
+    "stablePoles": true
+  },
+  "grains": {
+    "maxActiveGrains": 5,
+    "maximumSteadyAmplitude": 0.125,
+    "minimumSteadyAmplitude": 0.125,
+    "pass": true
+  },
+  "modalT60": {
+    "dbAfter035Seconds": -59.99999999999232,
+    "pass": true
+  },
+  "noise": {
+    "brown": {
+      "mean": 0.0005402642718266154,
+      "relativeDbAcrossTwoOctaves": -10.68626020484569,
+      "variance": 0.166932244720418
+    },
+    "pass": true,
+    "pink": {
+      "mean": -0.0033672464431156045,
+      "relativeDbAcrossTwoOctaves": -5.217144995835058,
+      "variance": 0.1371933605517466
+    },
+    "white": {
+      "mean": -0.00017022963465812305,
+      "relativeDbAcrossTwoOctaves": 0.6596515014723949,
+      "variance": 0.3329733294581672
+    }
+  },
+  "spectral": {
+    "fmSidebands": true,
+    "pass": true,
+    "saturationAliasDb": -63.482704755187825,
+    "sawAliasDb": -160.63332913813116,
+    "sineThdDb": -240.0
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "profile": "q1.conservative",
+  "engineSha256": "b73d8f5de8cf1f33be9d43da2b0a85c6e6887603033f015f6de41730339d62cb",
+  "wavSha256": "2992cfcc9b76897bb392965f973d8f595271fc3e68e708de1b5dade3d9651556",
+  "mapSha256": "6ac3ff2943e54e715d53c60a96461b6c25fe819564c10ed18810878b7ed7afee",
+  "gamecodeSha256": {
+    "pak1.pak": "28423c01836341d9e3c6465b407a44ae94e4e29e954544a67739686850e39365",
+    "pak0.pak": "ca0acd8f0129a3c736f76e6e061f68339efab3682dc8c9307f957c205a2ddb3a"
+  },
+  "launchCommand": [
+    "xvfb-run",
+    "-a",
+    "/tmp/rb22-engine-debs/extracted/usr/games/quakespasm",
+    "-basedir",
+    "/tmp/rb22-final-loop-q1-ihldfqrg",
+    "-game",
+    "rb22",
+    "-window",
+    "-width",
+    "800",
+    "-height",
+    "600",
+    "-nojoy",
+    "-nolan"
+  ],
+  "audibleSpansSeconds": [
+    [
+      3.85,
+      36.65
+    ],
+    [
+      39.65,
+      42.8
+    ]
+  ],
+  "silenceAfterSeconds": 3.8721088435374185,
+  "pcmSha256": "1f36f74bc61813716fa372f423961a6d6f2e44ac9f76e55f63dcf7bbd059c36d",
+  "fixture": "/tmp/rb22-final-loop-q1-ihldfqrg"
+}

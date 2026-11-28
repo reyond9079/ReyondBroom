@@ -1,0 +1,14 @@
+{
+  "platform": "Windows-x64",
+  "version": "0.6.0-alpha.39",
+  "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+  "manifest_files": 899,
+  "components": {
+    "ftebroom/csaddon.dat": "1dc6bfd907a08582212cb2a19ef85728ef538abfd5a8cf0c2250ed8719a07944",
+    "ftebroom/ui/update-splash.png": "22eaf787b9cb9a823a46db8647bf951c15b1545cee489801a8a93964d1a854d3",
+    "bin/fteqw64.exe": "08258115cff6a50cf698c05db08889e47aeaeef800561bc8857b8d231152f5e4",
+    "fteplug_ftebroom_x64.dll": "2970bc53cd73ee3c36baf288ee62c93c48462e7884a620dd1bb108e3a3ddb7c8",
+    "texture-studio-sbom.json": "98a1922a3e6a7856ca51fd3bdfcb5e76bd522da6505358bbeeacceb1f56f4920"
+  },
+  "native_startup": true
+}

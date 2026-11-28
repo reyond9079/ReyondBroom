@@ -1,0 +1,42 @@
+{
+  "engineSha256": "be7c061a2d36a3517c98412a06642f98985ab746e3d65c8d105d25b6ac77369c",
+  "mapSha256": "1f3f4fc7aec34d171d4da0662c00faeeeea2c49f6a720f655060d8dbdf5f979e",
+  "waveSha256": "06ba5e11e9b3a59c08f1cfc840b2387699d63d578577f06399b9d7d171f633d3",
+  "tone1000HzWindows": [],
+  "triggerTimesInMap": [
+    4
+  ],
+  "observedOnsetsSeconds": [],
+  "maxSample": 1,
+  "maxToneAmplitude": 3.642942376180085e-07,
+  "capturedFrames": 835695,
+  "reportDirectory": "C:\\Games\\RBJ-World-QA\\RB22-baseline\\goldsrc-audio-24d24b72",
+  "fixtureMod": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Half-Life\\rb22_qa_24d24b72",
+  "launchCommand": [
+    "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Half-Life\\hl.exe",
+    "-game",
+    "rb22_qa_24d24b72",
+    "-window",
+    "-w",
+    "800",
+    "-h",
+    "600",
+    "-novid",
+    "-nointro",
+    "-nojoy",
+    "-nomouse",
+    "-condebug",
+    "+exec",
+    "capture.cfg"
+  ],
+  "gamecodeSha256": "d932d274061ee05bef89ea712f9b32b8f5f742ad0124d5f516c8cca1e421ca24",
+  "diagnostics": [
+    "Warning:  Unable to open sound/rb/missing.wav for transfer",
+    "Error: server failed to transmit file 'sound/rb/missing.wav'",
+    "Missing RIFF/WAVE chunks",
+    "Failed loading rb/invalid.wav",
+    "Missing RIFF/WAVE chunks",
+    "Failed loading rb/invalid.wav"
+  ],
+  "status": "PASS"
+}

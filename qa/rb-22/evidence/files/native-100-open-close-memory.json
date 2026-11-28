@@ -1,0 +1,76 @@
+{
+  "baseline": {
+    "VmRSS": 273916,
+    "Threads": 50,
+    "fds": 7
+  },
+  "after100Close": {
+    "VmRSS": 274472,
+    "Threads": 50,
+    "fds": 7
+  },
+  "samples": [
+    {
+      "cycles": 10,
+      "VmRSS": 274444,
+      "Threads": 50,
+      "fds": 7
+    },
+    {
+      "cycles": 20,
+      "VmRSS": 274444,
+      "Threads": 50,
+      "fds": 7
+    },
+    {
+      "cycles": 30,
+      "VmRSS": 274472,
+      "Threads": 50,
+      "fds": 7
+    },
+    {
+      "cycles": 40,
+      "VmRSS": 274472,
+      "Threads": 50,
+      "fds": 7
+    },
+    {
+      "cycles": 50,
+      "VmRSS": 274472,
+      "Threads": 50,
+      "fds": 7
+    },
+    {
+      "cycles": 60,
+      "VmRSS": 274472,
+      "Threads": 50,
+      "fds": 7
+    },
+    {
+      "cycles": 70,
+      "VmRSS": 274472,
+      "Threads": 50,
+      "fds": 7
+    },
+    {
+      "cycles": 80,
+      "VmRSS": 274472,
+      "Threads": 50,
+      "fds": 7
+    },
+    {
+      "cycles": 90,
+      "VmRSS": 274472,
+      "Threads": 50,
+      "fds": 7
+    },
+    {
+      "cycles": 100,
+      "VmRSS": 274472,
+      "Threads": 50,
+      "fds": 7
+    }
+  ],
+  "rssWithinFivePercent": true,
+  "handlesReturned": true
+}

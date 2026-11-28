@@ -1,0 +1,6 @@
+{
+  "archiveOnly": "files/q1-archive-source.json",
+  "capabilityNotes": "files/runtime-game-compatibility.md",
+  "case": "q1",
+  "looseEmitter": "files/q1-moving-listener.json"
+}

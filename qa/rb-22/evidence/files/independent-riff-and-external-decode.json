@@ -1,0 +1,98 @@
+{
+  "status": "PASS",
+  "profiles": {
+    "q1.conservative": {
+      "rate": 22050,
+      "channels": 1,
+      "bits": 16,
+      "frames": 50626,
+      "loopPolicy": "cue",
+      "cueFrames": [
+        331,
+        50626
+      ],
+      "riffBytes": 101372,
+      "sha256": "8b9bf6a421546581fe0e29bfcd442a2def89144c61916014c311cb67546fab86"
+    },
+    "q1.retro": {
+      "rate": 11025,
+      "channels": 1,
+      "bits": 8,
+      "frames": 25313,
+      "loopPolicy": "cue",
+      "cueFrames": [
+        165,
+        25313
+      ],
+      "riffBytes": 25434,
+      "sha256": "1a857b39ea65aa34300d3970391787c01c3787280555b335aaf037bbae91f0f0"
+    },
+    "q2.classic": {
+      "rate": 22050,
+      "channels": 1,
+      "bits": 16,
+      "frames": 50626,
+      "loopPolicy": "cue",
+      "cueFrames": [
+        331,
+        50626
+      ],
+      "riffBytes": 101372,
+      "sha256": "a038f5e8a1eaeb1cb9d37dbbde474f08cdc9355be7282d32c00b07183a5d094c"
+    },
+    "q3.classic": {
+      "rate": 22050,
+      "channels": 1,
+      "bits": 16,
+      "frames": 50295,
+      "loopPolicy": "whole",
+      "cueFrames": null,
+      "riffBytes": 100634,
+      "sha256": "c12d1b23d1a2405852c8174dec287fdb3b94ca3ee5a7b36e0ed2eeaebd457ff7"
+    },
+    "hl.goldsrc": {
+      "rate": 22050,
+      "channels": 1,
+      "bits": 16,
+      "frames": 50626,
+      "loopPolicy": "cue",
+      "cueFrames": [
+        331,
+        50626
+      ],
+      "riffBytes": 101372,
+      "sha256": "246a3075195f3affaecdc7be511435e0a0feb25e66e66790764c895b806d001f"
+    },
+    "fte.baked": {
+      "rate": 44100,
+      "channels": 1,
+      "bits": 16,
+      "frames": 101253,
+      "loopPolicy": "none",
+      "cueFrames": null,
+      "riffBytes": 202550,
+      "sha256": "5b5ff7664e5e80f873eacb2aaa00d984209ec26109678cbf3db5a4772118dd8b"
+    },
+    "author.wav": {
+      "rate": 48000,
+      "channels": 2,
+      "bits": 24,
+      "frames": 110207,
+      "loopPolicy": "cue",
+      "cueFrames": [
+        720,
+        110207
+      ],
+      "riffBytes": 661362,
+      "sha256": "050fd4058e2f88d7a046cfcd77227ec9c210a57336129566bc3d0acbe8f3e4c3"
+    }
+  },
+  "invalidProfileRejected": true,
+  "externalDecoders": [
+    "Python wave",
+    "FFmpeg"
+  ],
+  "cliSha256": "02cd1c2c9cc6ee4dd53edf570fa3e94c7fd4afd8d50cc13ada2098d4d69fc8bf",
+  "decoderSha256": "a1c87afb1baaeb2c2e2a46a49aa3fb685dd3c7eb82a2f6b5fc29e24c4642a770",
+  "sourceSha256": "00e083af87cebc31ed6f5d36e4e3629bea4f8cd47ed9892a7598fdcb93ea79fe"
+}

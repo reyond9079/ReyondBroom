@@ -1,0 +1,54 @@
+{
+  "candidate": {
+    "dependencies": "6edaca196a69ef51dab70cc0ef37a3412a1da1b2e58a046d49d1a6a45e3f8d78",
+    "packages": "dd484a22ce7d55168ab489ee2a2bc7b2964f6efc1bb6ec08a1031d99172ae889",
+    "profiles": "cd91b210261dac53a8f2cd33944f0b4337b497f13f22e0507804b111df470ec0",
+    "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+    "toolchain": "4fd8baf7192ae4a71cdadf8260857c30ae20978468867dc3cf4993144e088f2a"
+  },
+  "cases": {
+    "acoustics-44100-48000": {
+      "count": 2,
+      "evidence": "files/acoustic-scope-equivalence.json",
+      "status": "PASS"
+    },
+    "all-target-conversions": {
+      "count": 89600,
+      "evidence": "files/same-core-32-seed-acoustics.json",
+      "status": "PASS"
+    },
+    "catalogue-200": {
+      "count": 200,
+      "evidence": "files/same-core-32-seed-acoustics.json",
+      "status": "PASS"
+    },
+    "loop-seams": {
+      "count": 1536,
+      "evidence": "files/same-core-32-seed-acoustics.json",
+      "status": "PASS"
+    },
+    "presets-license": {
+      "count": 200,
+      "evidence": "files/factory-licenses.json",
+      "status": "PASS"
+    },
+    "profile-resampling": {
+      "count": 89600,
+      "evidence": "files/same-core-32-seed-acoustics.json",
+      "status": "PASS"
+    },
+    "seed-matrix-32x200": {
+      "count": 6400,
+      "evidence": "files/same-core-32-seed-acoustics.json",
+      "status": "PASS"
+    }
+  },
+  "evidence": {
+    "files/acoustic-scope-equivalence.json": "24d672856df9d4f2e7d2dbd36d3c734545051c70988293f7f51bc7522d6d2b06",
+    "files/factory-licenses.json": "75839c8231cae9fbf28c442060440060b618dcc0af775bc3abfa4335c22ac3c9",
+    "files/same-core-32-seed-acoustics.json": "daa3e1208bf4567d2eb155aeec1e6df7572d3778d40f3fcfb6397c0ab21cb4cf"
+  },
+  "gate": "G2",
+  "schemaVersion": 1,
+  "status": "PASS"
+}

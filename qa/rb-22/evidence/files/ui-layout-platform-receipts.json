@@ -1,0 +1,17 @@
+{
+  "linux": {
+    "cases": 24,
+    "file": "linux-layouts.json",
+    "sha256": "ead7086f95028cf986a55debbf2e0095b4b4870ca86c6c1f9a6a4605b4b5d5c1"
+  },
+  "linux-sdl2": {
+    "cases": 24,
+    "file": "linux-sdl2-layouts.json",
+    "sha256": "ead7086f95028cf986a55debbf2e0095b4b4870ca86c6c1f9a6a4605b4b5d5c1"
+  },
+  "windows": {
+    "cases": 24,
+    "file": "windows-layouts.json",
+    "sha256": "667a0daa33a4d016d6cb451bb17aed90b345510cece6a36038f13db1bbde527b"
+  }
+}

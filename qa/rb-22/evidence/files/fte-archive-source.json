@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "engineSha256": "8d0e1b63c62816ad2c6ffb9b3ce3d135df2b0c531e04f576aeaa030194581721",
+  "gamecodeSha256": "b52189e0d74b5ead562533c813bf205cfd09263b15bd9987ad9790c7a8b4334e",
+  "mapSha256": "6ac3ff2943e54e715d53c60a96461b6c25fe819564c10ed18810878b7ed7afee",
+  "wavSha256": "59dd30fe574c199307362f0547714809a4aa47ec526052dcb5586f272cf670ff",
+  "pcmCaptureSha256": "9a83ffcac1579bde78f48599d89681bd00e82ea20c839483bae5020d0803b000",
+  "launchCommand": [
+    "/tmp/rb22-final-pk3-standalone.mBIQTcUG/fteqw-gl64",
+    "-quake",
+    "-game",
+    "rb22",
+    "-nohome",
+    "-noupdates",
+    "-basedir",
+    "/tmp/rb22-final-pk3-standalone.mBIQTcUG",
+    "-window",
+    "-width",
+    "800",
+    "-height",
+    "600",
+    "+set",
+    "s_device",
+    "pulse:rb22_quakec_guide_verified",
+    "+set",
+    "s_khz",
+    "44",
+    "+set",
+    "net_enabled",
+    "0",
+    "+exec",
+    "rb22-verify.cfg"
+  ],
+  "pulseDevice": "rb22_quakec_guide_verified",
+  "audibleSpansSeconds": [
+    [
+      1.05,
+      2.1
+    ],
+    [
+      2.65,
+      3.7
+    ],
+    [
+      4.3,
+      5.35
+    ],
+    [
+      5.95,
+      7.0
+    ],
+    [
+      7.6,
+      8.65
+    ],
+    [
+      9.25,
+      10.3
+    ],
+    [
+      10.95,
+      12.0
+    ],
+    [
+      12.6,
+      13.6
+    ],
+    [
+      14.2,
+      15.25
+    ],
+    [
+      15.9,
+      16.95
+    ]
+  ],
+  "loggedEvents": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "loggedSeeks": 0,
+  "archiveSha256": "0858c03e33e1a76b9609b196f0f1c859e55a7fcb86d76555247cf837b8015382",
+  "looseWaveExists": false,
+  "editorPluginFiles": []
+}

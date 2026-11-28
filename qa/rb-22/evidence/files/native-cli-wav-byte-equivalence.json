@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "platform": "Windows",
+      "profile": "author.wav",
+      "sameWavBytes": true,
+      "sourceSha256": "a3f2af488a4eaf7c58a37d6ba2d8694e0db9dd9935ff60f8103ffa5d01826ca8",
+      "wavSha256": "11b7050e46d95ff1005a75054519135b9623eec2566450d4461fa17e1e7b9210",
+      "frames": 17971,
+      "nativeManifestSha256": "0d8f14eae9b9f392b4c0417d9289f13ef0d832cc8ca68a9dc63532a2a7f58be0"
+    },
+    {
+      "platform": "Windows",
+      "profile": "q3.classic",
+      "sameWavBytes": true,
+      "sourceSha256": "a3f2af488a4eaf7c58a37d6ba2d8694e0db9dd9935ff60f8103ffa5d01826ca8",
+      "wavSha256": "b21d4dc724c159d1707072f1f131d73092d76b8ae4b8735c2265dd20998a3780",
+      "frames": 8255,
+      "nativeManifestSha256": "d765dfc27b106f6a49daa0ee9863419024ead276a0d78ef09779816939b898a4"
+    },
+    {
+      "platform": "Linux",
+      "profile": "q3.classic",
+      "sameWavBytes": true,
+      "sourceSha256": "a7a86945bed4de2b46eff8ca6f1e1cf536fc6e284fcee8969ecfcaf9e572d53c",
+      "wavSha256": "244744c3fa33d19ff091e5ee531c25176bbc306e751f1956e749bb683638b721",
+      "frames": 8255,
+      "nativeManifestSha256": "2896eb33042f69143a2dfdddc2fac6592c0f59f11c033c243095b85487af1f3a"
+    },
+    {
+      "platform": "Linux SDL2",
+      "profile": "q3.classic",
+      "sameWavBytes": true,
+      "sourceSha256": "a7a86945bed4de2b46eff8ca6f1e1cf536fc6e284fcee8969ecfcaf9e572d53c",
+      "wavSha256": "244744c3fa33d19ff091e5ee531c25176bbc306e751f1956e749bb683638b721",
+      "frames": 8255,
+      "nativeManifestSha256": "2896eb33042f69143a2dfdddc2fac6592c0f59f11c033c243095b85487af1f3a"
+    }
+  ],
+  "cliSha256": "02cd1c2c9cc6ee4dd53edf570fa3e94c7fd4afd8d50cc13ada2098d4d69fc8bf"
+}

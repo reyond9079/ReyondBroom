@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "engineSha256": "8d0e1b63c62816ad2c6ffb9b3ce3d135df2b0c531e04f576aeaa030194581721",
+  "mapSha256": "6ac3ff2943e54e715d53c60a96461b6c25fe819564c10ed18810878b7ed7afee",
+  "malformedFixtureSha256": "a1b686d24ec27f03d8d565eea9b2f7e4c0538576aad10e4538ec82763a410d8f",
+  "exitCode": 0,
+  "missingDiagnostic": [
+    "Couldn't load sound/rb/test/missing.wav"
+  ],
+  "invalidDiagnostic": [
+    "Format not recognised: sound/rb/test/invalid.wav"
+  ],
+  "launchCommand": [
+    "/tmp/rb22-negative-audio.wqiy9xee/fteqw-gl64",
+    "-quake",
+    "-basedir",
+    "/tmp/rb22-negative-audio.wqiy9xee",
+    "-game",
+    "rb22",
+    "-window",
+    "-width",
+    "480",
+    "-height",
+    "360",
+    "-nohome",
+    "-noupdates",
+    "+set",
+    "net_enabled",
+    "0",
+    "+set",
+    "s_device",
+    "pulse:rb22_negatives",
+    "+exec",
+    "probe.cfg"
+  ]
+}

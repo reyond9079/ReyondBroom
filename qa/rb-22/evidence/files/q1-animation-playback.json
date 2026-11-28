@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "engineSha256": "b73d8f5de8cf1f33be9d43da2b0a85c6e6887603033f015f6de41730339d62cb",
+  "gamecodeSha256": "a4d09e750e3c3724c1ce0f611376c0bcb2d770706879b51a626c7e1ecca55eca",
+  "mapSha256": "6ac3ff2943e54e715d53c60a96461b6c25fe819564c10ed18810878b7ed7afee",
+  "waveSha256": "59dd30fe574c199307362f0547714809a4aa47ec526052dcb5586f272cf670ff",
+  "manifestSha256": "8ec3b8bb05af6229bd35ca2a829cc2d6ff1777b24bfd85c815535d6db1d6cbd7",
+  "captureSha256": "998d8356e3bd752a93d91960c55b7c8df5ecb2a9f9900ec07f5cb27cc62d6f2d",
+  "audibleSpansSeconds": [
+    [
+      2.35,
+      3.4
+    ],
+    [
+      4.35,
+      5.4
+    ]
+  ],
+  "clipTicks": [
+    22,
+    42
+  ],
+  "seeks": 1,
+  "launchCommand": [
+    "/tmp/rb22-engine-debs/extracted/usr/games/quakespasm",
+    "-basedir",
+    "/tmp/rb22-quakespasm-animation.FyN26fFm",
+    "-game",
+    "rb22",
+    "-window",
+    "-width",
+    "480",
+    "-height",
+    "360",
+    "-nojoy",
+    "-nolan",
+    "-sndspeed",
+    "44100"
+  ]
+}

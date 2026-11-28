@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "engineSha256": "b73d8f5de8cf1f33be9d43da2b0a85c6e6887603033f015f6de41730339d62cb",
+  "gamecodeSha256": "b52189e0d74b5ead562533c813bf205cfd09263b15bd9987ad9790c7a8b4334e",
+  "mapSha256": "6ac3ff2943e54e715d53c60a96461b6c25fe819564c10ed18810878b7ed7afee",
+  "wavSha256": "59dd30fe574c199307362f0547714809a4aa47ec526052dcb5586f272cf670ff",
+  "captureSha256": "8849687b78d726c7242e5bfaf89481b3e7d2d81a111060f0025dd30eaaca5f62",
+  "launchCommand": [
+    "/tmp/rb22-engine-debs/extracted/usr/games/quakespasm",
+    "-basedir",
+    "/tmp/rb22-quakec-guide.c3r0wEuz",
+    "-game",
+    "rb22",
+    "-window",
+    "-width",
+    "800",
+    "-height",
+    "600",
+    "-nojoy",
+    "-nolan",
+    "-sndspeed",
+    "44100"
+  ],
+  "audibleSpansSeconds": [
+    [
+      0.2,
+      1.25
+    ],
+    [
+      1.85,
+      2.9
+    ],
+    [
+      3.5,
+      4.55
+    ],
+    [
+      5.15,
+      6.2
+    ],
+    [
+      6.8,
+      7.85
+    ],
+    [
+      8.45,
+      9.5
+    ],
+    [
+      10.1,
+      11.15
+    ],
+    [
+      11.75,
+      12.8
+    ],
+    [
+      13.4,
+      14.45
+    ],
+    [
+      15.05,
+      16.1
+    ]
+  ],
+  "silentTailSeconds": 6.062018140589569,
+  "gamecodeTriggers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ]
+}

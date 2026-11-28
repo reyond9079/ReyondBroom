@@ -1,0 +1,13 @@
+{
+  "fixed": {
+    "returncode": 0,
+    "error": "",
+    "resultExists": true
+  },
+  "unsupportedAutomaticRandomMode": {
+    "returncode": 2,
+    "error": "Invalid frame mapping or variant policy.",
+    "resultExists": false
+  },
+  "cliSha256": "81e75b328c7e80d91646fa83312cd1cfadfaaf9081cd6301b4f5a78ee0007e2d"
+}

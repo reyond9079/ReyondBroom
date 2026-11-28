@@ -1,0 +1,18 @@
+{
+  "coreChanges": [],
+  "currentRevision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+  "fromRevision": "3e12e910e6b6e7b34cf822870e1af4d6ba6444a2",
+  "matchesWindowsAndLinuxAcousticReport": "daa3e1208bf4567d2eb155aeec1e6df7572d3778d40f3fcfb6397c0ab21cb4cf",
+  "pathsCompared": [
+    "native/soundstudio",
+    "native/third_party",
+    "native/third-party",
+    "tools/rb-sound.cpp",
+    "tests/sound-studio-core.cpp",
+    "scripts/test-sound-studio.py"
+  ],
+  "verifiedPackagedCli": {
+    "linux": "81e75b328c7e80d91646fa83312cd1cfadfaaf9081cd6301b4f5a78ee0007e2d",
+    "windows": "02cd1c2c9cc6ee4dd53edf570fa3e94c7fd4afd8d50cc13ada2098d4d69fc8bf"
+  }
+}

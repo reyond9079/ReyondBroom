@@ -1,0 +1,5 @@
+{
+  "linux": "files/sound-archive-linux.log",
+  "linux-sdl2": "files/sound-archive-linux-sdl2.log",
+  "windows": "files/sound-archive-windows.log"
+}

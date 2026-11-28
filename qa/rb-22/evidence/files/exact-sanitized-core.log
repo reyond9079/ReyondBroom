@@ -1,0 +1,2 @@
+PASS document, graph, DSP, WAV, storage, variation locks and 200 factory renders
+PASS 28 profile exports verified through Python wave, plus guarded CLI writes

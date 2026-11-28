@@ -1,0 +1,169 @@
+{
+  "candidate": {
+    "dependencies": "6edaca196a69ef51dab70cc0ef37a3412a1da1b2e58a046d49d1a6a45e3f8d78",
+    "packages": "dd484a22ce7d55168ab489ee2a2bc7b2964f6efc1bb6ec08a1031d99172ae889",
+    "profiles": "cd91b210261dac53a8f2cd33944f0b4337b497f13f22e0507804b111df470ec0",
+    "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+    "toolchain": "4fd8baf7192ae4a71cdadf8260857c30ae20978468867dc3cf4993144e088f2a"
+  },
+  "cases": {
+    "DOC-01": {
+      "count": 1,
+      "evidence": "files/exact-sanitized-core.json",
+      "status": "PASS"
+    },
+    "DOC-02": {
+      "count": 3,
+      "evidence": "files/future-version-handling.json",
+      "status": "PASS"
+    },
+    "DOC-03": {
+      "count": 1,
+      "evidence": "files/exact-disk-full-storage.json",
+      "status": "PASS"
+    },
+    "DOC-04": {
+      "count": 1,
+      "evidence": "files/native-autosave-recovery.json",
+      "status": "PASS"
+    },
+    "DOC-05": {
+      "count": 2,
+      "evidence": "files/portable-project-cross-platform.json",
+      "status": "PASS"
+    },
+    "DOC-06": {
+      "count": 1,
+      "evidence": "files/exact-sanitized-core.json",
+      "status": "PASS"
+    },
+    "DSP-01": {
+      "count": 1,
+      "evidence": "files/exact-sanitized-core.json",
+      "status": "PASS"
+    },
+    "DSP-02": {
+      "count": 1,
+      "evidence": "files/exact-dsp-reference.json",
+      "status": "PASS"
+    },
+    "DSP-03": {
+      "count": 18,
+      "evidence": "files/exact-dsp-reference.json",
+      "status": "PASS"
+    },
+    "DSP-04": {
+      "count": 4,
+      "evidence": "files/exact-dsp-reference.json",
+      "status": "PASS"
+    },
+    "DSP-05": {
+      "count": 3,
+      "evidence": "files/exact-dsp-reference.json",
+      "status": "PASS"
+    },
+    "DSP-06": {
+      "count": 1,
+      "evidence": "files/exact-dsp-reference.json",
+      "status": "PASS"
+    },
+    "DSP-07": {
+      "count": 3,
+      "evidence": "files/exact-dsp-additional.json",
+      "status": "PASS"
+    },
+    "DSP-08": {
+      "count": 1,
+      "evidence": "files/exact-dsp-reference.json",
+      "status": "PASS"
+    },
+    "DSP-09": {
+      "count": 4,
+      "evidence": "files/exact-dsp-additional.json",
+      "status": "PASS"
+    },
+    "DSP-10": {
+      "count": 1,
+      "evidence": "files/exact-dsp-additional.json",
+      "status": "PASS"
+    },
+    "DSP-11": {
+      "count": 1,
+      "evidence": "files/exact-dsp-additional.json",
+      "status": "PASS"
+    },
+    "DSP-12": {
+      "count": 10000,
+      "evidence": "files/exact-optimized-stress.json",
+      "status": "PASS"
+    },
+    "VAR-01": {
+      "count": 4,
+      "evidence": "files/exact-parallel-variations.json",
+      "status": "PASS"
+    },
+    "VAR-02": {
+      "count": 1,
+      "evidence": "files/exact-sanitized-core.json",
+      "status": "PASS"
+    },
+    "VAR-03": {
+      "count": 1,
+      "evidence": "files/exact-sanitized-core.json",
+      "status": "PASS"
+    },
+    "VAR-04": {
+      "count": 1,
+      "evidence": "files/exact-sanitized-core.json",
+      "status": "PASS"
+    },
+    "VAR-05": {
+      "count": 1,
+      "evidence": "files/exact-sanitized-core.json",
+      "status": "PASS"
+    },
+    "VAR-06": {
+      "count": 1,
+      "evidence": "files/candidate-undo-redo-save.json",
+      "status": "PASS"
+    },
+    "VAR-07": {
+      "count": 200,
+      "evidence": "files/same-core-32-seed-acoustics.json",
+      "status": "PASS"
+    },
+    "asan": {
+      "count": 1,
+      "evidence": "files/exact-sanitized-core.log",
+      "status": "PASS"
+    },
+    "cross-platform-determinism": {
+      "count": 2,
+      "evidence": "files/acoustic-scope-equivalence.json",
+      "status": "PASS"
+    },
+    "ubsan": {
+      "count": 1,
+      "evidence": "files/exact-sanitized-core.log",
+      "status": "PASS"
+    }
+  },
+  "evidence": {
+    "files/acoustic-scope-equivalence.json": "24d672856df9d4f2e7d2dbd36d3c734545051c70988293f7f51bc7522d6d2b06",
+    "files/candidate-undo-redo-save.json": "f5968c8d085fcc87063f574bc4e52718b86efd874f7b7fefe6fe8d395f4e7252",
+    "files/exact-disk-full-storage.json": "ea2f6feb5238866b0051b540c815a2d24df00efe80ae14bfc21fa3102e61eba1",
+    "files/exact-dsp-additional.json": "5f1f6bd2c25c89278568c079a6f5632dd61aab27e0ac5961d996e7056106075a",
+    "files/exact-dsp-reference.json": "9155c2d44ad96fa0478ad04f91b7a457332ec85b6ac5bdc8fc5768f780a33268",
+    "files/exact-optimized-stress.json": "6ce7b51102aae39507a1bc4199abf81c05d393f6b37cc7271166017bf4823504",
+    "files/exact-parallel-variations.json": "76a75994291fef3b8832e7daaf7e90fc9f41ba80dcb55e72e5d79a3565045426",
+    "files/exact-sanitized-core.json": "531b669a0fd86a8afeeb947a87143463750c1dad1f582ad313d447fafb61f333",
+    "files/exact-sanitized-core.log": "6b90005a8e70a38b32a6ffd34bf6e3ed53d8332b2944d4f82401ce8742685c6f",
+    "files/future-version-handling.json": "438ad4c45f6670f15a3bdceb2d0291466b037b6e6de50fc8a049fa64fb1305e3",
+    "files/native-autosave-recovery.json": "e0c22475f2123c4007f41ac91f9181db48720e0b1eb0c3ddc0e77c3ee546c967",
+    "files/portable-project-cross-platform.json": "8f09f425a575582f5abbbc3c86aebbd32b470e1e5222eb83b10f65ac08cb6619",
+    "files/same-core-32-seed-acoustics.json": "daa3e1208bf4567d2eb155aeec1e6df7572d3778d40f3fcfb6397c0ab21cb4cf"
+  },
+  "gate": "G1",
+  "schemaVersion": 1,
+  "status": "PASS"
+}

@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+  "moduleSha256": "8aeff3bda823a6831f1b5352d33b3bff4f296c6d1a8943d551bd9d38b37c22d5",
+  "archiveSha256": "49fc8095902af02ac658af4d3d074c20cc05be039d10cfa2f9e8441bcdb85cd8",
+  "playEpoch": 1795865788.1819718,
+  "stopEpoch": 1795869423.4277947,
+  "allowedGapSeconds": 0.08,
+  "studio": {
+    "outputSeconds": 3652.865306122449,
+    "activeSeconds": 3638.288253968254,
+    "firstActiveSeconds": 10.588299319727891,
+    "maxInternalGapSeconds": 0.023219954648526078,
+    "trailingSilenceSeconds": 3.919092970521542,
+    "maxDeliveryGapSeconds": 0.06943798065185547,
+    "internalGaps": [
+      {
+        "durationSeconds": 0.023219954648526078,
+        "endCapturedSeconds": 1391.5486621315192,
+        "resumedEpoch": 1795867168.0690186
+      },
+      {
+        "durationSeconds": 0.023219954648526078,
+        "endCapturedSeconds": 1805.86231292517,
+        "resumedEpoch": 1795867582.0253453
+      },
+      {
+        "durationSeconds": 0.023219954648526078,
+        "endCapturedSeconds": 1904.0362811791383,
+        "resumedEpoch": 1795867680.0757089
+      }
+    ]
+  },
+  "reference": {
+    "outputSeconds": 3649.76,
+    "activeSeconds": 3649.76,
+    "firstActiveSeconds": 0.0,
+    "maxInternalGapSeconds": 0,
+    "trailingSilenceSeconds": 0.0,
+    "maxDeliveryGapSeconds": 0.05846714973449707,
+    "internalGaps": []
+  },
+  "referenceContinuous": true
+}

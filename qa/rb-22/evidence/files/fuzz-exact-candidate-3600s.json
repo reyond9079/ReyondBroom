@@ -1,0 +1,9 @@
+{
+  "cases": {
+    "graph": 5416988,
+    "json": 5419044,
+    "manifest": 24443041,
+    "wav": 145278273
+  },
+  "secondsPerParser": 3600
+}

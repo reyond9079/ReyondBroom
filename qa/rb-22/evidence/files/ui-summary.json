@@ -1,0 +1,13 @@
+{
+  "layoutCombinations": {
+    "linux": 24,
+    "linux-sdl2": 24,
+    "windows": 24
+  },
+  "native": {
+    "linux": 44,
+    "linux-sdl2": 44,
+    "windows": 44
+  },
+  "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213"
+}

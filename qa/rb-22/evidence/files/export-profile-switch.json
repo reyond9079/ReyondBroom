@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "before": "q3.classic",
+  "after": "hl.goldsrc",
+  "oldManifestUnchanged": true,
+  "captureBefore": "baked-before-switch.png",
+  "captureAfterSwitch": "stale-controls-cleared.png",
+  "captureAfterBake": "baked-with-selected-profile.png"
+}

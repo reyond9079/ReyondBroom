@@ -1,0 +1,111 @@
+{
+  "candidate": {
+    "dependencies": "6edaca196a69ef51dab70cc0ef37a3412a1da1b2e58a046d49d1a6a45e3f8d78",
+    "packages": "dd484a22ce7d55168ab489ee2a2bc7b2964f6efc1bb6ec08a1031d99172ae889",
+    "profiles": "cd91b210261dac53a8f2cd33944f0b4337b497f13f22e0507804b111df470ec0",
+    "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+    "toolchain": "4fd8baf7192ae4a71cdadf8260857c30ae20978468867dc3cf4993144e088f2a"
+  },
+  "cases": {
+    "linux-licenses": {
+      "count": 1,
+      "evidence": "files/linux-smoke.json",
+      "status": "PASS"
+    },
+    "linux-manifest": {
+      "count": 1,
+      "evidence": "files/linux-smoke.json",
+      "status": "PASS"
+    },
+    "linux-sdl2-licenses": {
+      "count": 1,
+      "evidence": "files/linux-sdl2-smoke.json",
+      "status": "PASS"
+    },
+    "linux-sdl2-manifest": {
+      "count": 1,
+      "evidence": "files/linux-sdl2-smoke.json",
+      "status": "PASS"
+    },
+    "linux-sdl2-sha256": {
+      "count": 2,
+      "evidence": "files/archive-inventory.json",
+      "status": "PASS"
+    },
+    "linux-sdl2-sources": {
+      "count": 1,
+      "evidence": "files/corresponding-engine-patched-sources.json",
+      "status": "PASS"
+    },
+    "linux-sdl2-startup": {
+      "count": 1,
+      "evidence": "files/linux-sdl2-smoke.json",
+      "status": "PASS"
+    },
+    "linux-sdl2-version": {
+      "count": 1,
+      "evidence": "files/linux-sdl2-smoke.json",
+      "status": "PASS"
+    },
+    "linux-sha256": {
+      "count": 2,
+      "evidence": "files/archive-inventory.json",
+      "status": "PASS"
+    },
+    "linux-sources": {
+      "count": 1,
+      "evidence": "files/corresponding-engine-patched-sources.json",
+      "status": "PASS"
+    },
+    "linux-startup": {
+      "count": 1,
+      "evidence": "files/linux-smoke.json",
+      "status": "PASS"
+    },
+    "linux-version": {
+      "count": 1,
+      "evidence": "files/linux-smoke.json",
+      "status": "PASS"
+    },
+    "windows-licenses": {
+      "count": 1,
+      "evidence": "files/windows-smoke.json",
+      "status": "PASS"
+    },
+    "windows-manifest": {
+      "count": 1,
+      "evidence": "files/windows-smoke.json",
+      "status": "PASS"
+    },
+    "windows-sha256": {
+      "count": 2,
+      "evidence": "files/archive-inventory.json",
+      "status": "PASS"
+    },
+    "windows-sources": {
+      "count": 1,
+      "evidence": "files/corresponding-engine-patched-sources.json",
+      "status": "PASS"
+    },
+    "windows-startup": {
+      "count": 1,
+      "evidence": "files/windows-smoke.json",
+      "status": "PASS"
+    },
+    "windows-version": {
+      "count": 1,
+      "evidence": "files/windows-smoke.json",
+      "status": "PASS"
+    }
+  },
+  "evidence": {
+    "files/archive-inventory.json": "13d726da8b8a79aed080ba3d36a9aa3f620aadf38a451c5ce00d786da1984f7b",
+    "files/corresponding-engine-patched-sources.json": "c010b01c0f9eb517806cd8e41d7afb413532342b84f920cce5bc343bf8e104c4",
+    "files/linux-sdl2-smoke.json": "21c4e1bd204fde29345e5d323cd7d517728b5de5111a937de85eba2fdd529974",
+    "files/linux-smoke.json": "a8302a9b3f3e6fc5f8b5fc9d596a5fd4ddb26e90a5259c1fdd28bcbbe5c5b514",
+    "files/windows-smoke.json": "d9b81bcf489ad0530f4ba072094dd184f709104baa1768c6dffa461ad608e6ce"
+  },
+  "gate": "G6",
+  "schemaVersion": 1,
+  "status": "PASS"
+}

@@ -1,0 +1,44 @@
+
+2026-11-28 16:06:41 
+2026-11-28 16:06:41 Engine Version: FTE git-30-f937b9d-dirty
+2026-11-28 16:06:41 execing audio-archive-run.cfg
+2026-11-28 16:06:41 execing audio-archive.cfg
+2026-11-28 16:06:41 execing ftebroom.cfg
+2026-11-28 16:06:41 execing display-resolution.cfg
+2026-11-28 16:06:41 ReyondBroom cache cleanup: 0 generated files, 0 MiB reclaimed.
+2026-11-28 16:06:41 ReyondBroom: native module loaded. Type ftebroom.
+2026-11-28 16:06:41 Setting windowed mode 1920*1080 OpenGL
+2026-11-28 16:06:41 GL_VENDOR: NVIDIA Corporation
+2026-11-28 16:06:41 GL_RENDERER: NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2
+2026-11-28 16:06:41 GL_VERSION: 4.6.0 NVIDIA 591.74
+2026-11-28 16:06:42 OpenGL renderer initialized
+2026-11-28 16:06:42 ------- ReyondBroom Initialized -------
+2026-11-28 16:06:42 Failed to load sseditor.dat
+2026-11-28 16:06:42 Switching to extended coord sizes
+2026-11-28 16:06:42 Switching to big coords
+2026-11-28 16:06:42 client Player connected
+2026-11-28 16:06:42 
+2026-11-28 16:06:42 
+2026-11-28 16:06:42 ???????????????????
+2026-11-28 16:06:42 
+2026-11-28 16:06:42 start.map
+2026-11-28 16:06:42 ReyondBroom: permanent workspace restored for map.
+2026-11-28 16:06:43 ReyondBroom: Dear ImGui renderer initialized (atlas 57).
+2026-11-28 16:06:43 ReyondBroom: loaded 53 entity definitions from C:/Games/RBJ-World-QA/RB22-baseline/RB22-alpha39-verified/release-packages-Windows-x64/ReyondBroom-Windows-x64/ftebroom/entities.ent
+2026-11-28 16:06:46 FTEBROOM_DESKTOP_PASS audio4_pk3_file_manager_double_click
+2026-11-28 16:06:47 Wrote $basedir/ftebroom/audio-archive-initial.png
+2026-11-28 16:06:50 FTEBROOM_DESKTOP_PASS audio4_worker_completed
+2026-11-28 16:06:50 FTEBROOM_DESKTOP_PASS audio4_pk3_sound_in_media_and_timeline
+2026-11-28 16:06:50 FTEBROOM_DESKTOP_PASS audio4_sound_is_inner_window
+2026-11-28 16:06:51 FTEBROOM_DESKTOP_PASS audio4_worker_completed
+2026-11-28 16:06:51 FTEBROOM_DESKTOP_PASS audio4_import_queued_while_decoding
+2026-11-28 16:06:58 FTEBROOM_DESKTOP_PASS audio4_worker_completed
+2026-11-28 16:06:58 FTEBROOM_DESKTOP_PASS audio4_long_pk3_and_compressed_audio_imported
+2026-11-28 16:06:58 FTEBROOM_DESKTOP_PASS audio4_import_reveals_selected_media
+2026-11-28 16:06:58 FTEBROOM_DESKTOP_PASS audio4_pk3_import_preserves_archive
+2026-11-28 16:07:00 FTEBROOM_DESKTOP_PASS audio4_inner_window_can_resize
+2026-11-28 16:07:00 FTEBROOM_DESKTOP_PASS audio4_inner_window_can_move
+2026-11-28 16:07:02 Wrote $basedir/ftebroom/audio-archive-window.png
+2026-11-28 16:07:04 Server ended
+2026-11-28 16:07:04 Client "Player" removed
+2026-11-28 16:07:04 ReyondBroom cache cleanup: 0 generated files, 0 MiB reclaimed.

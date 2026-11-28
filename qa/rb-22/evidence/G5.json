@@ -1,0 +1,81 @@
+{
+  "candidate": {
+    "dependencies": "6edaca196a69ef51dab70cc0ef37a3412a1da1b2e58a046d49d1a6a45e3f8d78",
+    "packages": "dd484a22ce7d55168ab489ee2a2bc7b2964f6efc1bb6ec08a1031d99172ae889",
+    "profiles": "cd91b210261dac53a8f2cd33944f0b4337b497f13f22e0507804b111df470ec0",
+    "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+    "toolchain": "4fd8baf7192ae4a71cdadf8260857c30ae20978468867dc3cf4993144e088f2a"
+  },
+  "cases": {
+    "cancel-1000": {
+      "count": 2000,
+      "evidence": "files/exact-optimized-stress.json",
+      "status": "PASS"
+    },
+    "fuzz-graph-60m": {
+      "count": 5416988,
+      "evidence": "files/fuzz-exact-candidate-3600s.json",
+      "status": "PASS"
+    },
+    "fuzz-json-60m": {
+      "count": 5419044,
+      "evidence": "files/fuzz-exact-candidate-3600s.json",
+      "status": "PASS"
+    },
+    "fuzz-manifest-60m": {
+      "count": 24443041,
+      "evidence": "files/fuzz-exact-candidate-3600s.json",
+      "status": "PASS"
+    },
+    "fuzz-wav-60m": {
+      "count": 145278273,
+      "evidence": "files/fuzz-exact-candidate-3600s.json",
+      "status": "PASS"
+    },
+    "handle-and-thread-cleanup": {
+      "count": 100,
+      "evidence": "files/native-100-open-close-memory.json",
+      "status": "PASS"
+    },
+    "memory-budget": {
+      "count": 100,
+      "evidence": "files/native-100-open-close-memory.json",
+      "status": "PASS"
+    },
+    "open-close-100": {
+      "count": 100,
+      "evidence": "files/native-100-open-close-memory.json",
+      "status": "PASS"
+    },
+    "playback-60m": {
+      "count": 1,
+      "evidence": "files/exact-packaged-playback-hour.json",
+      "status": "PASS"
+    },
+    "short-render-10000": {
+      "count": 10000,
+      "evidence": "files/exact-optimized-stress.json",
+      "status": "PASS"
+    },
+    "time-budget": {
+      "count": 100,
+      "evidence": "files/exact-optimized-stress.json",
+      "status": "PASS"
+    },
+    "tsan": {
+      "count": 10000,
+      "evidence": "files/exact-thread-sanitizer-run.json",
+      "status": "PASS"
+    }
+  },
+  "evidence": {
+    "files/exact-optimized-stress.json": "6ce7b51102aae39507a1bc4199abf81c05d393f6b37cc7271166017bf4823504",
+    "files/exact-packaged-playback-hour.json": "017deff091dd947317235f6c2bbbd9cc1a3e32ebe723e38074463feeed6aea73",
+    "files/exact-thread-sanitizer-run.json": "a0525b8af6156ca73f8714bf743d1d28ce9cd68177c45af5b315de4709976f0a",
+    "files/fuzz-exact-candidate-3600s.json": "e8bd2370cad90dc96a160c6ce407c3a2ebff125361d53089a01b8dc3d1e42fa5",
+    "files/native-100-open-close-memory.json": "50671045deb92594f339ff74cb8868c50b132a0245a91f3c8f0e1d7619332752"
+  },
+  "gate": "G5",
+  "schemaVersion": 1,
+  "status": "PASS"
+}

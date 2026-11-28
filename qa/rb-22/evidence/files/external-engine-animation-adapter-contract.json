@@ -1,0 +1,10 @@
+{
+  "editorManifestAndCuePreview": "files/ui-journey-platform-receipts.json",
+  "portableModGamecodeInterface": "files/runtime-cue-adapter-guide.md",
+  "profiles": [
+    "q2-classic",
+    "q3",
+    "goldsrc"
+  ],
+  "stockGameUsesDocumentedFixedAssetAndModSpecificAnimationHandler": true
+}

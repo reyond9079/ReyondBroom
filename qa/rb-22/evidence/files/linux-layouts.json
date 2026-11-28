@@ -1,0 +1,146 @@
+{
+  "1280x720-100-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1280x720-100-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1280x720-125-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1280x720-125-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1280x720-150-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1280x720-150-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1280x720-200-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1280x720-200-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1600x900-100-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1600x900-100-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1600x900-125-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1600x900-125-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1600x900-150-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1600x900-150-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1600x900-200-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1600x900-200-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1920x1080-100-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1920x1080-100-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1920x1080-125-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1920x1080-125-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1920x1080-150-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1920x1080-150-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1920x1080-200-dark": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  },
+  "1920x1080-200-light": {
+    "checks": [
+      "layout_controls_visible"
+    ],
+    "status": "PASS"
+  }
+}

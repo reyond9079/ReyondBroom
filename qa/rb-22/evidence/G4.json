@@ -1,0 +1,376 @@
+{
+  "candidate": {
+    "dependencies": "6edaca196a69ef51dab70cc0ef37a3412a1da1b2e58a046d49d1a6a45e3f8d78",
+    "packages": "dd484a22ce7d55168ab489ee2a2bc7b2964f6efc1bb6ec08a1031d99172ae889",
+    "profiles": "cd91b210261dac53a8f2cd33944f0b4337b497f13f22e0507804b111df470ec0",
+    "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+    "toolchain": "4fd8baf7192ae4a71cdadf8260857c30ae20978468867dc3cf4993144e088f2a"
+  },
+  "cases": {
+    "EXP-01": {
+      "count": 7,
+      "evidence": "files/independent-riff-and-external-decode.json",
+      "status": "PASS"
+    },
+    "EXP-02": {
+      "count": 7,
+      "evidence": "files/independent-riff-and-external-decode.json",
+      "status": "PASS"
+    },
+    "EXP-03": {
+      "count": 7,
+      "evidence": "files/independent-riff-and-external-decode.json",
+      "status": "PASS"
+    },
+    "EXP-04": {
+      "count": 3,
+      "evidence": "files/windows-unicode-long-path-and-root-guard.json",
+      "status": "PASS"
+    },
+    "EXP-05": {
+      "count": 2,
+      "evidence": "files/batch-rollback-on-both-platforms.json",
+      "status": "PASS"
+    },
+    "EXP-06": {
+      "count": 3,
+      "evidence": "files/native-all-platform-archives.json",
+      "status": "PASS"
+    },
+    "EXP-07": {
+      "count": 4,
+      "evidence": "files/native-cli-wav-byte-equivalence.json",
+      "status": "PASS"
+    },
+    "INT-01": {
+      "count": 3,
+      "evidence": "files/ui-journey-platform-receipts.json",
+      "status": "PASS"
+    },
+    "INT-02": {
+      "count": 2,
+      "evidence": "files/editor-focus-proofs.json",
+      "status": "PASS"
+    },
+    "INT-03": {
+      "count": 4,
+      "evidence": "files/native-cli-wav-byte-equivalence.json",
+      "status": "PASS"
+    },
+    "INT-04": {
+      "count": 1,
+      "evidence": "files/export-profile-switch.json",
+      "status": "PASS"
+    },
+    "INT-05": {
+      "count": 2,
+      "evidence": "files/studio-timeline-preview-ownership.json",
+      "status": "PASS"
+    },
+    "INT-06": {
+      "count": 3,
+      "evidence": "files/ui-journey-platform-receipts.json",
+      "status": "PASS"
+    },
+    "audio-archives": {
+      "count": 3,
+      "evidence": "files/native-all-platform-archives.json",
+      "status": "PASS"
+    },
+    "event-fixtures": {
+      "count": 2,
+      "evidence": "files/exact-sanitized-core.json",
+      "status": "PASS"
+    },
+    "fte-RUN-01": {
+      "count": 1,
+      "evidence": "files/fte-ten-one-shots.json",
+      "status": "PASS"
+    },
+    "fte-RUN-02": {
+      "count": 10,
+      "evidence": "files/fte-ten-one-shots.json",
+      "status": "PASS"
+    },
+    "fte-RUN-03": {
+      "count": 2,
+      "evidence": "files/fte-switchable-loop.json",
+      "status": "PASS"
+    },
+    "fte-RUN-04": {
+      "count": 4,
+      "evidence": "files/fte-moving-listener.json",
+      "status": "PASS"
+    },
+    "fte-RUN-05": {
+      "count": 2,
+      "evidence": "files/fte-loose-and-archive.json",
+      "status": "PASS"
+    },
+    "fte-RUN-06": {
+      "count": 1,
+      "evidence": "files/fte-archive-source.json",
+      "status": "PASS"
+    },
+    "fte-RUN-07": {
+      "count": 2,
+      "evidence": "files/runtime-variant-policy.json",
+      "status": "PASS"
+    },
+    "fte-RUN-08": {
+      "count": 1,
+      "evidence": "files/fte-animation-playback.json",
+      "status": "PASS"
+    },
+    "fte-RUN-09": {
+      "count": 2,
+      "evidence": "files/fte-negative-diagnostics.json",
+      "status": "PASS"
+    },
+    "goldsrc-RUN-01": {
+      "count": 1,
+      "evidence": "files/goldsrc-ten-one-shots.json",
+      "status": "PASS"
+    },
+    "goldsrc-RUN-02": {
+      "count": 10,
+      "evidence": "files/goldsrc-ten-one-shots.json",
+      "status": "PASS"
+    },
+    "goldsrc-RUN-03": {
+      "count": 1,
+      "evidence": "files/goldsrc-switchable-loop.json",
+      "status": "PASS"
+    },
+    "goldsrc-RUN-04": {
+      "count": 4,
+      "evidence": "files/goldsrc-moving-listener.json",
+      "status": "PASS"
+    },
+    "goldsrc-RUN-05": {
+      "count": 2,
+      "evidence": "files/goldsrc-loose-and-archive.json",
+      "status": "PASS"
+    },
+    "goldsrc-RUN-06": {
+      "count": 1,
+      "evidence": "files/goldsrc-archive-source.json",
+      "status": "PASS"
+    },
+    "goldsrc-RUN-07": {
+      "count": 2,
+      "evidence": "files/runtime-variant-policy.json",
+      "status": "PASS"
+    },
+    "goldsrc-RUN-08": {
+      "count": 1,
+      "evidence": "files/external-engine-animation-adapter-contract.json",
+      "status": "PASS"
+    },
+    "goldsrc-RUN-09": {
+      "count": 2,
+      "evidence": "files/goldsrc-negative-diagnostics.json",
+      "status": "PASS"
+    },
+    "map-binding-undo": {
+      "count": 3,
+      "evidence": "files/map-entity-undo-and-epoch-check.json",
+      "status": "PASS"
+    },
+    "q1-RUN-01": {
+      "count": 1,
+      "evidence": "files/q1-ten-one-shots.json",
+      "status": "PASS"
+    },
+    "q1-RUN-02": {
+      "count": 10,
+      "evidence": "files/q1-ten-one-shots.json",
+      "status": "PASS"
+    },
+    "q1-RUN-03": {
+      "count": 2,
+      "evidence": "files/q1-switchable-loop.json",
+      "status": "PASS"
+    },
+    "q1-RUN-04": {
+      "count": 4,
+      "evidence": "files/q1-moving-listener.json",
+      "status": "PASS"
+    },
+    "q1-RUN-05": {
+      "count": 2,
+      "evidence": "files/q1-loose-and-archive.json",
+      "status": "PASS"
+    },
+    "q1-RUN-06": {
+      "count": 1,
+      "evidence": "files/q1-archive-source.json",
+      "status": "PASS"
+    },
+    "q1-RUN-07": {
+      "count": 2,
+      "evidence": "files/runtime-variant-policy.json",
+      "status": "PASS"
+    },
+    "q1-RUN-08": {
+      "count": 1,
+      "evidence": "files/q1-animation-playback.json",
+      "status": "PASS"
+    },
+    "q1-RUN-09": {
+      "count": 2,
+      "evidence": "files/q1-negative-diagnostics.json",
+      "status": "PASS"
+    },
+    "q2-classic-RUN-01": {
+      "count": 1,
+      "evidence": "files/q2-classic-ten-one-shots.json",
+      "status": "PASS"
+    },
+    "q2-classic-RUN-02": {
+      "count": 10,
+      "evidence": "files/q2-classic-ten-one-shots.json",
+      "status": "PASS"
+    },
+    "q2-classic-RUN-03": {
+      "count": 1,
+      "evidence": "files/q2-classic-switchable-loop.json",
+      "status": "PASS"
+    },
+    "q2-classic-RUN-04": {
+      "count": 4,
+      "evidence": "files/q2-classic-moving-listener.json",
+      "status": "PASS"
+    },
+    "q2-classic-RUN-05": {
+      "count": 2,
+      "evidence": "files/q2-classic-loose-and-archive.json",
+      "status": "PASS"
+    },
+    "q2-classic-RUN-06": {
+      "count": 1,
+      "evidence": "files/q2-classic-archive-source.json",
+      "status": "PASS"
+    },
+    "q2-classic-RUN-07": {
+      "count": 2,
+      "evidence": "files/runtime-variant-policy.json",
+      "status": "PASS"
+    },
+    "q2-classic-RUN-08": {
+      "count": 1,
+      "evidence": "files/external-engine-animation-adapter-contract.json",
+      "status": "PASS"
+    },
+    "q2-classic-RUN-09": {
+      "count": 2,
+      "evidence": "files/q2-classic-negative-diagnostics.log",
+      "status": "PASS"
+    },
+    "q3-RUN-01": {
+      "count": 1,
+      "evidence": "files/q3-ten-one-shots.json",
+      "status": "PASS"
+    },
+    "q3-RUN-02": {
+      "count": 10,
+      "evidence": "files/q3-ten-one-shots.json",
+      "status": "PASS"
+    },
+    "q3-RUN-03": {
+      "count": 2,
+      "evidence": "files/q3-switchable-loop.json",
+      "status": "PASS"
+    },
+    "q3-RUN-04": {
+      "count": 4,
+      "evidence": "files/q3-moving-listener.json",
+      "status": "PASS"
+    },
+    "q3-RUN-05": {
+      "count": 2,
+      "evidence": "files/q3-loose-and-archive.json",
+      "status": "PASS"
+    },
+    "q3-RUN-06": {
+      "count": 1,
+      "evidence": "files/q3-archive-source.json",
+      "status": "PASS"
+    },
+    "q3-RUN-07": {
+      "count": 2,
+      "evidence": "files/runtime-variant-policy.json",
+      "status": "PASS"
+    },
+    "q3-RUN-08": {
+      "count": 1,
+      "evidence": "files/external-engine-animation-adapter-contract.json",
+      "status": "PASS"
+    },
+    "q3-RUN-09": {
+      "count": 2,
+      "evidence": "files/q3-negative-diagnostics.json",
+      "status": "PASS"
+    },
+    "timeline-core": {
+      "count": 2,
+      "evidence": "files/editor-focus-proofs.json",
+      "status": "PASS"
+    },
+    "timeline-ui": {
+      "count": 3,
+      "evidence": "files/ui-journey-platform-receipts.json",
+      "status": "PASS"
+    }
+  },
+  "evidence": {
+    "files/batch-rollback-on-both-platforms.json": "95390a4c4af43be92309ae877879fd675974294d111c58e09df76b42d5a1ef47",
+    "files/editor-focus-proofs.json": "2ad4822bc27752ccbcb4d90db35153420bb4b8d3928d2e293203e76ba136342d",
+    "files/exact-sanitized-core.json": "531b669a0fd86a8afeeb947a87143463750c1dad1f582ad313d447fafb61f333",
+    "files/export-profile-switch.json": "91a5755de4f83698713dab054e328bb857bdcf244d374237c29e505e8d8d824c",
+    "files/external-engine-animation-adapter-contract.json": "c4c542495840d63f0d53193360871b71508c6cddc68e4d70abba7d16b11e1544",
+    "files/fte-animation-playback.json": "ca786ab9872b6725162f00a42c6029ea50361530f039f54562b19779c237f932",
+    "files/fte-archive-source.json": "39b92dead23a7dcfc90ebff29d61d6b6b60511393cb8040aa50e9a7baaad7dd5",
+    "files/fte-loose-and-archive.json": "b5031d2523bac570d501a07ce2f705a022b327c5c5b2a010d457b5bdd00a7ae0",
+    "files/fte-moving-listener.json": "c494ddd2fd71ec07b07ccf468594ad5a95923268ec822e594fa1b986aabf028c",
+    "files/fte-negative-diagnostics.json": "2c840abbb478d6f6b44f44c99bb23d30ad2b1665d27b32fdfe39533546422950",
+    "files/fte-switchable-loop.json": "ae9e101304c4b97826f8a66ea47c8ecb75950756b2e424ad1f11215d96da36dd",
+    "files/fte-ten-one-shots.json": "3a10591aca37f52ec19fd4d5089339474b6e341fd168c846beeeb78ddc24ecf3",
+    "files/goldsrc-archive-source.json": "8034fef24edf6d25beccd7ed2411949504bb769dd06a194574c2350c35d1b3ad",
+    "files/goldsrc-loose-and-archive.json": "3a4ffa0bbbb3f8bb030fb7e00cb7a5aa38e5b6d065ea442b95fa797f18697501",
+    "files/goldsrc-moving-listener.json": "45dfbd1c475295a399810b81b95f98ecfa677a3a3c69e1b69348384ed73d48f9",
+    "files/goldsrc-negative-diagnostics.json": "e92c5b109ee767b80c333cf25637735f58081cb2f17738740f4d3aecf763219a",
+    "files/goldsrc-switchable-loop.json": "d920ce61799a6cf84f393ef8cef2eee8c516c1ad87971ef18a2f5824d7cc4000",
+    "files/goldsrc-ten-one-shots.json": "b366358c4738f2d8c00fcb5373b8a1fb0707c9801656f7076bab078d693ca486",
+    "files/independent-riff-and-external-decode.json": "6a5b9a82980e02a9a55662c12a7036a0a3ba3070e760365d0a1df239c491babe",
+    "files/map-entity-undo-and-epoch-check.json": "6644aea0560ba2fbc1a09469d8fa11b2afdb3e3e92c43335a391b5134aded0a9",
+    "files/native-all-platform-archives.json": "7c2980fce4ea349c0c8eb0a734337b1346cd7a3435e5bfaba070a182ec9ea054",
+    "files/native-cli-wav-byte-equivalence.json": "ce3fc0f687964ceffd3e992e8186de5f0493566f71657b81e4ab3958ae4b2850",
+    "files/q1-animation-playback.json": "77856b58925199a98e56aa8ba5bebf7f10e5e3d26a5ddd2ba4090dcde99a8f72",
+    "files/q1-archive-source.json": "9ca37b1cf5e1bed42ab7b5f4f26016459ec7e0a6e03a0b4212a4b28b75ad29f7",
+    "files/q1-loose-and-archive.json": "856df0b04dde66f191baaff8ea240abec36a5163b3ea824a7e4285ceaa64d61e",
+    "files/q1-moving-listener.json": "bf0991945553ef819d0a25d31a533c64e1216e8c5c37c61eb0b22f306bf3b598",
+    "files/q1-negative-diagnostics.json": "f287c3d3088b6148de2498c76ae09f266813b95b86d1889882d32aa76cf52235",
+    "files/q1-switchable-loop.json": "231256d9dd71a358fa21f40bdc3b6d278d98ca9441034679f03ecf02b697c278",
+    "files/q1-ten-one-shots.json": "7bb25b59ec4f688e0295106419b88e85d33fda1ea01b5b40db6ffded135d9068",
+    "files/q2-classic-archive-source.json": "95bf9130e9ba84c79bf80e77352788f770ba9f3607260c8f0ba2d0e27c25c7ef",
+    "files/q2-classic-loose-and-archive.json": "b659fbbe44206f4c7381528e0b2dc79084ecd6e3110bd0239f98a8f641b5e5f7",
+    "files/q2-classic-moving-listener.json": "62d5feed14c18006cc389abbfe0dedb5f90a611f9c0e52cf10cb3ea5b7d845dd",
+    "files/q2-classic-negative-diagnostics.log": "acd0be37bc4f975d4c86ce90aa3edad2a1477034b18161ca72f7ccd3dbb2736e",
+    "files/q2-classic-switchable-loop.json": "4a788608712d984a93498223f5952b90508ca79e3598639441754ba6703e749f",
+    "files/q2-classic-ten-one-shots.json": "95bf9130e9ba84c79bf80e77352788f770ba9f3607260c8f0ba2d0e27c25c7ef",
+    "files/q3-archive-source.json": "d0a494287fbcf7de80659112f422e43ac1fd52646f7595fc0a9cc523e1f45c44",
+    "files/q3-loose-and-archive.json": "ecc25d7eb36078fd6633d4da5684c165f6474999d2269fbfdc713717f96f0a07",
+    "files/q3-moving-listener.json": "56c2e7fb77a82829ab83562e3337ced07fb78656487cb1684c008f0c45a3d271",
+    "files/q3-negative-diagnostics.json": "d0a494287fbcf7de80659112f422e43ac1fd52646f7595fc0a9cc523e1f45c44",
+    "files/q3-switchable-loop.json": "ce0ec6dc07aee90814a617d971803af12b14503a02dfcb5df71b21c216f49e14",
+    "files/q3-ten-one-shots.json": "d0a494287fbcf7de80659112f422e43ac1fd52646f7595fc0a9cc523e1f45c44",
+    "files/runtime-variant-policy.json": "6ae4d670adef7d49e8298ff53c21a56ac9570447b6bbe43d7a7909d72c7908d6",
+    "files/studio-timeline-preview-ownership.json": "ce4345c812552450bf7decf219cee40b432eb908a44b662442d7efb932890d36",
+    "files/ui-journey-platform-receipts.json": "ec9d27f3943f6227b1285877c4d9265c9f0b41f3a495f3f67cadf8ab617c550b",
+    "files/windows-unicode-long-path-and-root-guard.json": "a93a6318685b67b4b0f760f2f350c3c0881be805f63f4184610d1e6cac6f25a2"
+  },
+  "gate": "G4",
+  "schemaVersion": 1,
+  "status": "PASS"
+}

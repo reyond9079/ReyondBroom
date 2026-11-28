@@ -1,0 +1,6 @@
+{
+  "archiveOnly": "files/goldsrc-archive-source.json",
+  "capabilityNotes": "files/runtime-game-compatibility.md",
+  "case": "goldsrc",
+  "looseEmitter": "files/goldsrc-moving-listener.json"
+}

@@ -1,0 +1,108 @@
+{
+  "status": "PASS",
+  "oneShotIntervalsSeconds": [
+    [
+      6.6,
+      7.6
+    ],
+    [
+      8.5,
+      9.6
+    ],
+    [
+      10.5,
+      11.6
+    ],
+    [
+      12.5,
+      13.6
+    ],
+    [
+      14.6,
+      15.6
+    ],
+    [
+      16.6,
+      17.6
+    ],
+    [
+      18.5,
+      19.6
+    ],
+    [
+      20.5,
+      21.6
+    ],
+    [
+      22.5,
+      23.6
+    ],
+    [
+      24.6,
+      25.6
+    ]
+  ],
+  "archiveSha256": "91257fe6ae5f478df1b970b7472d403aaf2f258452b214013e82e1276b9868c8",
+  "launch": [
+    "/tmp/rb22-engine-debs/extracted/usr/lib/ioquake3/ioquake3",
+    "+set",
+    "fs_basepath",
+    "/tmp/rb22-q3-stock-pk3-f6d0862-v2",
+    "+set",
+    "fs_homepath",
+    "/tmp/rb22-q3-stock-pk3-f6d0862-v2/home",
+    "+set",
+    "com_basegame",
+    "baseoa",
+    "+set",
+    "fs_game",
+    "rb22-stock",
+    "+set",
+    "cl_renderer",
+    "opengl1",
+    "+set",
+    "s_useOpenAL",
+    "1",
+    "+set",
+    "s_alDriver",
+    "libopenal.so.1",
+    "+set",
+    "s_volume",
+    ".18",
+    "+set",
+    "r_fullscreen",
+    "0",
+    "+set",
+    "sv_lan",
+    "1",
+    "+set",
+    "sv_pure",
+    "0",
+    "+set",
+    "vm_ui",
+    "0",
+    "+set",
+    "vm_game",
+    "0",
+    "+set",
+    "vm_cgame",
+    "0",
+    "+set",
+    "developer",
+    "1",
+    "+set",
+    "bot_enable",
+    "0",
+    "+map",
+    "rb22room"
+  ],
+  "errors": [
+    "]/play sound/rb/missing.wav",
+    "^3WARNING: Failed to load sound sound/rb/missing.wav!",
+    "^3WARNING: Using default sound for sound/rb/missing.wav",
+    "]/play sound/rb/invalid.wav",
+    "^1ERROR: Incorrect/unsupported format in \"sound/rb/invalid.wav\"",
+    "^3WARNING: Failed to load sound sound/rb/invalid.wav!",
+    "^3WARNING: Using default sound for sound/rb/invalid.wav"
+  ]
+}

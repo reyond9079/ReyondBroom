@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "beforeRestart": "Pos=98,68\nSize=1081,584\nCollapsed=0",
+  "afterRestart": "Pos=98,68\nSize=1081,584\nCollapsed=0",
+  "screenshots": [
+    "initial.png",
+    "resized.png",
+    "reopened.png"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "engineSha256": "8d0e1b63c62816ad2c6ffb9b3ce3d135df2b0c531e04f576aeaa030194581721",
+  "gamecodeSha256": "e23aa8f3b183db4dea1da1fa7249370ed7433ec5f2b473f87e8b90d04f03e857",
+  "mapSha256": "6ac3ff2943e54e715d53c60a96461b6c25fe819564c10ed18810878b7ed7afee",
+  "waveSha256": "45f8d9e675f257f2d8009574f2828b65ec7297609d482ed81fe83f5f85f79f26",
+  "captureSha256": "b7bd0d0faab911efb73e3403fe164388fda9f2c2001917333fc9f9178bbb802b",
+  "calls": [
+    "RB22_LOOP_ON",
+    "RB22_LOOP_OFF",
+    "RB22_LOOP_ON",
+    "RB22_LOOP_OFF"
+  ],
+  "audibleSpansSeconds": [
+    [
+      1.55,
+      33.65
+    ],
+    [
+      36.6,
+      40.65
+    ]
+  ]
+}

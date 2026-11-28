@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "engineSha256": "8d0e1b63c62816ad2c6ffb9b3ce3d135df2b0c531e04f576aeaa030194581721",
+  "gamecodeSha256": "70edc20db0952af55a9292664aec0918c4548ecee0134dae5b529c276bb2644c",
+  "mapSha256": "6ac3ff2943e54e715d53c60a96461b6c25fe819564c10ed18810878b7ed7afee",
+  "waveSha256": "45f8d9e675f257f2d8009574f2828b65ec7297609d482ed81fe83f5f85f79f26",
+  "captureSha256": "8dc6cec17038402a4be103fa0d1059c467b17db01144e283c63000ae89bd975b",
+  "launchCommand": [
+    "/tmp/rb22-alpha39-pack.k3IdHbl0/release-packages-Linux-x64/ReyondBroom-Linux-x64/fteqw-gl64",
+    "-quake",
+    "-game",
+    "rb22",
+    "-nohome",
+    "-noupdates",
+    "-basedir",
+    "/tmp/rb22-fte-motion-u6ss5_rx",
+    "-window",
+    "-width",
+    "800",
+    "-height",
+    "600",
+    "+set",
+    "s_device",
+    "pulse:rb22_fte_spatial_motion_28490",
+    "+set",
+    "s_khz",
+    "44",
+    "+set",
+    "net_enabled",
+    "0",
+    "+exec",
+    "spatialmotion.cfg"
+  ],
+  "statusMarkers": {
+    "RB22_LISTENER_NEAR": 1,
+    "RB22_LISTENER_FAR": 1,
+    "RB22_LISTENER_LEFT": 1,
+    "RB22_LISTENER_RIGHT": 1
+  },
+  "amplitudes": {
+    "near": [
+      0.12994976841585554,
+      0.12994976841585554
+    ],
+    "far": [
+      0.10754420398618138,
+      0.10754420398618138
+    ],
+    "left": [
+      0.00537688392835701,
+      0.22853265684515542
+    ],
+    "right": [
+      0.22853265684515542,
+      0.00537688392835701
+    ]
+  },
+  "toneOnset": 0.1,
+  "fixture": "/tmp/rb22-fte-motion-u6ss5_rx"
+}

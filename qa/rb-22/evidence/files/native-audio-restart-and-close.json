@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "initialUnavailable": true,
+  "sndRestartRestoredOutput": true,
+  "editorStayedOpen": true,
+  "firstSignalSecondsAfterRecorderStart": 5.9,
+  "activeSeconds": 4.95,
+  "stopSilenceSeconds": 3.2182539682539684,
+  "engineSha256": "8d0e1b63c62816ad2c6ffb9b3ce3d135df2b0c531e04f576aeaa030194581721",
+  "engineModuleSha256": "8aeff3bda823a6831f1b5352d33b3bff4f296c6d1a8943d551bd9d38b37c22d5",
+  "captureSha256": "810b8cf53139fe32b3097ff4d5f84800fd6ea7f96ff219ca3029124d6e15e5ad"
+}

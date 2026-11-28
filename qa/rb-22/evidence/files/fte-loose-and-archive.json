@@ -1,0 +1,6 @@
+{
+  "archiveOnly": "files/fte-archive-source.json",
+  "capabilityNotes": "files/runtime-game-compatibility.md",
+  "case": "fte",
+  "looseEmitter": "files/fte-moving-listener.json"
+}

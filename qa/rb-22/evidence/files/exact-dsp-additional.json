@@ -1,0 +1,1 @@
+{"status":"PASS","blockSizes":[1,64,256,1024],"parallelBitIdentical":true,"panSumMuteSoloSilenceAndOverload":true,"compressorAttack":0.252071,"compressorSteady":0.177834,"compressorAfterRelease":0.05,"limiterZeroFrameDelay":true}

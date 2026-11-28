@@ -1,0 +1,89 @@
+WARNING: you should NOT be running this as root!
+couldn't exec autoexec.cfg
+
+Engine Version: FTE git-30-f937b9d-dirty
+execing ftebroom.cfg
+execing display-resolution.cfg
+ReyondBroom cache cleanup: 0 generated files, 0 MiB reclaimed.
+ReyondBroom: native module loaded. Type ftebroom.
+execing audio-editor-run.cfg
+execing audio-editor.cfg
+execing ftebroom.cfg
+execing display-resolution.cfg
+Setting windowed mode 1920*1080 OpenGL
+VidModeExtension extension not available.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.4
+Unable to explicitly disable vsync
+OpenGL renderer initialized
+------- ReyondBroom Initialized -------
+Failed to load sseditor.dat
+Switching to extended coord sizes
+Switching to big coords
+Switching to classic coords
+Failed to load sseditor.dat
+Switching to extended coord sizes
+Switching to big coords
+client Player connected
+
+
+-------------------
+
+[0;mstart.map
+[0;mCOM_WriteFile: data/ftebroom-ui-tree.txt
+COM_WriteFile: data/ftebroom-entity-list.txt
+COM_WriteFile: data/material-usage.txt
+COM_WriteFile: data/ftebroom-entity-selection.txt
+ReyondBroom: permanent workspace restored for map.
+ReyondBroom: Dear ImGui renderer initialized (atlas 57).
+ReyondBroom: loaded 53 entity definitions from /tmp/rb22-alpha39-pack.k3IdHbl0/release-packages-Linux-x64/ReyondBroom-Linux-x64/ftebroom/entities.ent
+COM_WriteFile: data/ftebroom-ui-tree.txt
+COM_WriteFile: data/ftebroom-entity-list.txt
+COM_WriteFile: data/material-usage.txt
+FTEBROOM_DESKTOP_PASS audio4_async_import
+FTEBROOM_DESKTOP_PASS audio4_worker_completed
+FTEBROOM_DESKTOP_PASS audio4_mono_import_metadata
+FTEBROOM_DESKTOP_PASS audio4_worker_completed
+FTEBROOM_DESKTOP_PASS audio4_worker_completed
+FTEBROOM_DESKTOP_PASS audio4_three_real_sources_tracks
+FTEBROOM_DESKTOP_PASS audio4_dry_mix_ready
+Wrote $basedir/ftebroom/audio4-basic.png
+FTEBROOM_DESKTOP_PASS audio4_all_approved_bindings_resolve
+FTEBROOM_DESKTOP_PASS audio4_ctrl_b_consumed
+FTEBROOM_DESKTOP_PASS audio4_ctrl_b_audio_split
+FTEBROOM_DESKTOP_PASS audio4_independent_undo
+FTEBROOM_DESKTOP_PASS audio4_text_focus_blocks_shortcut
+FTEBROOM_DESKTOP_PASS audio4_outside_focus_passes_to_map
+FTEBROOM_DESKTOP_PASS audio4_timeline_mouse_blocks_map
+FTEBROOM_DESKTOP_PASS audio4_engine_event_routes_to_audio
+Wrote $basedir/ftebroom/audio4-voice.png
+Wrote $basedir/ftebroom/audio4-speed.png
+FTEBROOM_DESKTOP_PASS audio4_save_project_preserves_source
+FTEBROOM_DESKTOP_PASS audio4_worker_completed
+FTEBROOM_DESKTOP_PASS audio4_project_roundtrip
+FTEBROOM_DESKTOP_PASS audio4_project_load_clears_clipboard
+FTEBROOM_DESKTOP_PASS audio4_worker_completed
+FTEBROOM_DESKTOP_PASS audio4_range_export_48k_mono
+FTEBROOM_DESKTOP_PASS audio4_worker_completed
+FTEBROOM_DESKTOP_PASS audio4_source_update_real_audio
+FTEBROOM_DESKTOP_PASS audio4_immutable_source_snapshot
+FTEBROOM_DESKTOP_PASS audio4_source_update_retains_edit_decisions
+FTEBROOM_DESKTOP_PASS audio4_source_backup
+FTEBROOM_DESKTOP_PASS audio4_worker_completed
+FTEBROOM_DESKTOP_PASS audio4_updated_project_reopens_original
+FTEBROOM_DESKTOP_PASS audio4_worker_completed
+FTEBROOM_DESKTOP_PASS audio4_failed_load_retains_project
+FTEBROOM_DESKTOP_PASS audio4_export_cannot_overwrite_source
+FTEBROOM_DESKTOP_PASS audio4_external_change_guard
+FTEBROOM_DESKTOP_PASS audio4_roots_guard
+FTEBROOM_DESKTOP_PASS audio4_pak_update_preserves_neighbors
+Wrote $basedir/ftebroom/audio4-export.png
+Wrote $basedir/ftebroom/audio4-record.png
+FTEBROOM_DESKTOP_PASS audio4_capture_started_after_countdown
+FTEBROOM_DESKTOP_PASS audio4_worker_completed
+FTEBROOM_DESKTOP_PASS audio4_recording_creates_clip_source
+FTEBROOM_DESKTOP_PASS audio4_recording_file_persisted
+Server ended
+Client "Player" removed
+ReyondBroom cache cleanup: 0 generated files, 0 MiB reclaimed.

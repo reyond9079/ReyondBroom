@@ -1,0 +1,21 @@
+{
+  "LinuxASanUBSan": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "LinuxCxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "WindowsCxx": "g++.exe (Rev8, Built by MSYS2 project) 15.2.0",
+  "buildAndPackagingEntryPoints": [
+    "scripts/build-editor-engine.sh",
+    "scripts/package-native-update.py",
+    "scripts/ci-release-smoke.py"
+  ],
+  "candidateRevision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+  "platforms": [
+    "windows",
+    "linux",
+    "linux-sdl2"
+  ],
+  "runtimeLaunchProofs": {
+    "linux": "files/linux-smoke.json",
+    "linux-sdl2": "files/linux-sdl2-smoke.json",
+    "windows": "files/windows-smoke.json"
+  }
+}

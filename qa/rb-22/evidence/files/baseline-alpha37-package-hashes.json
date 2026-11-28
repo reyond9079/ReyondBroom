@@ -1,0 +1,31 @@
+{
+  "aggregateSha256": "c1ea31833182c7fca57f5838ba7c9cb979b6e565621d73224a3bf7612df1de4e",
+  "files": [
+    {
+      "file": "ReyondBroom-0.6.0-alpha.37-Linux-SDL2-x64.tar.gz",
+      "sha256": "caae7c3d50608b64dfafe3d3e5eea56001bb54a8d1479cb26799a3e3fdf1a9d7"
+    },
+    {
+      "file": "ReyondBroom-0.6.0-alpha.37-Linux-SDL2-x64-Sources.zip",
+      "sha256": "242ad39a8c1c4443af57d2701015d049576a11e689a5103fc3fed0fdfef911bc"
+    },
+    {
+      "file": "ReyondBroom-0.6.0-alpha.37-Linux-x64.tar.gz",
+      "sha256": "6b57cbdb715e941d4064dbc779193104db391c6f59b7fb447d2d77e7ce0d03c1"
+    },
+    {
+      "file": "ReyondBroom-0.6.0-alpha.37-Linux-x64-Sources.zip",
+      "sha256": "8d47197c4ac75f7c739997a2038a7d7cb1debfbb0b90dd8eaf068b095343ad76"
+    },
+    {
+      "file": "ReyondBroom-0.6.0-alpha.37-Windows-x64.zip",
+      "sha256": "732350eb0c94d5a717f42d54799238e6fa1bd989543c43ab9550fc4bd2edb13b"
+    },
+    {
+      "file": "ReyondBroom-0.6.0-alpha.37-Windows-x64-Sources.zip",
+      "sha256": "1273d7f91fb1e0ff0d3ef65b077e28a82eb4698aa1569a93e2fc790cc7fee7fb"
+    }
+  ],
+  "revision": "d792ecb685d29a057b715eeca7e0f5deaf29e276",
+  "version": "0.6.0-alpha.37"
+}

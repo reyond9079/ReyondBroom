@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "engineSha256": "8d0e1b63c62816ad2c6ffb9b3ce3d135df2b0c531e04f576aeaa030194581721",
+  "gamecodeSha256": "b52189e0d74b5ead562533c813bf205cfd09263b15bd9987ad9790c7a8b4334e",
+  "mapSha256": "6ac3ff2943e54e715d53c60a96461b6c25fe819564c10ed18810878b7ed7afee",
+  "wavSha256": "59dd30fe574c199307362f0547714809a4aa47ec526052dcb5586f272cf670ff",
+  "pcmCaptureSha256": "4701936e27ce09ffa87802e718af31b5fa3d7310cfb3f8c0f3025d28de7a507c",
+  "launchCommand": [
+    "/tmp/rb22-alpha39-pack.k3IdHbl0/release-packages-Linux-x64/ReyondBroom-Linux-x64/fteqw-gl64",
+    "-quake",
+    "-game",
+    "rb22",
+    "-nohome",
+    "-noupdates",
+    "-basedir",
+    "/tmp/rb22-candidate-runtime-quakec-guide.CUddenJT",
+    "-window",
+    "-width",
+    "800",
+    "-height",
+    "600",
+    "+set",
+    "s_device",
+    "pulse:rb22_quakec_guide_verified",
+    "+set",
+    "s_khz",
+    "44",
+    "+set",
+    "net_enabled",
+    "0",
+    "+exec",
+    "rb22-verify.cfg"
+  ],
+  "pulseDevice": "rb22_quakec_guide_verified",
+  "audibleSpansSeconds": [
+    [
+      1.25,
+      2.3
+    ],
+    [
+      2.9,
+      3.95
+    ],
+    [
+      4.6,
+      5.6
+    ],
+    [
+      6.2,
+      7.25
+    ],
+    [
+      7.85,
+      8.9
+    ],
+    [
+      9.55,
+      10.6
+    ],
+    [
+      11.15,
+      12.2
+    ],
+    [
+      12.85,
+      13.85
+    ],
+    [
+      14.45,
+      15.5
+    ],
+    [
+      16.15,
+      17.2
+    ]
+  ],
+  "loggedEvents": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "loggedSeeks": 0
+}

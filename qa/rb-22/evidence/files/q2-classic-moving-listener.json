@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "profile": "q2",
+  "args": [
+    "runuser",
+    "-u",
+    "nobody",
+    "-p",
+    "--",
+    "/tmp/rb22-engine-debs/extracted/usr/lib/yamagi-quake2/quake2",
+    "-datadir",
+    "/tmp/rb22-alpha39-motion-q2-b3uw2t5r",
+    "+set",
+    "basedir",
+    "/tmp/rb22-alpha39-motion-q2-b3uw2t5r",
+    "+set",
+    "s_openal",
+    "0",
+    "+set",
+    "s_khz",
+    "44",
+    "+set",
+    "vid_fullscreen",
+    "0",
+    "+set",
+    "s_volume",
+    "0.6",
+    "+exec",
+    "motion.cfg",
+    "+map",
+    "rb22room"
+  ],
+  "sha256": {
+    "loop.wav": "9b77cfd14ce8462a7c447b210fa6c4658e010eba33411702a9ced1188027cd73",
+    "quake2": "6e75b61a45200936c26d62a094430a701fddb2f56581160f33d5133f17e5a789",
+    "rb22room.bsp": "3d03737b835e5f949a0ac9d0c6ce974fc04ccf75cd21ea7591aecc2658bf17c1"
+  },
+  "gamecodeAndAssetArchives": {
+    "baseq2/game.so": "169c205c6bc26bb0c4912a3146a8b74b488826729816bcb1384e886a454ff217",
+    "baseq2/pak0.pak": "cae257182f34d3913f3d663e1d7cf865d668feda6af393d4ecf3e9e408b48d09"
+  },
+  "captureSha256": "ae343bf70a83577fe0475b87287b128dafcb5cee7d936937ec77654b77d581dc",
+  "listenerIntervals": {
+    "near": 3.1346938775510202,
+    "far": 5.340589569160998,
+    "left": 7.987664399092971,
+    "right": 10.495419501133787
+  },
+  "stereoToneAmplitudes": {
+    "near": [
+      0.06796631818272242,
+      0.06796631818272242
+    ],
+    "far": [
+      0.0431911963335155,
+      0.0431911963335155
+    ],
+    "left": [
+      0.0024634691941619945,
+      0.11036010187978318
+    ],
+    "right": [
+      0.11800842374049543,
+      0.0038269809983530975
+    ]
+  },
+  "logTail": [
+    "models/weapons/v_blast/tris.md2",
+    "                                     ",
+    "models/objects/gibs/sm_meat/tris.md2",
+    "                                     ",
+    "models/objects/gibs/arm/tris.md2",
+    "                                     ",
+    "models/objects/gibs/bone/tris.md2",
+    "                                     ",
+    "models/objects/gibs/bone2/tris.md2",
+    "                                     ",
+    "models/objects/gibs/chest/tris.md2",
+    "                                     ",
+    "models/objects/gibs/skull/tris.md2",
+    "                                     ",
+    "models/objects/gibs/head2/tris.md2",
+    "                                     ",
+    "images",
+    "                                     ",
+    "client 0",
+    "                                     ",
+    "sky",
+    "                                     ",
+    "position: 0 -47 46, angles: 0 90 0",
+    "position: 0 -173 46, angles: 0 90 0",
+    "position: -103 -36 46, angles: 0 90 -1",
+    "position: 82 -33 47, angles: 0 90 0",
+    "",
+    "----------- shutting down ----------",
+    "==== ShutdownGame ====",
+    "Shutting down curl.",
+    "Closing SDL audio device...",
+    "SDL audio device shut down.",
+    "Shutting down input.",
+    "------------------------------------",
+    " ...killed."
+  ],
+  "fixtureDirectory": "/tmp/rb22-alpha39-motion-q2-b3uw2t5r"
+}

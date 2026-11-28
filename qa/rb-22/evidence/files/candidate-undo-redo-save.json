@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "candidateName": "QA Local Preset - Variant 1",
+  "seed": "2719198391605176304",
+  "preservedLocks": [
+    "motion.depth",
+    "pitch",
+    "tone.frequency",
+    "tone.index"
+  ],
+  "undoComparedFields": [
+    "name",
+    "seed",
+    "locks",
+    "nodes",
+    "layers",
+    "connections",
+    "macros"
+  ],
+  "redoStoredIdenticalCandidate": true,
+  "reopenedScreenshot": "named-variant-reopened.png"
+}

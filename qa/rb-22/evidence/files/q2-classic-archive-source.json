@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "engineSha256": "6e75b61a45200936c26d62a094430a701fddb2f56581160f33d5133f17e5a789",
+  "gamecodeSha256": "169c205c6bc26bb0c4912a3146a8b74b488826729816bcb1384e886a454ff217",
+  "mapSha256": "20eb4509a18fb2bc84c4b1ec45a3ac91298b81e7c1e1d95666f2209aee80b900",
+  "wavSha256": "5172ae861945e636fb0f28b40bdb3cfb8a9b9a1ef70fde7891f3a6564ed0475f",
+  "pakSha256": "a367f5e68d6c94fa52c1a3e35a10529c6c5c3cefba47acb57014b7b2d8818f6b",
+  "captureSha256": "df1ac6793e6fc7e75e21fa40435972a548e189a7bd523e5c96258e1037e9c3b9",
+  "audibleSpansSeconds": [
+    [
+      3.75,
+      4.8
+    ],
+    [
+      5.85,
+      6.85
+    ],
+    [
+      7.9,
+      8.95
+    ],
+    [
+      10.0,
+      11.05
+    ],
+    [
+      12.1,
+      13.1
+    ],
+    [
+      14.15,
+      15.2
+    ],
+    [
+      16.25,
+      17.3
+    ],
+    [
+      18.35,
+      19.4
+    ],
+    [
+      20.45,
+      21.5
+    ],
+    [
+      22.5,
+      23.55
+    ]
+  ],
+  "looseWaveExists": false,
+  "launchCommand": [
+    "/tmp/rb22-engine-debs/extracted/usr/lib/yamagi-quake2/quake2",
+    "-datadir",
+    "/tmp/rb22-yamagi-packed.T1rDaUgg",
+    "+set",
+    "basedir",
+    "/tmp/rb22-yamagi-packed.T1rDaUgg",
+    "+set",
+    "s_openal",
+    "0",
+    "+set",
+    "s_khz",
+    "44",
+    "+set",
+    "s_volume",
+    "0.6",
+    "+set",
+    "vid_fullscreen",
+    "0",
+    "+set",
+    "public",
+    "0",
+    "+map",
+    "rb22room"
+  ],
+  "outputSeconds": 30.023401360544216
+}

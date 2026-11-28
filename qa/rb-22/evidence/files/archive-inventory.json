@@ -1,0 +1,38 @@
+{
+  "version": "0.6.0-alpha.39",
+  "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+  "aggregateSha256": "dd484a22ce7d55168ab489ee2a2bc7b2964f6efc1bb6ec08a1031d99172ae889",
+  "files": [
+    {
+      "file": "release-packages-Linux-SDL2-x64/ReyondBroom-0.6.0-alpha.39-Linux-SDL2-x64.tar.gz",
+      "bytes": 194573653,
+      "sha256": "c90c22b004c4382d49afbaace685d1bbcaa06744fcc562f91ed6fa9e80367c2b"
+    },
+    {
+      "file": "release-packages-Linux-SDL2-x64/ReyondBroom-0.6.0-alpha.39-Linux-SDL2-x64-Sources.zip",
+      "bytes": 326259943,
+      "sha256": "0b1af3dd3d7e07902223d6068db37958ea2c9a5185731cbd029ff44f04d15a50"
+    },
+    {
+      "file": "release-packages-Linux-x64/ReyondBroom-0.6.0-alpha.39-Linux-x64.tar.gz",
+      "bytes": 195655826,
+      "sha256": "49fc8095902af02ac658af4d3d074c20cc05be039d10cfa2f9e8441bcdb85cd8"
+    },
+    {
+      "file": "release-packages-Linux-x64/ReyondBroom-0.6.0-alpha.39-Linux-x64-Sources.zip",
+      "bytes": 326259937,
+      "sha256": "ae37068cf78cab92338f3b16a687fe5a6389db5b8b29edbb7a365c5f261ee10d"
+    },
+    {
+      "file": "release-packages-Windows-x64/ReyondBroom-0.6.0-alpha.39-Windows-x64.zip",
+      "bytes": 188763690,
+      "sha256": "688cf0b2c22dc59f11fe1b727caf01a819ffeefe1b6416208f8b4a8cb9c7b571"
+    },
+    {
+      "file": "release-packages-Windows-x64/ReyondBroom-0.6.0-alpha.39-Windows-x64-Sources.zip",
+      "bytes": 254411650,
+      "sha256": "89933e68a52b23fb58941674939f7b0f3a7201dcd6ca04dbae295c8ad25b2321"
+    }
+  ],
+  "verifiedAt": "2026-11-28T11:42:05.042491+00:00"
+}

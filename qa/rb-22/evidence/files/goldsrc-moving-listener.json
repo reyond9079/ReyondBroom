@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "engineSha256": "be7c061a2d36a3517c98412a06642f98985ab746e3d65c8d105d25b6ac77369c",
+  "gamecodeSha256": "d932d274061ee05bef89ea712f9b32b8f5f742ad0124d5f516c8cca1e421ca24",
+  "mapSha256": "fd89966bf9bfd8773b4a735cf1618ed59dfc174e6924a672fb7d49c12e920550",
+  "wavSha256": "5ef61624613219aac7cb31a4e719b56e1685200543f457d3dd93972f93495979",
+  "captureSha256": "66def11a59654593edd407c3ccfa047910d505171de6e79831519e880c28b91a",
+  "launchCommand": [
+    "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Half-Life\\hl.exe",
+    "-game",
+    "rb22_qa_01e6ec51",
+    "-window",
+    "-w",
+    "800",
+    "-h",
+    "600",
+    "-novid",
+    "-nointro",
+    "-nojoy",
+    "-nomouse",
+    "-condebug",
+    "+exec",
+    "capture.cfg"
+  ],
+  "movementScript": "C:/Program Files (x86)/Steam/steamapps/common/Half-Life/rb22_qa_01e6ec51/motion.cfg",
+  "logMarkersSecondsFromStart": {
+    "NEAR": 15.45299999999952,
+    "FAR": 16.813000000000102,
+    "LEFT": 18.45299999999952,
+    "RIGHT": 20.0
+  },
+  "stereoToneAmplitudes": {
+    "NEAR": [
+      0.03934019884928375,
+      0.03925966639929181
+    ],
+    "FAR": [
+      0.030298753703992983,
+      0.04477189104528223
+    ],
+    "LEFT": [
+      0.023341770668817825,
+      0.05702343236849287
+    ],
+    "RIGHT": [
+      0.19501751873220272,
+      0.013645073759323497
+    ]
+  },
+  "fixture": "C:\\Games\\RBJ-World-QA\\RB22-baseline\\goldsrc-audio-01e6ec51"
+}

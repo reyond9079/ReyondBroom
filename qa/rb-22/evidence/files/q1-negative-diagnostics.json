@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "engineSha256": "b73d8f5de8cf1f33be9d43da2b0a85c6e6887603033f015f6de41730339d62cb",
+  "mapSha256": "6ac3ff2943e54e715d53c60a96461b6c25fe819564c10ed18810878b7ed7afee",
+  "malformedFixtureSha256": "a1b686d24ec27f03d8d565eea9b2f7e4c0538576aad10e4538ec82763a410d8f",
+  "exitCode": 0,
+  "missingDiagnostic": [
+    "Couldn't load sound/rb/test/missing.wav",
+    "Couldn't load sound/rb/test/missing.wav"
+  ],
+  "invalidDiagnostic": [
+    "rb/test/invalid.wav missing RIFF/WAVE chunks",
+    "rb/test/invalid.wav missing RIFF/WAVE chunks"
+  ],
+  "launchCommand": [
+    "/tmp/rb22-engine-debs/extracted/usr/games/quakespasm",
+    "-basedir",
+    "/tmp/rb22-negative-audio.1BoCejfH",
+    "-game",
+    "rb22",
+    "-window",
+    "-width",
+    "480",
+    "-height",
+    "360",
+    "-nojoy",
+    "-nolan"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "unicodeAbsolutePathCharacters": 329,
+  "junctionRejected": true,
+  "junctionDiagnostic": "Dependency path contains a Windows reparse point: link/outside.wav",
+  "traversalRejected": true,
+  "traversalDiagnostic": "Invalid dependency outside",
+  "externalOriginalUntouched": true
+}

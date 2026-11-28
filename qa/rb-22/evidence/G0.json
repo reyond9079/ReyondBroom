@@ -1,0 +1,40 @@
+{
+  "candidate": {
+    "dependencies": "6edaca196a69ef51dab70cc0ef37a3412a1da1b2e58a046d49d1a6a45e3f8d78",
+    "packages": "dd484a22ce7d55168ab489ee2a2bc7b2964f6efc1bb6ec08a1031d99172ae889",
+    "profiles": "cd91b210261dac53a8f2cd33944f0b4337b497f13f22e0507804b111df470ec0",
+    "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+    "toolchain": "4fd8baf7192ae4a71cdadf8260857c30ae20978468867dc3cf4993144e088f2a"
+  },
+  "cases": {
+    "baseline-audio": {
+      "count": 30,
+      "evidence": "files/baseline-alpha37-audio.log",
+      "status": "PASS"
+    },
+    "baseline-package-hashes": {
+      "count": 6,
+      "evidence": "files/baseline-alpha37-package-hashes.json",
+      "status": "PASS"
+    },
+    "source-and-dependencies": {
+      "count": 3,
+      "evidence": "files/source-and-dependencies.json",
+      "status": "PASS"
+    },
+    "toolchain": {
+      "count": 3,
+      "evidence": "toolchain.json",
+      "status": "PASS"
+    }
+  },
+  "evidence": {
+    "files/baseline-alpha37-audio.log": "1bcbf858b8bec3b4031ad8136b495698f8ac856c8126a5993a3d3cf091a08701",
+    "files/baseline-alpha37-package-hashes.json": "3fd53643126fee23ab8c4bfde2b30adcd7e89c4acb1716a8e453e5a1b37451a0",
+    "files/source-and-dependencies.json": "7bfcfb16afa293f2fe3e703e9e6adde0d969cd0f3c632af704ced09591b08bb2",
+    "toolchain.json": "4fd8baf7192ae4a71cdadf8260857c30ae20978468867dc3cf4993144e088f2a"
+  },
+  "gate": "G0",
+  "schemaVersion": 1,
+  "status": "PASS"
+}

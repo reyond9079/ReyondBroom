@@ -1,0 +1,25 @@
+{
+  "rb22_q3_placed": {
+    "entity": "target_speaker",
+    "sound": "sound/rb/test/chime.wav",
+    "origin": "120 64 40",
+    "undo": true
+  },
+  "rb22_q2_placed": {
+    "entity": "target_speaker",
+    "sound": "rb/test/q2.wav",
+    "origin": "-120 -64 40",
+    "undo": true
+  },
+  "rb22_hl_placed": {
+    "entity": "ambient_generic",
+    "sound": "rb/test/hl.wav",
+    "origin": "-120 64 40",
+    "undo": true
+  },
+  "halfLifeLoop": {
+    "health": 8,
+    "startOnLoad": true
+  },
+  "staleEpochRejected": true
+}

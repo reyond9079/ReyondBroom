@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "engineSha256": "8d0e1b63c62816ad2c6ffb9b3ce3d135df2b0c531e04f576aeaa030194581721",
+  "gamecodeSha256": "a4d09e750e3c3724c1ce0f611376c0bcb2d770706879b51a626c7e1ecca55eca",
+  "mapSha256": "6ac3ff2943e54e715d53c60a96461b6c25fe819564c10ed18810878b7ed7afee",
+  "wavSha256": "45f8d9e675f257f2d8009574f2828b65ec7297609d482ed81fe83f5f85f79f26",
+  "pcmCaptureSha256": "9f072d0fc38e5e2a5cfe22b7888539d6b687f865464ab173348aabcb5fc22de2",
+  "launchCommand": [
+    "/tmp/rb22-alpha39-pack.k3IdHbl0/release-packages-Linux-x64/ReyondBroom-Linux-x64/fteqw-gl64",
+    "-quake",
+    "-game",
+    "rb22",
+    "-nohome",
+    "-noupdates",
+    "-basedir",
+    "/tmp/rb22-candidate-runtime-fte-animation.9WMALS4M",
+    "-window",
+    "-width",
+    "800",
+    "-height",
+    "600",
+    "+set",
+    "s_device",
+    "pulse:rb22_fte_animation_verified",
+    "+set",
+    "s_khz",
+    "44",
+    "+set",
+    "net_enabled",
+    "0",
+    "+exec",
+    "rb22-verify.cfg"
+  ],
+  "pulseDevice": "rb22_fte_animation_verified",
+  "audibleSpansSeconds": [
+    [
+      3.2,
+      4.25
+    ],
+    [
+      5.15,
+      6.2
+    ]
+  ],
+  "loggedEvents": [
+    22,
+    42
+  ],
+  "loggedSeeks": 1,
+  "validatedCueSha256": "8ec3b8bb05af6229bd35ca2a829cc2d6ff1777b24bfd85c815535d6db1d6cbd7"
+}

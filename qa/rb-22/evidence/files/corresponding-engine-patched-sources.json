@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "revision": "f36baa3f00fb8faa60ba5fc4d371dbebf2519213",
+  "packages": {
+    "ReyondBroom-0.6.0-alpha.39-Linux-SDL2-x64-Sources.zip": {
+      "patchedEngineSources": {
+        "engine/common/common.c": "c165ec0ff38b3aeceea8018299c8a1c03fbf41582858092eef5f9e6f91b38169",
+        "engine/client/cl_main.c": "78effee250dbf96252b1ecbe30d69aeeccab67fb98acaedc626a98bd626788c1",
+        "engine/server/sv_ccmds.c": "c03e51ec3b1258979c0dbde522f9e8372ec5ecfa0a21c16b155c812e19989889"
+      },
+      "exactEditorPatchFiles": [
+        "loader-worker-lifetime.patch",
+        "zzzzzz-dedicated-server-shutdown.patch"
+      ],
+      "bundledEngineSourceZipSha256": "642f124cde8e3bda7137f91652d7e0c4ed7cd1732d94a03f40469ea93291507c"
+    },
+    "ReyondBroom-0.6.0-alpha.39-Linux-x64-Sources.zip": {
+      "patchedEngineSources": {
+        "engine/common/common.c": "c165ec0ff38b3aeceea8018299c8a1c03fbf41582858092eef5f9e6f91b38169",
+        "engine/client/cl_main.c": "78effee250dbf96252b1ecbe30d69aeeccab67fb98acaedc626a98bd626788c1",
+        "engine/server/sv_ccmds.c": "c03e51ec3b1258979c0dbde522f9e8372ec5ecfa0a21c16b155c812e19989889"
+      },
+      "exactEditorPatchFiles": [
+        "loader-worker-lifetime.patch",
+        "zzzzzz-dedicated-server-shutdown.patch"
+      ],
+      "bundledEngineSourceZipSha256": "2653211b9b211979e1b7ff4ecc23f1c8805fa4400bd57566afd5c62f3fd09500"
+    },
+    "ReyondBroom-0.6.0-alpha.39-Windows-x64-Sources.zip": {
+      "patchedEngineSources": {
+        "engine/common/common.c": "c165ec0ff38b3aeceea8018299c8a1c03fbf41582858092eef5f9e6f91b38169",
+        "engine/client/cl_main.c": "78effee250dbf96252b1ecbe30d69aeeccab67fb98acaedc626a98bd626788c1",
+        "engine/server/sv_ccmds.c": "c03e51ec3b1258979c0dbde522f9e8372ec5ecfa0a21c16b155c812e19989889"
+      },
+      "exactEditorPatchFiles": [
+        "loader-worker-lifetime.patch",
+        "zzzzzz-dedicated-server-shutdown.patch"
+      ],
+      "bundledEngineSourceZipSha256": "b0f5e9e2a77b30f559242e640e57748b0410f44b31f49fad5456048e780645ae"
+    }
+  }
+}

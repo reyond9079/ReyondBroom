@@ -1,0 +1,4 @@
+{
+  "linux": "files/batch-transaction-linux.json",
+  "windows": "files/batch-transaction-windows.json"
+}

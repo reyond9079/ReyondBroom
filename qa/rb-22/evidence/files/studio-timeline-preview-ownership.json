@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "actions": [
+    [
+      "studio-loop",
+      9.2871
+    ],
+    [
+      "studio-play",
+      9.5536
+    ],
+    [
+      "send-to-timeline",
+      13.1938
+    ],
+    [
+      "timeline-space",
+      16.2271
+    ]
+  ],
+  "audibleIntervalsSeconds": [
+    [
+      7.75,
+      11.65
+    ],
+    [
+      14.4,
+      16.75
+    ]
+  ],
+  "moduleSha256": "8aeff3bda823a6831f1b5352d33b3bff4f296c6d1a8943d551bd9d38b37c22d5",
+  "pcmSha256": "689fae4c68f35c8e5a4329e97abd5614d1010f43d0d862c036ff8aebb289cd09"
+}

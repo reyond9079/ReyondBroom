@@ -1,0 +1,4 @@
+{
+  "LinuxDeviceRestart": "files/native-audio-restart-and-close.json",
+  "WindowsDigitalPlayback": "files/packaged-windows-wasapi-playback.json"
+}

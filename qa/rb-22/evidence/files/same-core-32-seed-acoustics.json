@@ -1,0 +1,1410 @@
+{
+  "caseCount": 6400,
+  "complexCount": 132,
+  "decodedExports": 89600,
+  "loopCount": 48,
+  "presets": [
+    {
+      "dcMax": 3.20497702451424e-10,
+      "id": "pocket-nailer",
+      "loop": false,
+      "rawPeakMax": 0.5065346956253052,
+      "rmsMin": 0.037240972134235925
+    },
+    {
+      "dcMax": 4.343421988193988e-10,
+      "id": "bolt-driver",
+      "loop": false,
+      "rawPeakMax": 0.5807283520698547,
+      "rmsMin": 0.03679896667657279
+    },
+    {
+      "dcMax": 2.7186388883565203e-10,
+      "id": "pneumatic-riveter",
+      "loop": false,
+      "rawPeakMax": 0.4387701749801636,
+      "rmsMin": 0.02955257886080211
+    },
+    {
+      "dcMax": 3.8480269222069337e-10,
+      "id": "iron-spike-caster",
+      "loop": false,
+      "rawPeakMax": 0.5324515700340271,
+      "rmsMin": 0.0388039536222521
+    },
+    {
+      "dcMax": 4.022954156597194e-10,
+      "id": "short-barrel",
+      "loop": false,
+      "rawPeakMax": 0.5379366874694824,
+      "rmsMin": 0.03999534331183195
+    },
+    {
+      "dcMax": 4.766307741267779e-10,
+      "id": "double-barrel",
+      "loop": false,
+      "rawPeakMax": 0.5311335921287537,
+      "rmsMin": 0.03875990673564912
+    },
+    {
+      "dcMax": 2.691490012727884e-10,
+      "id": "heavy-pump",
+      "loop": false,
+      "rawPeakMax": 0.5060338973999023,
+      "rmsMin": 0.032349066999901484
+    },
+    {
+      "dcMax": 3.8644787025299957e-10,
+      "id": "wide-bore",
+      "loop": false,
+      "rawPeakMax": 0.5920419692993164,
+      "rmsMin": 0.04137582258888262
+    },
+    {
+      "dcMax": 4.060031718230069e-10,
+      "id": "cap-fire",
+      "loop": false,
+      "rawPeakMax": 0.48347240686416626,
+      "rmsMin": 0.03770031212004457
+    },
+    {
+      "dcMax": 3.9402343029541766e-10,
+      "id": "spring-pistol",
+      "loop": false,
+      "rawPeakMax": 0.6119989156723022,
+      "rmsMin": 0.03900591639573089
+    },
+    {
+      "dcMax": 3.1654309690758335e-10,
+      "id": "ceramic-popgun",
+      "loop": false,
+      "rawPeakMax": 0.4630761742591858,
+      "rmsMin": 0.03537189219980148
+    },
+    {
+      "dcMax": 4.2133629101279765e-10,
+      "id": "paper-cap-reel",
+      "loop": false,
+      "rawPeakMax": 0.5658923387527466,
+      "rmsMin": 0.0415839960676178
+    },
+    {
+      "dcMax": 3.9418973795984855e-10,
+      "id": "brass-latch",
+      "loop": false,
+      "rawPeakMax": 0.5556604862213135,
+      "rmsMin": 0.038778082399443824
+    },
+    {
+      "dcMax": 3.660350213903891e-10,
+      "id": "chamber-lock",
+      "loop": false,
+      "rawPeakMax": 0.5390122532844543,
+      "rmsMin": 0.0391763946857412
+    },
+    {
+      "dcMax": 2.9155698154641856e-10,
+      "id": "slide-reset",
+      "loop": false,
+      "rawPeakMax": 0.4220770597457886,
+      "rmsMin": 0.032589716320251295
+    },
+    {
+      "dcMax": 4.396059929027744e-10,
+      "id": "magazine-catch",
+      "loop": false,
+      "rawPeakMax": 0.6047993898391724,
+      "rmsMin": 0.03923486479335228
+    },
+    {
+      "dcMax": 8.841408776509369e-10,
+      "id": "coil-shot",
+      "loop": false,
+      "rawPeakMax": 0.5531178116798401,
+      "rmsMin": 0.08033164658953927
+    },
+    {
+      "dcMax": 1.3161597516673503e-09,
+      "id": "short-pulse",
+      "loop": false,
+      "rawPeakMax": 0.46119415760040283,
+      "rmsMin": 0.09692385095753084
+    },
+    {
+      "dcMax": 1.1027264410564286e-09,
+      "id": "plasma-burst",
+      "loop": false,
+      "rawPeakMax": 0.3984025716781616,
+      "rmsMin": 0.0766858525918144
+    },
+    {
+      "dcMax": 9.973928989444819e-10,
+      "id": "arc-discharge",
+      "loop": false,
+      "rawPeakMax": 0.49470317363739014,
+      "rmsMin": 0.08008842002368326
+    },
+    {
+      "dcMax": 3.4545140676975554e-10,
+      "id": "light-casing",
+      "loop": false,
+      "rawPeakMax": 0.7510784268379211,
+      "rmsMin": 0.051542433328893564
+    },
+    {
+      "dcMax": 3.6643984225207965e-10,
+      "id": "steel-casing",
+      "loop": false,
+      "rawPeakMax": 0.7838984727859497,
+      "rmsMin": 0.053846501517187964
+    },
+    {
+      "dcMax": 3.115730014344161e-10,
+      "id": "loose-cartridge",
+      "loop": false,
+      "rawPeakMax": 0.7252944707870483,
+      "rmsMin": 0.050034196535538755
+    },
+    {
+      "dcMax": 4.19975191779687e-10,
+      "id": "shell-skid",
+      "loop": false,
+      "rawPeakMax": 0.8721222877502441,
+      "rmsMin": 0.05419860075222704
+    },
+    {
+      "dcMax": 4.1824438849077667e-10,
+      "id": "fragment-charge",
+      "loop": false,
+      "rawPeakMax": 0.5870738625526428,
+      "rmsMin": 0.043096807371312
+    },
+    {
+      "dcMax": 4.156992969503204e-10,
+      "id": "grenade-burst",
+      "loop": false,
+      "rawPeakMax": 0.6466262340545654,
+      "rmsMin": 0.045686363817722536
+    },
+    {
+      "dcMax": 4.0901950576156644e-10,
+      "id": "crate-bomb",
+      "loop": false,
+      "rawPeakMax": 0.7001502513885498,
+      "rmsMin": 0.04424870550260472
+    },
+    {
+      "dcMax": 4.803592499219128e-10,
+      "id": "wall-breach",
+      "loop": false,
+      "rawPeakMax": 0.6382654309272766,
+      "rmsMin": 0.04541875234046148
+    },
+    {
+      "dcMax": 3.88308001220139e-10,
+      "id": "distant-blast",
+      "loop": false,
+      "rawPeakMax": 0.6168760061264038,
+      "rmsMin": 0.04489864128681099
+    },
+    {
+      "dcMax": 3.997223248567113e-10,
+      "id": "valley-echo",
+      "loop": false,
+      "rawPeakMax": 0.5841369032859802,
+      "rmsMin": 0.04639549921535971
+    },
+    {
+      "dcMax": 4.1886069936089803e-10,
+      "id": "hillside-charge",
+      "loop": false,
+      "rawPeakMax": 0.5285044312477112,
+      "rmsMin": 0.0454806327131163
+    },
+    {
+      "dcMax": 4.2417644578664583e-10,
+      "id": "far-thunderclap",
+      "loop": false,
+      "rawPeakMax": 0.6174659729003906,
+      "rmsMin": 0.04769047909851826
+    },
+    {
+      "dcMax": 3.8394531786693844e-10,
+      "id": "buried-charge",
+      "loop": false,
+      "rawPeakMax": 0.61488938331604,
+      "rmsMin": 0.04472224161208979
+    },
+    {
+      "dcMax": 4.070840048779236e-10,
+      "id": "tunnel-collapse",
+      "loop": false,
+      "rawPeakMax": 0.6559675335884094,
+      "rmsMin": 0.047289165028296734
+    },
+    {
+      "dcMax": 3.636234898594085e-10,
+      "id": "subfloor-blast",
+      "loop": false,
+      "rawPeakMax": 0.5664394497871399,
+      "rmsMin": 0.044379868299598224
+    },
+    {
+      "dcMax": 3.7666245020992037e-10,
+      "id": "cavern-rupture",
+      "loop": false,
+      "rawPeakMax": 0.5833770036697388,
+      "rmsMin": 0.04562234862265289
+    },
+    {
+      "dcMax": 4.815939358119674e-10,
+      "id": "spark-charge",
+      "loop": false,
+      "rawPeakMax": 0.6290546655654907,
+      "rmsMin": 0.04769735207629482
+    },
+    {
+      "dcMax": 5.141005634749765e-10,
+      "id": "flash-compound",
+      "loop": false,
+      "rawPeakMax": 0.6434874534606934,
+      "rmsMin": 0.045013250031164305
+    },
+    {
+      "dcMax": 4.3106915234670817e-10,
+      "id": "burner-flameout",
+      "loop": false,
+      "rawPeakMax": 0.6088294982910156,
+      "rmsMin": 0.041711791598689825
+    },
+    {
+      "dcMax": 5.381129502852877e-10,
+      "id": "steam-vessel-burst",
+      "loop": false,
+      "rawPeakMax": 0.6081308126449585,
+      "rmsMin": 0.046569648624137185
+    },
+    {
+      "dcMax": 9.451639895432764e-10,
+      "id": "short-teleport",
+      "loop": false,
+      "rawPeakMax": 0.50038743019104,
+      "rmsMin": 0.08014209544940129
+    },
+    {
+      "dcMax": 1.441286656763104e-09,
+      "id": "portal-fold",
+      "loop": false,
+      "rawPeakMax": 0.4929733872413635,
+      "rmsMin": 0.09685479983398894
+    },
+    {
+      "dcMax": 9.217443634594097e-10,
+      "id": "beacon-arrival",
+      "loop": false,
+      "rawPeakMax": 0.3940257132053375,
+      "rmsMin": 0.07569709412501713
+    },
+    {
+      "dcMax": 8.597155845157304e-10,
+      "id": "transit-burst",
+      "loop": false,
+      "rawPeakMax": 0.46537163853645325,
+      "rmsMin": 0.08000015029323412
+    },
+    {
+      "dcMax": 1.0068939467878915e-09,
+      "id": "shield-charge",
+      "loop": false,
+      "rawPeakMax": 0.5059297680854797,
+      "rmsMin": 0.08060859669968848
+    },
+    {
+      "dcMax": 1.0872797670327607e-09,
+      "id": "shield-drop",
+      "loop": false,
+      "rawPeakMax": 0.5184465050697327,
+      "rmsMin": 0.09720167870402452
+    },
+    {
+      "dcMax": 8.26255086241342e-10,
+      "id": "field-recharge",
+      "loop": false,
+      "rawPeakMax": 0.3969718813896179,
+      "rmsMin": 0.07764839806756163
+    },
+    {
+      "dcMax": 9.806906294963516e-10,
+      "id": "field-overload",
+      "loop": false,
+      "rawPeakMax": 0.5197656154632568,
+      "rmsMin": 0.08058825999343472
+    },
+    {
+      "dcMax": 1.0642514639455982e-09,
+      "id": "rail-coil-charge",
+      "loop": false,
+      "rawPeakMax": 0.5022993087768555,
+      "rmsMin": 0.08026875616727529
+    },
+    {
+      "dcMax": 1.2173708238268775e-09,
+      "id": "capacitor-rise",
+      "loop": false,
+      "rawPeakMax": 0.5065115094184875,
+      "rmsMin": 0.09074720525729014
+    },
+    {
+      "dcMax": 8.833550275324428e-10,
+      "id": "scanner-ping",
+      "loop": false,
+      "rawPeakMax": 0.4107166826725006,
+      "rmsMin": 0.07822289927922683
+    },
+    {
+      "dcMax": 1.1001539105891941e-09,
+      "id": "arc-startup",
+      "loop": false,
+      "rawPeakMax": 0.494809627532959,
+      "rmsMin": 0.08042453652205014
+    },
+    {
+      "dcMax": 4.3089477291559665e-09,
+      "id": "reactor-hum",
+      "loop": true,
+      "rawPeakMax": 0.8615038990974426,
+      "rmsMin": 0.21834414438157546
+    },
+    {
+      "dcMax": 5.26377239122561e-09,
+      "id": "portal-idle",
+      "loop": true,
+      "rawPeakMax": 0.8810477256774902,
+      "rmsMin": 0.24529855691801428
+    },
+    {
+      "dcMax": 4.454129982724612e-09,
+      "id": "force-field",
+      "loop": true,
+      "rawPeakMax": 0.8013988733291626,
+      "rmsMin": 0.22056724783679335
+    },
+    {
+      "dcMax": 4.609797436218459e-09,
+      "id": "fusion-circulation",
+      "loop": true,
+      "rawPeakMax": 0.8033051490783691,
+      "rmsMin": 0.22373531264427227
+    },
+    {
+      "dcMax": 4.5828871076905455e-09,
+      "id": "power-conduit",
+      "loop": true,
+      "rawPeakMax": 0.8295608162879944,
+      "rmsMin": 0.22176275429944206
+    },
+    {
+      "dcMax": 5.9928494356799744e-09,
+      "id": "resonant-chamber",
+      "loop": true,
+      "rawPeakMax": 0.8392568826675415,
+      "rmsMin": 0.25427816147469234
+    },
+    {
+      "dcMax": 4.738477680263351e-09,
+      "id": "magnetic-levitation",
+      "loop": true,
+      "rawPeakMax": 0.782174825668335,
+      "rmsMin": 0.2220027772767887
+    },
+    {
+      "dcMax": 4.637925927380476e-09,
+      "id": "vacuum-relay",
+      "loop": true,
+      "rawPeakMax": 0.8205210566520691,
+      "rmsMin": 0.22347196431135405
+    },
+    {
+      "dcMax": 1.730708100520039e-10,
+      "id": "servo-sweep",
+      "loop": false,
+      "rawPeakMax": 0.40384209156036377,
+      "rmsMin": 0.02848287146044081
+    },
+    {
+      "dcMax": 1.9614967444082458e-10,
+      "id": "optics-focus",
+      "loop": false,
+      "rawPeakMax": 0.4868956208229065,
+      "rmsMin": 0.028831350853140446
+    },
+    {
+      "dcMax": 2.443370321573974e-10,
+      "id": "lens-carriage",
+      "loop": false,
+      "rawPeakMax": 0.4424026906490326,
+      "rmsMin": 0.031238798073309773
+    },
+    {
+      "dcMax": 1.6864650380649374e-10,
+      "id": "stepper-engage",
+      "loop": false,
+      "rawPeakMax": 0.501586377620697,
+      "rmsMin": 0.027149351186528375
+    },
+    {
+      "dcMax": 1.4965767929346607e-10,
+      "id": "iron-latch",
+      "loop": false,
+      "rawPeakMax": 0.4325481355190277,
+      "rmsMin": 0.02864946121545791
+    },
+    {
+      "dcMax": 1.6576075737015122e-10,
+      "id": "wood-bolt",
+      "loop": false,
+      "rawPeakMax": 0.47544875741004944,
+      "rmsMin": 0.027996989676702895
+    },
+    {
+      "dcMax": 1.8132370026560515e-10,
+      "id": "cam-lock",
+      "loop": false,
+      "rawPeakMax": 0.44228264689445496,
+      "rmsMin": 0.030679145421320376
+    },
+    {
+      "dcMax": 1.8533172802096912e-10,
+      "id": "ratchet-pawl",
+      "loop": false,
+      "rawPeakMax": 0.4461011290550232,
+      "rmsMin": 0.02699897180330715
+    },
+    {
+      "dcMax": 1.81024748502121e-10,
+      "id": "cargo-lift",
+      "loop": false,
+      "rawPeakMax": 0.4467358887195587,
+      "rmsMin": 0.02814716016444487
+    },
+    {
+      "dcMax": 2.0111753915250094e-10,
+      "id": "vault-door",
+      "loop": false,
+      "rawPeakMax": 0.46750423312187195,
+      "rmsMin": 0.027567675248807592
+    },
+    {
+      "dcMax": 1.9942602317192085e-10,
+      "id": "pressure-gate",
+      "loop": false,
+      "rawPeakMax": 0.4935644865036011,
+      "rmsMin": 0.02980218809907426
+    },
+    {
+      "dcMax": 1.5615300378943394e-10,
+      "id": "roller-shutter",
+      "loop": false,
+      "rawPeakMax": 0.4923098683357239,
+      "rmsMin": 0.028373677077036624
+    },
+    {
+      "dcMax": 1.7797206714626103e-10,
+      "id": "bearing-squeal",
+      "loop": false,
+      "rawPeakMax": 0.4103831946849823,
+      "rmsMin": 0.02803895549905345
+    },
+    {
+      "dcMax": 2.0208646479071252e-10,
+      "id": "rusty-hinge",
+      "loop": false,
+      "rawPeakMax": 0.4459463655948639,
+      "rmsMin": 0.028358210404597992
+    },
+    {
+      "dcMax": 2.9357863081508225e-10,
+      "id": "worn-bushing",
+      "loop": false,
+      "rawPeakMax": 0.5381887555122375,
+      "rmsMin": 0.03318783976837455
+    },
+    {
+      "dcMax": 1.8145338303779158e-10,
+      "id": "dry-roller",
+      "loop": false,
+      "rawPeakMax": 0.43214160203933716,
+      "rmsMin": 0.027934201202841926
+    },
+    {
+      "dcMax": 9.153188795972522e-10,
+      "id": "belt-drive",
+      "loop": true,
+      "rawPeakMax": 0.25385892391204834,
+      "rmsMin": 0.05342201741257383
+    },
+    {
+      "dcMax": 1.1619751224312273e-09,
+      "id": "small-motor",
+      "loop": true,
+      "rawPeakMax": 0.2473401427268982,
+      "rmsMin": 0.0584999327706905
+    },
+    {
+      "dcMax": 1.398694844979748e-09,
+      "id": "compressor-cycle",
+      "loop": true,
+      "rawPeakMax": 0.3180508315563202,
+      "rmsMin": 0.0710384734934494
+    },
+    {
+      "dcMax": 9.544146748551506e-10,
+      "id": "spindle",
+      "loop": true,
+      "rawPeakMax": 0.24250558018684387,
+      "rmsMin": 0.0546670595375351
+    },
+    {
+      "dcMax": 8.933097060171533e-10,
+      "id": "stirring-gears",
+      "loop": true,
+      "rawPeakMax": 0.2125515639781952,
+      "rmsMin": 0.04961112270324798
+    },
+    {
+      "dcMax": 1.1816200311291861e-09,
+      "id": "conveyor-ratchet",
+      "loop": true,
+      "rawPeakMax": 0.22986967861652374,
+      "rmsMin": 0.05619411801053148
+    },
+    {
+      "dcMax": 1.1971902828874e-09,
+      "id": "clutch-slip",
+      "loop": true,
+      "rawPeakMax": 0.2570895552635193,
+      "rmsMin": 0.05840309327254692
+    },
+    {
+      "dcMax": 9.492568871812128e-10,
+      "id": "old-dynamo",
+      "loop": true,
+      "rawPeakMax": 0.2215321958065033,
+      "rmsMin": 0.05098269457555542
+    },
+    {
+      "dcMax": 3.513257579037426e-10,
+      "id": "oil-can-strike",
+      "loop": false,
+      "rawPeakMax": 0.771703839302063,
+      "rmsMin": 0.05266938124476081
+    },
+    {
+      "dcMax": 4.2041121636379846e-10,
+      "id": "wrench-on-plate",
+      "loop": false,
+      "rawPeakMax": 0.8597524166107178,
+      "rmsMin": 0.054005622467543285
+    },
+    {
+      "dcMax": 2.8787703472796725e-10,
+      "id": "iron-pipe-ring",
+      "loop": false,
+      "rawPeakMax": 0.7813417315483093,
+      "rmsMin": 0.05002648852378811
+    },
+    {
+      "dcMax": 4.819121308424834e-10,
+      "id": "copper-hook",
+      "loop": false,
+      "rawPeakMax": 1.0468721389770508,
+      "rmsMin": 0.050852412975054676
+    },
+    {
+      "dcMax": 2.205640301088438e-09,
+      "id": "cave-breeze",
+      "loop": true,
+      "rawPeakMax": 0.6301078200340271,
+      "rmsMin": 0.12049062939119144
+    },
+    {
+      "dcMax": 2.4869018308515753e-09,
+      "id": "window-draught",
+      "loop": true,
+      "rawPeakMax": 0.6961603164672852,
+      "rmsMin": 0.1295046230018421
+    },
+    {
+      "dcMax": 6.210800691169489e-10,
+      "id": "ridge-wind",
+      "loop": true,
+      "rawPeakMax": 0.19912973046302795,
+      "rmsMin": 0.03917328526217132
+    },
+    {
+      "dcMax": 2.6097616860742163e-09,
+      "id": "sand-gusts",
+      "loop": true,
+      "rawPeakMax": 0.6226811408996582,
+      "rmsMin": 0.1318771683986953
+    },
+    {
+      "dcMax": 2.698893356701938e-09,
+      "id": "roof-drizzle",
+      "loop": true,
+      "rawPeakMax": 0.8604070544242859,
+      "rmsMin": 0.15107068183532202
+    },
+    {
+      "dcMax": 2.9999309854869134e-09,
+      "id": "stone-rain",
+      "loop": true,
+      "rawPeakMax": 0.7727948427200317,
+      "rmsMin": 0.15366182459592848
+    },
+    {
+      "dcMax": 2.2757092944205137e-09,
+      "id": "heavy-rain",
+      "loop": true,
+      "rawPeakMax": 0.520235002040863,
+      "rmsMin": 0.11749000368599866
+    },
+    {
+      "dcMax": 3.211601347126707e-09,
+      "id": "rain-in-gutter",
+      "loop": true,
+      "rawPeakMax": 0.8177587389945984,
+      "rmsMin": 0.1584523895935366
+    },
+    {
+      "dcMax": 2.933769197473642e-09,
+      "id": "hearth",
+      "loop": true,
+      "rawPeakMax": 0.762561023235321,
+      "rmsMin": 0.14267247878146744
+    },
+    {
+      "dcMax": 2.643301411321215e-09,
+      "id": "small-campfire",
+      "loop": true,
+      "rawPeakMax": 0.783005952835083,
+      "rmsMin": 0.14764856448044406
+    },
+    {
+      "dcMax": 1.5402425791787184e-09,
+      "id": "hot-embers",
+      "loop": true,
+      "rawPeakMax": 0.42520177364349365,
+      "rmsMin": 0.0890212151369179
+    },
+    {
+      "dcMax": 2.7096230856407043e-09,
+      "id": "rush-fire",
+      "loop": true,
+      "rawPeakMax": 0.7638011574745178,
+      "rmsMin": 0.15001584427899484
+    },
+    {
+      "dcMax": 3.041432162758494e-09,
+      "id": "rock-seep",
+      "loop": true,
+      "rawPeakMax": 0.7263289093971252,
+      "rmsMin": 0.14771215891926745
+    },
+    {
+      "dcMax": 2.645542118536284e-09,
+      "id": "spring-trickle",
+      "loop": true,
+      "rawPeakMax": 0.8169973492622375,
+      "rmsMin": 0.1476319779785863
+    },
+    {
+      "dcMax": 1.7440918069783218e-09,
+      "id": "shallow-creek",
+      "loop": true,
+      "rawPeakMax": 0.4447057843208313,
+      "rmsMin": 0.09416925362927518
+    },
+    {
+      "dcMax": 3.1414588316401726e-09,
+      "id": "water-wheel-run",
+      "loop": true,
+      "rawPeakMax": 0.7801488637924194,
+      "rmsMin": 0.151801821699159
+    },
+    {
+      "dcMax": 2.7022887833737435e-09,
+      "id": "cavern-breath",
+      "loop": true,
+      "rawPeakMax": 0.7118125557899475,
+      "rmsMin": 0.13204897623609566
+    },
+    {
+      "dcMax": 2.5267663799497946e-09,
+      "id": "long-tunnel",
+      "loop": true,
+      "rawPeakMax": 0.7282199859619141,
+      "rmsMin": 0.1338914632681126
+    },
+    {
+      "dcMax": 9.086799841488346e-10,
+      "id": "snow-squall",
+      "loop": true,
+      "rawPeakMax": 0.2635202705860138,
+      "rmsMin": 0.049152612961232314
+    },
+    {
+      "dcMax": 2.5702225897978714e-09,
+      "id": "vent-pressure",
+      "loop": true,
+      "rawPeakMax": 0.7661285996437073,
+      "rmsMin": 0.13497433754991056
+    },
+    {
+      "dcMax": 3.9824251431447686e-10,
+      "id": "storm-roll",
+      "loop": false,
+      "rawPeakMax": 0.6382808685302734,
+      "rmsMin": 0.04200450520606999
+    },
+    {
+      "dcMax": 5.169179240721895e-10,
+      "id": "dry-lightning",
+      "loop": false,
+      "rawPeakMax": 0.6145690679550171,
+      "rmsMin": 0.04579122263702483
+    },
+    {
+      "dcMax": 4.866826089210483e-10,
+      "id": "basement-shake",
+      "loop": false,
+      "rawPeakMax": 0.5879530906677246,
+      "rmsMin": 0.04151077602973378
+    },
+    {
+      "dcMax": 5.000565101674532e-10,
+      "id": "ice-shelf-crack",
+      "loop": false,
+      "rawPeakMax": 0.6033210158348083,
+      "rmsMin": 0.04608666134107194
+    },
+    {
+      "dcMax": 6.314742193533964e-10,
+      "id": "small-growl",
+      "loop": false,
+      "rawPeakMax": 0.2524484395980835,
+      "rmsMin": 0.04637834901885068
+    },
+    {
+      "dcMax": 8.09056948087658e-10,
+      "id": "den-growl",
+      "loop": false,
+      "rawPeakMax": 0.29154396057128906,
+      "rmsMin": 0.05546430804362469
+    },
+    {
+      "dcMax": 5.610636163773813e-10,
+      "id": "low-snarl",
+      "loop": false,
+      "rawPeakMax": 0.25093305110931396,
+      "rmsMin": 0.046178896001951714
+    },
+    {
+      "dcMax": 5.945278923276945e-10,
+      "id": "ragged-roar",
+      "loop": false,
+      "rawPeakMax": 0.2716611325740814,
+      "rmsMin": 0.04647252249951224
+    },
+    {
+      "dcMax": 6.505761571651758e-10,
+      "id": "thin-breath",
+      "loop": false,
+      "rawPeakMax": 0.2638336420059204,
+      "rmsMin": 0.04669707203014018
+    },
+    {
+      "dcMax": 8.088356116154777e-10,
+      "id": "worn-breath",
+      "loop": false,
+      "rawPeakMax": 0.28608986735343933,
+      "rmsMin": 0.053284717986570015
+    },
+    {
+      "dcMax": 5.535598091813734e-10,
+      "id": "labored-breath",
+      "loop": false,
+      "rawPeakMax": 0.3344045579433441,
+      "rmsMin": 0.048451815254539184
+    },
+    {
+      "dcMax": 5.879143965646203e-10,
+      "id": "close-gasp",
+      "loop": false,
+      "rawPeakMax": 0.25274717807769775,
+      "rmsMin": 0.046683245206817256
+    },
+    {
+      "dcMax": 5.91607082187664e-10,
+      "id": "reed-call",
+      "loop": false,
+      "rawPeakMax": 0.24724650382995605,
+      "rmsMin": 0.04630022817902581
+    },
+    {
+      "dcMax": 7.696327941736011e-10,
+      "id": "marsh-call",
+      "loop": false,
+      "rawPeakMax": 0.26338231563568115,
+      "rmsMin": 0.05736431015338809
+    },
+    {
+      "dcMax": 5.244555274532825e-10,
+      "id": "hollow-croak",
+      "loop": false,
+      "rawPeakMax": 0.25624531507492065,
+      "rmsMin": 0.046472884577120344
+    },
+    {
+      "dcMax": 6.199775185990167e-10,
+      "id": "cave-trill",
+      "loop": false,
+      "rawPeakMax": 0.26024311780929565,
+      "rmsMin": 0.04633575595595884
+    },
+    {
+      "dcMax": 5.301136788096206e-10,
+      "id": "metallic-chirr",
+      "loop": false,
+      "rawPeakMax": 0.2561531066894531,
+      "rmsMin": 0.04636987041419945
+    },
+    {
+      "dcMax": 7.967072857020239e-10,
+      "id": "rising-call",
+      "loop": false,
+      "rawPeakMax": 0.26422375440597534,
+      "rmsMin": 0.05606225410584374
+    },
+    {
+      "dcMax": 6.079652490742208e-10,
+      "id": "deep-warning",
+      "loop": false,
+      "rawPeakMax": 0.34578561782836914,
+      "rmsMin": 0.04859656769816162
+    },
+    {
+      "dcMax": 6.043237696452633e-10,
+      "id": "distress-howl",
+      "loop": false,
+      "rawPeakMax": 0.24987457692623138,
+      "rmsMin": 0.04630044313341408
+    },
+    {
+      "dcMax": 1.7233464582165378e-10,
+      "id": "plate-boot",
+      "loop": false,
+      "rawPeakMax": 0.3845626413822174,
+      "rmsMin": 0.026629474688561125
+    },
+    {
+      "dcMax": 1.962328491958946e-10,
+      "id": "grate-boot",
+      "loop": false,
+      "rawPeakMax": 0.42128968238830566,
+      "rmsMin": 0.02894209200339632
+    },
+    {
+      "dcMax": 2.373171122574655e-10,
+      "id": "aluminium-tread",
+      "loop": false,
+      "rawPeakMax": 0.45435458421707153,
+      "rmsMin": 0.030513271993712284
+    },
+    {
+      "dcMax": 1.862976222529923e-10,
+      "id": "hollow-rung",
+      "loop": false,
+      "rawPeakMax": 0.46053534746170044,
+      "rmsMin": 0.02852995297430746
+    },
+    {
+      "dcMax": 1.9260513605822848e-10,
+      "id": "slate-heel",
+      "loop": false,
+      "rawPeakMax": 0.3932849168777466,
+      "rmsMin": 0.028852492736871637
+    },
+    {
+      "dcMax": 1.9366989738522636e-10,
+      "id": "paving-heel",
+      "loop": false,
+      "rawPeakMax": 0.4419257640838623,
+      "rmsMin": 0.030916767768160353
+    },
+    {
+      "dcMax": 2.3627497210960195e-10,
+      "id": "granite-boot",
+      "loop": false,
+      "rawPeakMax": 0.46880093216896057,
+      "rmsMin": 0.0315326017381116
+    },
+    {
+      "dcMax": 1.7070704071979023e-10,
+      "id": "loose-stone-step",
+      "loop": false,
+      "rawPeakMax": 0.42276641726493835,
+      "rmsMin": 0.030130642947903605
+    },
+    {
+      "dcMax": 1.9130584270160831e-10,
+      "id": "dry-dust-step",
+      "loop": false,
+      "rawPeakMax": 0.37114351987838745,
+      "rmsMin": 0.028797463326176696
+    },
+    {
+      "dcMax": 2.1012267962304192e-10,
+      "id": "clay-step",
+      "loop": false,
+      "rawPeakMax": 0.39722099900245667,
+      "rmsMin": 0.031498898668341345
+    },
+    {
+      "dcMax": 1.928789389386588e-10,
+      "id": "dirt-boot",
+      "loop": false,
+      "rawPeakMax": 0.41001033782958984,
+      "rmsMin": 0.02978951399656368
+    },
+    {
+      "dcMax": 1.7625574031954588e-10,
+      "id": "gravel-shoe",
+      "loop": false,
+      "rawPeakMax": 0.3790402412414551,
+      "rmsMin": 0.030640631231971555
+    },
+    {
+      "dcMax": 1.3891842667383405e-10,
+      "id": "oak-floor-shoe",
+      "loop": false,
+      "rawPeakMax": 0.3792673945426941,
+      "rmsMin": 0.029003062399211455
+    },
+    {
+      "dcMax": 2.2302188239738693e-10,
+      "id": "wood-stair",
+      "loop": false,
+      "rawPeakMax": 0.387436181306839,
+      "rmsMin": 0.03130823874021752
+    },
+    {
+      "dcMax": 2.0284409655624125e-10,
+      "id": "loose-floorboard",
+      "loop": false,
+      "rawPeakMax": 0.4087415337562561,
+      "rmsMin": 0.02898718773161409
+    },
+    {
+      "dcMax": 1.9150151773561653e-10,
+      "id": "dock-tread",
+      "loop": false,
+      "rawPeakMax": 0.4112822711467743,
+      "rmsMin": 0.03068327033615537
+    },
+    {
+      "dcMax": 2.2304574901194132e-10,
+      "id": "powder-step",
+      "loop": false,
+      "rawPeakMax": 0.41018643975257874,
+      "rmsMin": 0.028852767591673087
+    },
+    {
+      "dcMax": 2.160595161421296e-10,
+      "id": "packed-snow-boot",
+      "loop": false,
+      "rawPeakMax": 0.44396334886550903,
+      "rmsMin": 0.03048534294237621
+    },
+    {
+      "dcMax": 2.049153833948823e-10,
+      "id": "icy-crust",
+      "loop": false,
+      "rawPeakMax": 0.45980972051620483,
+      "rmsMin": 0.03310788897786682
+    },
+    {
+      "dcMax": 1.8102505097082982e-10,
+      "id": "snow-over-ice",
+      "loop": false,
+      "rawPeakMax": 0.48634248971939087,
+      "rmsMin": 0.029806077993462424
+    },
+    {
+      "dcMax": 1.9201171968405053e-10,
+      "id": "shallow-splash",
+      "loop": false,
+      "rawPeakMax": 0.3911365568637848,
+      "rmsMin": 0.02849132008335826
+    },
+    {
+      "dcMax": 2.0113456916704662e-10,
+      "id": "wet-tile",
+      "loop": false,
+      "rawPeakMax": 0.4718436598777771,
+      "rmsMin": 0.030291835677365785
+    },
+    {
+      "dcMax": 2.2317158278089723e-10,
+      "id": "puddle-boot",
+      "loop": false,
+      "rawPeakMax": 0.44897985458374023,
+      "rmsMin": 0.031198053663368946
+    },
+    {
+      "dcMax": 1.7732826502814497e-10,
+      "id": "flooded-step",
+      "loop": false,
+      "rawPeakMax": 0.47389304637908936,
+      "rmsMin": 0.029482463022300315
+    },
+    {
+      "dcMax": 3.320577879139041e-10,
+      "id": "glass-chip",
+      "loop": false,
+      "rawPeakMax": 0.8243577480316162,
+      "rmsMin": 0.05506557954451337
+    },
+    {
+      "dcMax": 4.5702212318669705e-10,
+      "id": "glass-break",
+      "loop": false,
+      "rawPeakMax": 0.8547369241714478,
+      "rmsMin": 0.05294628552312
+    },
+    {
+      "dcMax": 3.029823844582343e-10,
+      "id": "thick-glass-fracture",
+      "loop": false,
+      "rawPeakMax": 0.7874407768249512,
+      "rmsMin": 0.05299319284405932
+    },
+    {
+      "dcMax": 3.9585746810622217e-10,
+      "id": "window-splinter",
+      "loop": false,
+      "rawPeakMax": 0.9423545598983765,
+      "rmsMin": 0.0553259155848333
+    },
+    {
+      "dcMax": 4.215209743975837e-10,
+      "id": "steel-tap",
+      "loop": false,
+      "rawPeakMax": 0.8753763437271118,
+      "rmsMin": 0.05317852992670241
+    },
+    {
+      "dcMax": 3.679586594146548e-10,
+      "id": "hammer-blow",
+      "loop": false,
+      "rawPeakMax": 0.9154809713363647,
+      "rmsMin": 0.05440726053796282
+    },
+    {
+      "dcMax": 2.9245263790288284e-10,
+      "id": "cymbal-edge",
+      "loop": false,
+      "rawPeakMax": 0.81756591796875,
+      "rmsMin": 0.048955424760368
+    },
+    {
+      "dcMax": 4.0591635197489646e-10,
+      "id": "bar-drop",
+      "loop": false,
+      "rawPeakMax": 0.964611828327179,
+      "rmsMin": 0.05138467313090978
+    },
+    {
+      "dcMax": 3.904736473157077e-10,
+      "id": "wood-knock",
+      "loop": false,
+      "rawPeakMax": 0.7435044050216675,
+      "rmsMin": 0.049595711812483075
+    },
+    {
+      "dcMax": 4.4491926944145235e-10,
+      "id": "pine-split",
+      "loop": false,
+      "rawPeakMax": 0.7715286612510681,
+      "rmsMin": 0.050655056037393294
+    },
+    {
+      "dcMax": 1.776103560100549e-10,
+      "id": "dry-branch",
+      "loop": false,
+      "rawPeakMax": 0.7783604860305786,
+      "rmsMin": 0.04339679275612004
+    },
+    {
+      "dcMax": 4.0466691777065523e-10,
+      "id": "heavy-timber-crack",
+      "loop": false,
+      "rawPeakMax": 0.7760143280029297,
+      "rmsMin": 0.05252236241792555
+    },
+    {
+      "dcMax": 3.649343919931151e-10,
+      "id": "pebble-fall",
+      "loop": false,
+      "rawPeakMax": 0.6927922368049622,
+      "rmsMin": 0.049383308412679516
+    },
+    {
+      "dcMax": 3.5944279408156394e-10,
+      "id": "stone-knock",
+      "loop": false,
+      "rawPeakMax": 0.8761329650878906,
+      "rmsMin": 0.05180914525363874
+    },
+    {
+      "dcMax": 2.4796965648229043e-10,
+      "id": "rubble-impact",
+      "loop": false,
+      "rawPeakMax": 0.6260725259780884,
+      "rmsMin": 0.04321489791942085
+    },
+    {
+      "dcMax": 3.324730440355502e-10,
+      "id": "boulder-strike",
+      "loop": false,
+      "rawPeakMax": 0.8790419101715088,
+      "rmsMin": 0.0530174625884982
+    },
+    {
+      "dcMax": 3.66582505303573e-10,
+      "id": "chain-hit",
+      "loop": false,
+      "rawPeakMax": 0.7978867292404175,
+      "rmsMin": 0.05361282395154531
+    },
+    {
+      "dcMax": 3.5717611403689765e-10,
+      "id": "dropped-gears",
+      "loop": false,
+      "rawPeakMax": 0.8576983213424683,
+      "rmsMin": 0.05409869472713399
+    },
+    {
+      "dcMax": 3.228236894206527e-10,
+      "id": "bent-panel",
+      "loop": false,
+      "rawPeakMax": 0.7682411670684814,
+      "rmsMin": 0.049232989394255196
+    },
+    {
+      "dcMax": 3.913284350280926e-10,
+      "id": "spring-snap",
+      "loop": false,
+      "rawPeakMax": 0.8221048712730408,
+      "rmsMin": 0.05470536401486461
+    },
+    {
+      "dcMax": 4.185344515086022e-09,
+      "id": "room-pressure",
+      "loop": true,
+      "rawPeakMax": 0.8664563298225403,
+      "rmsMin": 0.21601523265053524
+    },
+    {
+      "dcMax": 5.236333125099948e-09,
+      "id": "cellar-hum",
+      "loop": true,
+      "rawPeakMax": 0.7856294512748718,
+      "rmsMin": 0.24067267054084995
+    },
+    {
+      "dcMax": 4.345025908736872e-09,
+      "id": "wall-vibration",
+      "loop": true,
+      "rawPeakMax": 0.7691432237625122,
+      "rmsMin": 0.2183932384127584
+    },
+    {
+      "dcMax": 4.6922115313373036e-09,
+      "id": "forest-dread",
+      "loop": true,
+      "rawPeakMax": 0.8419943451881409,
+      "rmsMin": 0.21948340535021918
+    },
+    {
+      "dcMax": 4.627664801058146e-09,
+      "id": "bell-shadow",
+      "loop": true,
+      "rawPeakMax": 0.8917129039764404,
+      "rmsMin": 0.22264071803344798
+    },
+    {
+      "dcMax": 6.1840013480296e-09,
+      "id": "thin-ghost",
+      "loop": true,
+      "rawPeakMax": 0.8343271017074585,
+      "rmsMin": 0.25788033757238005
+    },
+    {
+      "dcMax": 4.503163798131212e-09,
+      "id": "breathing-glass",
+      "loop": true,
+      "rawPeakMax": 0.912722110748291,
+      "rmsMin": 0.22258663410527327
+    },
+    {
+      "dcMax": 4.712062308790977e-09,
+      "id": "harmonic-veil",
+      "loop": true,
+      "rawPeakMax": 0.8654499053955078,
+      "rmsMin": 0.22420195156221573
+    },
+    {
+      "dcMax": 4.389561155734824e-09,
+      "id": "tunnel-tension",
+      "loop": true,
+      "rawPeakMax": 0.8123013973236084,
+      "rmsMin": 0.22117380795417174
+    },
+    {
+      "dcMax": 6.113528007747072e-09,
+      "id": "wavering-pipes",
+      "loop": true,
+      "rawPeakMax": 0.8958953022956848,
+      "rmsMin": 0.2578368943378973
+    },
+    {
+      "dcMax": 4.634650029796415e-09,
+      "id": "pressure-swell",
+      "loop": true,
+      "rawPeakMax": 0.8492884635925293,
+      "rmsMin": 0.22086890432314862
+    },
+    {
+      "dcMax": 4.764948369538344e-09,
+      "id": "wire-singing",
+      "loop": true,
+      "rawPeakMax": 0.8217757940292358,
+      "rmsMin": 0.22019150731003592
+    },
+    {
+      "dcMax": 5.025552058144121e-10,
+      "id": "distant-exhale",
+      "loop": false,
+      "rawPeakMax": 0.246026873588562,
+      "rmsMin": 0.04652432379066517
+    },
+    {
+      "dcMax": 7.250268833948041e-10,
+      "id": "dry-whisper",
+      "loop": false,
+      "rawPeakMax": 0.2582769989967346,
+      "rmsMin": 0.05399701742608009
+    },
+    {
+      "dcMax": 5.437522900198624e-10,
+      "id": "stairwell-call",
+      "loop": false,
+      "rawPeakMax": 0.26373928785324097,
+      "rmsMin": 0.04717799611713914
+    },
+    {
+      "dcMax": 6.351457933853615e-10,
+      "id": "hollow-breath",
+      "loop": false,
+      "rawPeakMax": 0.244645357131958,
+      "rmsMin": 0.046553131413705616
+    },
+    {
+      "dcMax": 9.049222556474963e-10,
+      "id": "soft-click",
+      "loop": false,
+      "rawPeakMax": 0.3122517168521881,
+      "rmsMin": 0.06797069349303352
+    },
+    {
+      "dcMax": 1.0420710552211024e-09,
+      "id": "confirm-click",
+      "loop": false,
+      "rawPeakMax": 0.30675119161605835,
+      "rmsMin": 0.07455955836996939
+    },
+    {
+      "dcMax": 9.462120397703711e-10,
+      "id": "back-click",
+      "loop": false,
+      "rawPeakMax": 0.28840887546539307,
+      "rmsMin": 0.06849538702200675
+    },
+    {
+      "dcMax": 9.328836106759068e-10,
+      "id": "closed-menu",
+      "loop": false,
+      "rawPeakMax": 0.3151169419288635,
+      "rmsMin": 0.06660892428177012
+    },
+    {
+      "dcMax": 7.860520625936287e-10,
+      "id": "minor-pickup",
+      "loop": false,
+      "rawPeakMax": 0.3035186231136322,
+      "rmsMin": 0.06513660976974654
+    },
+    {
+      "dcMax": 9.022729540801564e-10,
+      "id": "bright-pickup",
+      "loop": false,
+      "rawPeakMax": 0.3285501301288605,
+      "rmsMin": 0.07963439264271835
+    },
+    {
+      "dcMax": 7.764460661209557e-10,
+      "id": "energy-pickup",
+      "loop": false,
+      "rawPeakMax": 0.30158114433288574,
+      "rmsMin": 0.06554238118416364
+    },
+    {
+      "dcMax": 8.856604214769953e-10,
+      "id": "bonus-pickup",
+      "loop": false,
+      "rawPeakMax": 0.31636735796928406,
+      "rmsMin": 0.06471055448048296
+    },
+    {
+      "dcMax": 7.519516824776146e-10,
+      "id": "short-warning",
+      "loop": false,
+      "rawPeakMax": 0.2999004125595093,
+      "rmsMin": 0.06496268373951798
+    },
+    {
+      "dcMax": 1.2946288396933713e-09,
+      "id": "low-battery",
+      "loop": false,
+      "rawPeakMax": 0.32054227590560913,
+      "rmsMin": 0.0807979895437211
+    },
+    {
+      "dcMax": 8.766570226612709e-10,
+      "id": "alarm-ping",
+      "loop": false,
+      "rawPeakMax": 0.2916002571582794,
+      "rmsMin": 0.0655967832260709
+    },
+    {
+      "dcMax": 8.323423308909299e-10,
+      "id": "ready-signal",
+      "loop": false,
+      "rawPeakMax": 0.3228684961795807,
+      "rmsMin": 0.06452979609108056
+    }
+  ],
+  "seeds": 32,
+  "status": "PASS"
+}

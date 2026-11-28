@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "profile": "q2.classic",
+  "engineSha256": "6e75b61a45200936c26d62a094430a701fddb2f56581160f33d5133f17e5a789",
+  "wavSha256": "9b77cfd14ce8462a7c447b210fa6c4658e010eba33411702a9ced1188027cd73",
+  "mapSha256": "be2483d4bf5949fa5696884fd3b4807719e7bb145fe03dd3b471be5f26074f24",
+  "gamecodeSha256": {
+    "game.so": "169c205c6bc26bb0c4912a3146a8b74b488826729816bcb1384e886a454ff217"
+  },
+  "launchCommand": [
+    "runuser",
+    "-u",
+    "nobody",
+    "-p",
+    "--",
+    "xvfb-run",
+    "-a",
+    "/tmp/rb22-engine-debs/extracted/usr/lib/yamagi-quake2/quake2",
+    "-datadir",
+    "/tmp/rb22-final-loop-q2-o7p8tqbw",
+    "+set",
+    "basedir",
+    "/tmp/rb22-final-loop-q2-o7p8tqbw",
+    "+set",
+    "s_openal",
+    "0",
+    "+set",
+    "s_khz",
+    "44",
+    "+set",
+    "vid_fullscreen",
+    "0",
+    "+set",
+    "s_volume",
+    ".6",
+    "+map",
+    "rb22room"
+  ],
+  "audibleSpansSeconds": [
+    [
+      1.4,
+      36.6
+    ]
+  ],
+  "silenceAfterSeconds": 9.236190476190473,
+  "pcmSha256": "fa95cbe803a9d9d4dc9b8823407665484b3422674f32cbdab94fd0a73dadba17",
+  "fixture": "/tmp/rb22-final-loop-q2-o7p8tqbw"
+}

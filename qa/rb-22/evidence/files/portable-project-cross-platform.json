@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "standalonePackageProducesIdenticalPcmOnWindowsAndLinux": true,
+  "sampleDependenciesPreserved": true,
+  "renderedWavSha256": "8df50c32897ce03de00f1b166d0215786b34d66e6f8a45a6023bc56fe776398f"
+}

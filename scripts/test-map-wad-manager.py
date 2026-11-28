@@ -45,7 +45,8 @@ def main():
         (folder / "ftebroom-quake1.txt").write_text(' '.join(json.dumps(item) for item in ("", mod.as_posix(), "", "")) + ' 0 0 ""\n')
     (data / "wad-manager.cfg").write_text(
         "exec ftebroom.cfg\nset ftebroom_browser132_qa 1\n"
-        "in 10 ftebroom_test_filepath open " + json.dumps(map_file.as_posix()) + "\n")
+        "in 10 ftebroom_test_filepath open " + json.dumps(map_file.as_posix()) + "\n"
+        "in 14 ftebroom_ui entity\n")
     state = data / "browser132-live.json"
     state.unlink(missing_ok=True)
     engine = root / ("bin/fteqw64.exe" if os.name == "nt" else "fteqw-gl64")
@@ -95,11 +96,9 @@ def main():
             return match.group(1) if match else None
 
         try:
-            wait(lambda: "tab/Entity" in live()["widgets"])
-            ui.position()
             expect_order(names[:2], "worldspawn references mount in their saved order")
-            click("tab/Entity")
             wait(lambda: "entity/properties" in live()["widgets"])
+            ui.position()
             if "wad/property" not in live()["widgets"]:
                 click("entity/properties")
             click("wad/property")

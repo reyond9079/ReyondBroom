@@ -1,0 +1,195 @@
+{
+  "baseline": "d792ecb685d29a057b715eeca7e0f5deaf29e276",
+  "sourceCommit": "18591a0ba6a6f80959d59c836d2b5187da5b8223",
+  "packageValidation": "https://github.com/reyond9079/ReyondBroom/actions/runs/46131321376",
+  "changedPaths": [
+    ".github/workflows/ci-policy-checks.yml",
+    "native/ftebroom.cpp",
+    "native/ftebroom_browser132_tests.h",
+    "native/ftebroom_document.h",
+    "native/ftebroom_entities.h",
+    "native/ftebroom_map_wad_ui.h",
+    "native/ftebroom_map_wads.h",
+    "native/ftebroom_mod_files.h",
+    "native/ftebroom_property_table.h",
+    "qc/fb_entity_properties.qc",
+    "scripts/build-editor-engine.sh",
+    "scripts/ci-plan.py",
+    "scripts/ci-run-checks.py",
+    "scripts/test-map-wad-manager.py",
+    "scripts/test-rb10-browsers.py",
+    "tests/test-map-wads.cpp"
+  ],
+  "validationPlan": {
+    "components": [
+      "browser",
+      "build",
+      "ci",
+      "entities",
+      "resources"
+    ],
+    "flags": {
+      "atlas": false,
+      "audio": false,
+      "audio_archive": true,
+      "audio_core": false,
+      "audio_ui": false,
+      "browser": true,
+      "build": true,
+      "catalog": false,
+      "character_core": false,
+      "character_ui": false,
+      "ci": true,
+      "ci_unit": true,
+      "compilation": true,
+      "compilation_ui": true,
+      "duplicate_flash": false,
+      "entities": true,
+      "grid": false,
+      "image_editor": false,
+      "input": false,
+      "jam_world": false,
+      "matrix_ui": false,
+      "model_ui": false,
+      "models": false,
+      "onboarding": false,
+      "placement": true,
+      "plant_core": false,
+      "plant_ui": false,
+      "plants": false,
+      "profile_core": true,
+      "profiles": false,
+      "reference": false,
+      "render": false,
+      "resource_lookup": true,
+      "resources": true,
+      "texture_studio": false,
+      "ui": false,
+      "updater": false,
+      "viewport": true,
+      "world_architect": false,
+      "world_core": false,
+      "world_legacy": false,
+      "world_ui": false
+    },
+    "mode": "affected",
+    "paths": [
+      ".github/workflows/ci-policy-checks.yml",
+      "native/ftebroom.cpp",
+      "native/ftebroom_browser132_tests.h",
+      "native/ftebroom_document.h",
+      "native/ftebroom_entities.h",
+      "native/ftebroom_map_wad_ui.h",
+      "native/ftebroom_map_wads.h",
+      "native/ftebroom_mod_files.h",
+      "native/ftebroom_property_table.h",
+      "qc/fb_entity_properties.qc",
+      "scripts/build-editor-engine.sh",
+      "scripts/ci-plan.py",
+      "scripts/ci-run-checks.py",
+      "scripts/test-map-wad-manager.py",
+      "scripts/test-rb10-browsers.py",
+      "tests/test-map-wads.cpp"
+    ],
+    "reasons": {
+      ".github/workflows/ci-policy-checks.yml": [
+        "ci"
+      ],
+      "native/ftebroom.cpp": [
+        "browser",
+        "resources"
+      ],
+      "native/ftebroom_browser132_tests.h": [
+        "browser"
+      ],
+      "native/ftebroom_document.h": [
+        "resources"
+      ],
+      "native/ftebroom_entities.h": [
+        "entities"
+      ],
+      "native/ftebroom_map_wad_ui.h": [
+        "browser",
+        "resources"
+      ],
+      "native/ftebroom_map_wads.h": [
+        "resources"
+      ],
+      "native/ftebroom_mod_files.h": [
+        "browser",
+        "resources"
+      ],
+      "native/ftebroom_property_table.h": [
+        "entities"
+      ],
+      "qc/fb_entity_properties.qc": [
+        "entities"
+      ],
+      "scripts/build-editor-engine.sh": [
+        "build"
+      ],
+      "scripts/ci-plan.py": [
+        "ci"
+      ],
+      "scripts/ci-run-checks.py": [
+        "ci"
+      ],
+      "scripts/test-map-wad-manager.py": [
+        "browser"
+      ],
+      "scripts/test-rb10-browsers.py": [
+        "browser"
+      ],
+      "tests/test-map-wads.cpp": [
+        "resources"
+      ]
+    },
+    "runtime": true,
+    "schema": 1,
+    "smoke": true,
+    "suites": [
+      "audio_archive",
+      "browser",
+      "ci_unit",
+      "compilation",
+      "compilation_ui",
+      "entities",
+      "placement",
+      "profile_core",
+      "resource_lookup",
+      "viewport"
+    ]
+  },
+  "packagedChecks": {
+    "windows": {
+      "Run affected packaged checks": "success",
+      "Validate every packaged release (short smoke)": "success"
+    },
+    "linux (Linux-x64)": {
+      "Run affected packaged checks": "success",
+      "Validate every packaged release (short smoke)": "success"
+    },
+    "linux (Linux-SDL2-x64)": {
+      "Run affected packaged checks": "success",
+      "Validate every packaged release (short smoke)": "success"
+    }
+  },
+  "localEditorChecks": {
+    "Windows-x64": {
+      "browserCases": 22,
+      "wadManagerCases": 9
+    },
+    "Linux-x64": {
+      "browserCases": 22,
+      "wadManagerCases": 9
+    },
+    "Linux-SDL2-x64": {
+      "browserCases": 22,
+      "wadManagerCases": 9
+    }
+  },
+  "textureStudio": {
+    "algorithmsAndProfileExportSources": "Unchanged from alpha.37",
+    "affectedProfiles": "Native Quake 1 WAD2 and Half-Life WAD3 tests exercised preset import, apply and in-place update"
+  }
+}

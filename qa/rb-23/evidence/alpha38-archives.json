@@ -1,0 +1,46 @@
+{
+  "sourceCommit": "18591a0ba6a6f80959d59c836d2b5187da5b8223",
+  "version": "0.6.0-alpha.38",
+  "runId": 46131321376,
+  "runUrl": "https://github.com/reyond9079/ReyondBroom/actions/runs/46131321376",
+  "buildSha256": "a02c1270bb40b345ca2b9d81f0edc46ed1784e989a0e203595e0305589672d82",
+  "archives": {
+    "ReyondBroom-0.6.0-alpha.38-Linux-SDL2-x64.tar.gz": {
+      "sha256": "ca2c41797b9ade622070d2b38b18f59be21778066cf007768434237f7763bf2d",
+      "bytes": 194381176,
+      "platform": "Linux-SDL2-x64",
+      "workflowArtifact": 15257579997
+    },
+    "ReyondBroom-0.6.0-alpha.38-Linux-SDL2-x64-Sources.zip": {
+      "sha256": "a2039780610c4eb74a9f469608ad56405763a0013eebd0166fddfa4ce77e6d78",
+      "bytes": 326150985,
+      "platform": "Linux-SDL2-x64",
+      "workflowArtifact": 15257579997
+    },
+    "ReyondBroom-0.6.0-alpha.38-Linux-x64.tar.gz": {
+      "sha256": "c0370df09e96f195214714f05c98325ab4bd90129ab6aeb25a06aafa5116caf1",
+      "bytes": 195463875,
+      "platform": "Linux-x64",
+      "workflowArtifact": 15258488709
+    },
+    "ReyondBroom-0.6.0-alpha.38-Linux-x64-Sources.zip": {
+      "sha256": "e30dc02bda4f59f8a17d4faa643ff47db274a07f1980b1fd0aac7fe1c76ee3c6",
+      "bytes": 326151005,
+      "platform": "Linux-x64",
+      "workflowArtifact": 15258488709
+    },
+    "ReyondBroom-0.6.0-alpha.38-Windows-x64.zip": {
+      "sha256": "955a9bb0297023ceb77ee195e1594f266efc2ab004ba1be589fbb8dac9e542b8",
+      "bytes": 187592637,
+      "platform": "Windows-x64",
+      "workflowArtifact": 15259767758
+    },
+    "ReyondBroom-0.6.0-alpha.38-Windows-x64-Sources.zip": {
+      "sha256": "a8cf274dc430882d600f73e492b3b4f7b51b88ed585dacce771007a8c16fe45c",
+      "bytes": 254157667,
+      "platform": "Windows-x64",
+      "workflowArtifact": 15259767758
+    }
+  },
+  "verification": "Recorded the sidecars from the exact artifact ZIP. The protected verifier rehashes every archive."
+}

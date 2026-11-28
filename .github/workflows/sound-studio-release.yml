@@ -1,0 +1,170 @@
+name: Publish the verified Sound Studio candidate
+'on':
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Verified alpha version without v
+        required: true
+      candidate_sha:
+        description: Exact source commit recorded in the signed RB-22 evidence
+        required: true
+      evidence_commit:
+        description: Direct child of the candidate containing qa/rb-22/evidence
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rb22-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  CANDIDATE: ${{ inputs.candidate_sha }}
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    environment: rb23-release
+    outputs:
+      package_digest: ${{ steps.gates.outputs.package_digest }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 2
+        persist-credentials: false
+    - name: Validate repository state and both owner signatures
+      id: gates
+      shell: bash
+      env:
+        PROOF: ${{ inputs.evidence_commit }}
+        OWNER_PUBLIC_KEY: ${{ vars.RB22_OWNER_PUBLIC_KEY }}
+      run: |
+        [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]
+        [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ && "$PROOF" =~ ^[0-9a-f]{40}$ ]]
+        test -n "$OWNER_PUBLIC_KEY"
+        test "$(git show -s --format=%P "$GITHUB_SHA")" = "$CANDIDATE"
+        git diff --quiet "$CANDIDATE" "$GITHUB_SHA" -- . \
+          ':(exclude).github/workflows/sound-studio-release.yml' \
+          ':(exclude).github/workflows/sound-studio-alpha39-release.yml' \
+          ':(exclude).github/rb22-alpha39-assets.tsv' \
+          ':(exclude)scripts/stage-sound-studio-release.py' \
+          ':(exclude)docs/sound-studio/testing.md'
+        git fetch --no-tags --depth=2 origin "$PROOF"
+        test "$(git rev-list --parents -n1 "$PROOF")" = "$PROOF $CANDIDATE"
+        proof="$PROOF:qa/rb-22/evidence"
+        manifest="$RUNNER_TEMP/rb22-proof-files.txt"
+        git ls-tree -r "$proof" > "$manifest"
+        test -s "$manifest"
+        awk '$1 != "100644" || $2 != "blob" {exit 1}' "$manifest"
+
+        evidence="$RUNNER_TEMP/rb22-evidence"
+        mkdir "$evidence"
+        git archive "$proof" | tar -x -C "$evidence"
+        printf '%s\n' "$OWNER_PUBLIC_KEY" > "$RUNNER_TEMP/rb22-owner.pem"
+        profiles="$(cat native/soundstudio/wave.h native/soundstudio/binding.h | sha256sum | cut -d' ' -f1)"
+        dependencies="$(sha256sum "$evidence/dependencies.json" | cut -d' ' -f1)"
+        toolchain="$(sha256sum "$evidence/toolchain.json" | cut -d' ' -f1)"
+        digest="$(jq -er .packages "$evidence/candidate.json")"
+        python3 scripts/check-sound-studio-gates.py "$evidence" --revision "$CANDIDATE" \
+          --profiles "$profiles" --dependencies "$dependencies" --toolchain "$toolchain" \
+          --packages "$digest" --release --owner-key "$RUNNER_TEMP/rb22-owner.pem"
+        printf 'package_digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+
+    - name: Retrieve and verify the immutable packages
+      env:
+        PACKAGE_URL: ${{ secrets.RB22_RELEASE_BUNDLE_URL }}
+        DIGEST: ${{ steps.gates.outputs.package_digest }}
+      shell: bash
+      run: |
+        [[ "$PACKAGE_URL" == https://* ]]
+        bundle="$RUNNER_TEMP/rb22-bundle.zip"
+        status="$(curl -q --proto '=https' --globoff --silent --fail --connect-timeout 15 --max-time 1200 \
+          --max-filesize 4294967296 --output "$bundle" --write-out '%{http_code}' -- "$PACKAGE_URL")"
+        test "$status" = 200
+        python3 scripts/stage-sound-studio-release.py unpack "$bundle" --output "$RUNNER_TEMP/rb22-packages" \
+          --version "$VERSION" --digest "$DIGEST"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: rb22-verified-packages
+        path: ${{ runner.temp }}/rb22-packages/
+        if-no-files-found: error
+        compression-level: 0
+        overwrite: true
+        retention-days: 2
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: rb23-release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DIGEST: ${{ needs.verify.outputs.package_digest }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 2
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: rb22-verified-packages
+        path: ${{ runner.temp }}/rb22-packages
+    - name: Recheck exact bytes before mutating the release
+      shell: bash
+      run: |
+        test "$GITHUB_ACTOR" = "$GITHUB_REPOSITORY_OWNER"
+        test "$GITHUB_REF" = refs/heads/main
+        origin="https://github.com/$GITHUB_REPOSITORY.git"
+        test "$(git ls-remote --refs "$origin" refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        python3 scripts/stage-sound-studio-release.py verify "$RUNNER_TEMP/rb22-packages" \
+          --version "$VERSION" --digest "$DIGEST"
+    - name: Create the protected tag at the verified candidate
+      shell: bash
+      env:
+        RELEASE_TAG_KEY: ${{ secrets.RB23_RELEASE_TAG_KEY }}
+      run: |
+        ref="refs/tags/v$VERSION"
+        existing="$(git ls-remote --refs "https://github.com/$GITHUB_REPOSITORY.git" "$ref" | cut -f1)"
+        if [[ -n "$existing" ]]; then
+          test "$existing" = "$CANDIDATE"
+          exit
+        fi
+        test -n "$RELEASE_TAG_KEY"
+        umask 077
+        signing="$(mktemp -d)"
+        trap 'rm -f "$signing/key" "$signing/known_hosts"; rmdir "$signing"' EXIT
+        printf '%s\n' "$RELEASE_TAG_KEY" > "$signing/key"
+        unset RELEASE_TAG_KEY
+        gh api meta --jq '.ssh_keys[] | select(startswith("ssh-ed25519 ")) | "github.com "+.' > "$signing/known_hosts"
+        test -s "$signing/known_hosts"
+        GIT_SSH_COMMAND="ssh -i '$signing/key' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile='$signing/known_hosts'" \
+          git push "git@github.com:$GITHUB_REPOSITORY.git" "$CANDIDATE:$ref"
+    - name: Publish the verified prerelease
+      shell: bash
+      run: |
+        tag="v$VERSION"
+        ref="refs/tags/$tag"
+        test "$(git ls-remote --refs "https://github.com/$GITHUB_REPOSITORY.git" "$ref" | cut -f1)" = "$CANDIDATE"
+        if ! gh release view "$tag" --json isDraft > "$RUNNER_TEMP/rb22-release.json"; then
+          gh release create "$tag" --verify-tag --target "$CANDIDATE" --title "ReyondBroom $VERSION" \
+            --draft --prerelease --generate-notes
+        fi
+        gh release view "$tag" --json isDraft,isPrerelease,tagName |
+          jq -e --arg tag "$tag" '.isDraft and .isPrerelease and .tagName == $tag'
+        assets=("$RUNNER_TEMP/rb22-packages"/release-packages-{Windows-x64,Linux-x64,Linux-SDL2-x64}/*)
+        gh release upload "$tag" "${assets[@]}" --clobber
+        for path in "${assets[@]}"; do
+          hash="$(sha256sum "$path" | cut -d' ' -f1)"
+          printf '%s\tsha256:%s\n' "$(basename "$path")" "$hash"
+        done | sort > "$RUNNER_TEMP/rb22-expected-assets.txt"
+        gh release view "$tag" --json assets |
+          jq -r '.assets[] | if .state == "uploaded" then [.name,.digest] | @tsv else error("incomplete asset") end' |
+          sort > "$RUNNER_TEMP/rb22-uploaded-assets.txt"
+        cmp "$RUNNER_TEMP/rb22-expected-assets.txt" "$RUNNER_TEMP/rb22-uploaded-assets.txt"
+        gh release edit "$tag" --draft=false --prerelease --latest=false
+        gh release view "$tag" --json isDraft,isPrerelease,url |
+          jq -e 'select(.isDraft == false and .isPrerelease == true) | .url'

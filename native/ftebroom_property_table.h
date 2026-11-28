@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include "ftebroom_map_wad_ui.h"
 struct PropertyRow
 {
   std::string key, value;
@@ -109,6 +110,9 @@ static void entityPropertyFlags(const std::string& key, const ftebroom::EntityPr
 static void entityPropertyTable()
 {
   const bool linked=entitySelectionLinked;
+  const bool worldWads=gameWad()&&!jamEditing()&&entityProperties.size()==1&&entityProperties.begin()->first==0;
+  const std::string wadKey=worldWads&&entityProperties.begin()->second.count("_wad")&&
+    !entityProperties.begin()->second.count("wad")?"_wad":"wad";
   static std::map<std::string, ftebroom::EntityProperty> definitions;
   static std::set<std::string> keys;
   static std::vector<PropertyRow> rows;
@@ -116,9 +120,11 @@ static void entityPropertyTable()
   static std::map<std::string, unsigned> protectedCounts;
   static ftebroom::EntityProperty spawnflags;
   static int selectionEpoch=-2, definitionsEpoch=-2, mapEpoch=-2;
+  static bool hadWorldWads=false;
   // Aggregation depends on the published data, not the frame rate or camera.
-  if(selectionEpoch!=entitySelectionEpoch || definitionsEpoch!=entityDefinitionEpoch || mapEpoch!=organizationMapEpoch)
+  if(selectionEpoch!=entitySelectionEpoch || definitionsEpoch!=entityDefinitionEpoch || mapEpoch!=organizationMapEpoch || hadWorldWads!=worldWads)
   {
+    hadWorldWads=worldWads;
     selectionEpoch=entitySelectionEpoch;definitionsEpoch=entityDefinitionEpoch;mapEpoch=organizationMapEpoch;
     definitions.clear();keys.clear();rows.clear();now.clear();protectedCounts.clear();spawnflags={};
     std::set<std::string> classes;
@@ -156,6 +162,7 @@ static void entityPropertyTable()
       }), choices.end());
     }
   }
+  if(worldWads)keys.insert(wadKey);
   for (const auto& key : keys)
   {
     if (!entityPublicProperty(key))
@@ -399,6 +406,7 @@ static void entityPropertyTable()
               startEdit(row, col);
           }
           entityTestItem((col ? "value/" : "key/") + row.key);
+          if(browserQaEnabled&&worldWads&&row.key==wadKey&&!col)browserQaItem("wad/property");
         }
         if (ImGui::IsItemHovered())
           if (auto def = definitions.find(row.key); def != definitions.end()) {
@@ -474,6 +482,7 @@ static void entityPropertyTable()
     return;
   const auto& row = rows[selectedIndex];
   auto definition = definitions.find(selected);
+  if(worldWads&&selected==wadKey){mapWadEditor(wadKey,row.explicitValue?row.value:std::string{});return;}
   uiSectionHeading(selected.c_str());
   if (definition != definitions.end())
     entityPropertyDescription(definition->second);

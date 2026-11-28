@@ -122,6 +122,7 @@ def main():
                 '--theme', theme, '--width', width, '--height', height)
     if 'browser' in suites:
         run('browser', 'scripts/test-rb10-browsers.py', root, out/'browsers')
+        run('browser', 'scripts/test-map-wad-manager.py', root, out/'wad-manager')
     if 'onboarding' in suites:
         run('onboarding', 'scripts/test-editor133-input.py', root, out/'input-onboarding')
     if 'updater' in suites:

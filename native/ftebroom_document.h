@@ -93,6 +93,31 @@ static void documentAttachWad(const std::filesystem::path& path)
   if(!jamEditing()&&!documentName.empty())
     command(("ftebroom_attach_wad "+ftebroom::mapModQuote(path.generic_u8string())+"\n").c_str());
 }
+static bool documentWadsReloadRequested=false;
+static void documentWadsTick()
+{
+  if(!gameWad()||jamEditing()||!jamPreviewRuntime().empty()||assetsLoading||savingDocument||
+      savePakDetached||!pendingDocumentFile.empty())return;
+  std::string text,version,value;
+  if(!qcQuery(9,0,text))return;
+  std::istringstream input(text);
+  if(!(input>>version>>std::quoted(value))||version!="RBWADS1")return;
+  static uint64_t generation=0;
+  static std::string current;
+  const bool reload=std::exchange(documentWadsReloadRequested,false);
+  if(!reload&&generation==documentGeneration&&current==value)return;
+  generation=documentGeneration;
+  current=value;
+  try {
+    auto resolved=ftebroom::quake1::resolveWadReferences(value,documentFile.empty()?
+        documentDefaultFolder()/"untitled.map":documentFile,
+        std::filesystem::u8path(q1Authoring()),ftebroom::pak::exists,q1WadPaths());
+    const bool changed=resolved.found!=q1MapWads||resolved.missing!=q1MissingMapWads;
+    q1MapWads=std::move(resolved.found);
+    q1MissingMapWads=std::move(resolved.missing);
+    if(changed||reload)mountAssets();
+  }catch(const std::exception& e){assetError=e.what();}
+}
 static void mapModsOpenSource(const std::string& source);
 static std::string mapModsPrepareScene(const std::string& source);
 static void documentSelectProfile(const std::string& bytes)

@@ -39,8 +39,8 @@ RULES = [
       'native/ftebroom_jam_qa.h', 'qc/fb_jam_world*.qc', 'scripts/test-jam-world.py',
       'tests/mapping-jam-world.cpp'], {'jam_world'}),
     (['qc/fb_entity_links.qc', 'qc/fb_visual.qc', 'scripts/test-entity-link-colors.py'], {'render'}),
-    (['native/ftebroom_entities.h', 'native/ftebroom_entity_defs.h',
-      'qc/editor_ents.qc', 'qc/fb_entity_defs.qc', 'qc/fb_entity_tests.qc',
+    (['native/ftebroom_entities.h', 'native/ftebroom_entity_defs.h', 'native/ftebroom_property_table.h',
+      'qc/editor_ents.qc', 'qc/fb_entity_defs.qc', 'qc/fb_entity_tests.qc', 'qc/fb_entity_properties.qc',
       'qc/fb_affine.qc', 'scripts/test-entity-rb36.py'], {'entities'}),
     (['qc/fb_grid.qc', 'qc/fb_view.qc', 'qc/fb_pick.qc'], {'render', 'entities'}),
     (['native/ftebroom_jam.h', 'scripts/test-mapping-jams-editor.py'], {'resources'}),
@@ -75,7 +75,8 @@ RULES = [
     (['tests/test-character-*.cpp', 'scripts/test-character-core.py',
       'scripts/test-character-fixtures.py'], {'character_core'}),
     (['native/*browser*', 'native/*file_view*', 'native/*disk_cache*',
-      'scripts/test-rb10-browsers.py', 'tests/browser*'], {'browser'}),
+      'native/ftebroom_mod_files.h', 'native/ftebroom_map_wad_ui.h',
+      'scripts/test-rb10-browsers.py', 'scripts/test-map-wad-manager.py', 'tests/browser*'], {'browser'}),
     (['native/*input*', 'native/*shortcut*', 'native/ftebroom_actions*',
       'native/ftebroom_context*', 'native/ftebroom_desktop*',
       'scripts/editor_os_input.py'], {'input'}),
@@ -100,7 +101,7 @@ RULES = [
     (['patches/*grid*', 'patches/*render*', 'patches/*shader*'], {'render'}),
     (['native/ftebroom_map_mod*', 'native/ftebroom_map_panel*',
       'native/ftebroom_*assets*', 'native/ftebroom_*wad*',
-      'native/ftebroom_game_profile*', 'native/ftebroom_mod*',
+      'native/ftebroom_game_profile*', 'native/ftebroom_mod*', 'native/ftebroom_document.h',
       'native/ftebroom_build*', 'qc/*build*', 'runtime/*.ent',
       'runtime/*.fgd', 'tests/*resource*', 'tests/*wad*',
       'scripts/test-quake2*'], {'resources'}),
@@ -465,6 +466,15 @@ IMAGE_EDITOR_HOST_SCOPES = {
 }
 
 
+MOD_FILES_WAD_HOST_SCOPES = {
+    'native/ftebroom.cpp': ({'browser', 'resources'}, [
+        ('      {"x", ImGuiKey_X},\n', '      {"x", ImGuiKey_X},\n      {"h", ImGuiKey_H},\n'),
+        ('  if(ready){mapModsTick();mapModsQaTick();runTick();buildTick();modPreviewTick();if(!jamEditing()){pluginsTick();bbImportTick();}}\n',
+         '  if(ready){mapModsTick();documentWadsTick();mapModsQaTick();runTick();buildTick();modPreviewTick();if(!jamEditing()){pluginsTick();bbImportTick();}}\n'),
+    ]),
+}
+
+
 DUPLICATE_FLASH_HOST_SCOPES = {
     'qc/csaddon.qc': ({'duplicate_flash'}, [
         ('    key=strcat(key,itos(fb_filter_epoch));\n',
@@ -522,7 +532,8 @@ def semantic_scopes(base, head, paths):
         if not any(path in entries for entries in (WORLD_HOST_ADDITIONS, ONBOARDING_HOST_REPLACEMENTS,
                                                      LESSON_HOST_REPLACEMENTS, EDITOR_HOST_SCOPES, RB36_HOST_SCOPES,
                                                      ENTITY_LINK_COLOR_HOST_SCOPES, PROJECT_PRESET_HOST_SCOPES,
-                                                     DUPLICATE_FLASH_HOST_SCOPES, IMAGE_EDITOR_HOST_SCOPES)):
+                                                     DUPLICATE_FLASH_HOST_SCOPES, IMAGE_EDITOR_HOST_SCOPES,
+                                                     MOD_FILES_WAD_HOST_SCOPES)):
             continue
         def read(ref):
             return subprocess.check_output(['git', 'show', ref+':'+path], stderr=subprocess.PIPE).decode()
@@ -533,7 +544,8 @@ def semantic_scopes(base, head, paths):
                   or editor_host_scope(path, before, after, ENTITY_LINK_COLOR_HOST_SCOPES)
                   or editor_host_scope(path, before, after, PROJECT_PRESET_HOST_SCOPES)
                   or editor_host_scope(path, before, after, DUPLICATE_FLASH_HOST_SCOPES)
-                  or editor_host_scope(path, before, after, IMAGE_EDITOR_HOST_SCOPES))
+                  or editor_host_scope(path, before, after, IMAGE_EDITOR_HOST_SCOPES)
+                  or editor_host_scope(path, before, after, MOD_FILES_WAD_HOST_SCOPES))
         if groups:
             result[path] = groups
     return result

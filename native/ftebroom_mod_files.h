@@ -11,12 +11,21 @@ static std::map<std::string,ImVec2> modFilesTestItems;
 static ImVec2 modFilesMin,modFilesMax;
 static std::filesystem::path modFilesFolder,modFilesRoot;
 static bool modFilesSources=false;
+static bool modFilesShowHidden=false;
 using ModFileEntry=std::pair<bool,std::filesystem::path>;
 static std::vector<ModFileEntry> modFilesEntries;
 static std::map<std::filesystem::path,std::vector<ModFileEntry>> modFilesTreeCache;
 static bool modFilePacked(const std::filesystem::path& path){std::filesystem::path archive;std::string member;return ftebroom::pak::split(path,archive,member);}
 static bool modFileMember(const std::filesystem::path& path){std::filesystem::path archive;std::string member;return ftebroom::pak::split(path,archive,member)&&!member.empty();}
 static std::vector<ModFileEntry> modFileList(const std::filesystem::path& path){auto entries=wadBrowseFolder(path)?wadBrowseList(path):ftebroom::pak::list(path);for(auto& e:entries)if(wadBrowseFolder(e.second))e.first=true;std::sort(entries.begin(),entries.end(),[](const auto& a,const auto& b){return a.first!=b.first?a.first>b.first:a.second.filename()<b.second.filename();});return entries;}
+static std::vector<ModFileEntry> modFileVisibleList(const std::filesystem::path& folder) {
+  auto entries=modFileList(folder);
+  if(!modFilesShowHidden)entries.erase(std::remove_if(entries.begin(),entries.end(),[](const auto& entry){
+    const auto name=entry.second.filename().u8string();
+    return !name.empty()&&name.front()=='.';
+  }),entries.end());
+  return entries;
+}
 static std::string modFileModelPath(const std::filesystem::path& path);
 static void modFileOpenMap(const std::filesystem::path& path) {
   if(entityLower(path.extension().u8string())!=".map")return;
@@ -227,7 +236,7 @@ static void modFilesTree(const std::filesystem::path& folder,std::filesystem::pa
     auto found=modFilesTreeCache.find(folder);if(found==modFilesTreeCache.end()) {
       modFileValidate(folder);
       if(!modFilePacked(folder)&&std::filesystem::is_symlink(folder))return;
-      auto entries=modFileList(folder);
+      auto entries=modFileVisibleList(folder);
       // Rendering uses the directory snapshot. File operations still validate
       // live paths before accessing or modifying their destinations.
       entries.erase(std::remove_if(entries.begin(),entries.end(),[](const auto& entry){
@@ -248,6 +257,7 @@ static void modFilesTree(const std::filesystem::path& folder,std::filesystem::pa
       const float labelOffset=ImGui::GetTreeNodeToLabelSpacing();
       bool expanded=ImGui::TreeNodeEx("node",flags,"%s%s%s",soft?"     ":"",
         archive?(ftebroom::pak::zipFile(path)?"[PK3] ":"[PAK] "):"",path.filename().u8string().c_str());
+      if(browserQaEnabled)browserQaItem("files/tree/"+id);
       if(soft&&ImGui::IsItemVisible())modFileIcon({start.x+labelOffset,start.y+2*uiScale()},13*uiScale(),entry.first);
       if(ImGui::IsItemClicked()&&!ImGui::IsItemToggledOpen()&&entry.first)navigate=path;
       if(ImGui::IsItemHovered()&&ImGui::IsMouseDoubleClicked(0)&&!entry.first) {
@@ -347,6 +357,10 @@ static void modFilesPanel(const char* status,bool warning) {
   if(uiSoftPanelBegin(uiModFilesName,&modFilesOpen)) {
     modFilesVisible=true;modFilesMin=ImGui::GetWindowPos();auto sz=ImGui::GetWindowSize();modFilesMax={modFilesMin.x+sz.x,modFilesMin.y+sz.y};
     browserQaWindow("files/panel");
+    if(!altHeld&&!ImGui::IsAnyItemActive()&&ImGui::Shortcut(ImGuiMod_Ctrl|ImGuiKey_H)) {
+      modFilesShowHidden=!modFilesShowHidden;
+      modFilesRefresh=true;
+    }
     ImGui::BeginChild("Mod file browser",{0,-ImGui::GetFrameHeightWithSpacing()},
       ImGuiChildFlags_None,ImGuiWindowFlags_HorizontalScrollbar);
     try {
@@ -377,7 +391,7 @@ static void modFilesPanel(const char* status,bool warning) {
         if(!wadBrowseFolder(*chosen)&&!modFilePacked(*chosen)&&!std::filesystem::is_directory(*chosen))throw std::runtime_error("Choose an existing folder or archive.");
         modFilesFolder=*chosen;modFilesRefresh=true;
       }
-      if(modFilesRefresh){modFilesImageRefresh=true;modFilesEntries=modFileList(modFilesFolder);modFilesTreeCache.clear();modFilesRefresh=false;}
+      if(modFilesRefresh){modFilesImageRefresh=true;modFilesEntries=modFileVisibleList(modFilesFolder);modFilesTreeCache.clear();modFilesRefresh=false;}
       if(modFilePacked(modFilesFolder))ImGui::Checkbox("Replace matching files on import (backup)",&modFilesReplacePacked);
       if(!modFilesError.empty())ImGui::TextWrapped("%s",modFilesError.c_str());
       ImGui::Separator();std::filesystem::path navigate;

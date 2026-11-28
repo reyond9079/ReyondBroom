@@ -1654,6 +1654,7 @@ event(int type, int key, int unicode, float x, float y, float w, float h)
       {"c", ImGuiKey_C},
       {"v", ImGuiKey_V},
       {"x", ImGuiKey_X},
+      {"h", ImGuiKey_H},
       {"z", ImGuiKey_Z},
       {"y", ImGuiKey_Y}};
     for (auto k : keys)
@@ -1784,7 +1785,7 @@ static void QDECL actionFocusTick(int)
   clipboardPump();
   documentTick();
   // Compiler jobs must advance even while the UI is occluded or another menu owns focus.
-  if(ready){mapModsTick();mapModsQaTick();runTick();buildTick();modPreviewTick();if(!jamEditing()){pluginsTick();bbImportTick();}}
+  if(ready){mapModsTick();documentWadsTick();mapModsQaTick();runTick();buildTick();modPreviewTick();if(!jamEditing()){pluginsTick();bbImportTick();}}
   if (!ready || input->HasMenuFocus())
     return;
   modelEditorCameraEnd(false);

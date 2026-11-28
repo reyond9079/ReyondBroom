@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
+#include "ftebroom_map_mods.h"
 #include <filesystem>
 #include <sstream>
 #include <string>
@@ -11,25 +12,32 @@ namespace ftebroom::quake1 {
 struct MapWads {
   std::vector<std::filesystem::path> found, missing;
 };
+inline std::vector<std::string> wadReferences(const std::string& list) {
+  std::vector<std::string> result;
+  std::istringstream entries(list);
+  std::string entry;
+  while(std::getline(entries,entry,';')) {
+    const auto first=entry.find_first_not_of(" \t\r\n");
+    if(first!=entry.npos)result.push_back(entry.substr(first,entry.find_last_not_of(" \t\r\n")-first+1));
+  }
+  return result;
+}
+inline std::string wadReferenceList(const std::vector<std::string>& entries) {
+  std::string result;
+  for(const auto& entry:entries) {
+    if(!result.empty())result+=';';
+    result+=entry;
+  }
+  return result;
+}
 // Resolve a MAP's own references even when the profile already has other WADs.
 template<class Exists>
-MapWads mapWads(const std::string& source, const std::filesystem::path& map,
-               const std::filesystem::path& mod, Exists exists,
-               const std::vector<std::filesystem::path>& available = {}) {
+MapWads resolveWadReferences(const std::string& list, const std::filesystem::path& map,
+                            const std::filesystem::path& mod, Exists exists,
+                            const std::vector<std::filesystem::path>& available = {}) {
   MapWads result;
-  std::istringstream input(source); std::string line;
-  while (std::getline(input,line)) {
-    auto at=line.find_first_not_of(" \t");
-    if(at==line.npos || line.compare(at,5,"\"wad\""))continue;
-    auto start=line.find('"',at+5),end=line.rfind('"');
-    if(start==line.npos || end<=start)break;
-    auto list=line.substr(start+1,end-start-1);
-    std::replace(list.begin(),list.end(),'\\','/');
-    std::istringstream entries(list);std::string entry;
-    while(std::getline(entries,entry,';')) {
-      const auto first=entry.find_first_not_of(" \t\r\n");
-      if(first==entry.npos)continue;
-      entry=entry.substr(first,entry.find_last_not_of(" \t\r\n")-first+1);
+  for(auto entry:wadReferences(list)) {
+      std::replace(entry.begin(),entry.end(),'\\','/');
       auto path=std::filesystem::u8path(entry);
       if(path.is_relative())path=map.parent_path()/path;
       path=path.lexically_normal();auto resolved=path;
@@ -53,10 +61,16 @@ MapWads mapWads(const std::string& source, const std::filesystem::path& map,
       auto& target=exists(resolved)?result.found:result.missing;
       auto value=exists(resolved)?resolved.lexically_normal():path;
       if(std::find(target.begin(),target.end(),value)==target.end())target.push_back(value);
-    }
-    break;
   }
   return result;
+}
+template<class Exists>
+MapWads mapWads(const std::string& source, const std::filesystem::path& map,
+               const std::filesystem::path& mod, Exists exists,
+               const std::vector<std::filesystem::path>& available = {}) {
+  auto property=mapWorldProperty(source,"wad");
+  if(!property)property=mapWorldProperty(source,"_wad");
+  return property?resolveWadReferences(property->value,map,mod,exists,available):MapWads{};
 }
 // General libraries are fallbacks; the document's ordered WAD list wins.
 inline void prioritizeMapWads(std::vector<std::filesystem::path>& sources,

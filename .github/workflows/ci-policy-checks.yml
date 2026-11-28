@@ -30,8 +30,8 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         mkdir -p "$RUNNER_TEMP/actionlint"
-        gh release download v1.7.7 --repo rhysd/actionlint --dir "$RUNNER_TEMP/actionlint" --pattern 'actionlint_1.7.7_linux_amd64.tar.gz' --pattern 'actionlint_1.7.7_checksums.txt'
-        (cd "$RUNNER_TEMP/actionlint" && sha256sum --ignore-missing -c actionlint_1.7.7_checksums.txt && tar -xf actionlint_1.7.7_linux_amd64.tar.gz actionlint)
+        gh release download v1.7.10 --repo rhysd/actionlint --dir "$RUNNER_TEMP/actionlint" --pattern 'actionlint_1.7.10_linux_amd64.tar.gz' --pattern 'actionlint_1.7.10_checksums.txt'
+        (cd "$RUNNER_TEMP/actionlint" && sha256sum --ignore-missing -c actionlint_1.7.10_checksums.txt && tar -xf actionlint_1.7.10_linux_amd64.tar.gz actionlint)
         "$RUNNER_TEMP/actionlint/actionlint" -shellcheck= -pyflakes= .github/workflows/ci-plan.yml .github/workflows/ci-policy-checks.yml .github/workflows/compilation-profile-checks.yml .github/workflows/release-linux-ui-update.yml .github/workflows/audio-editor-checks.yml
   cache-contract:
     strategy:

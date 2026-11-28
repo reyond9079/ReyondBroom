@@ -632,7 +632,9 @@ static void entityPanel()
       ImGui::SetNextItemOpen(hasSelection,ImGuiCond_Always);
     }
     if(cvars->GetFloat("ftebroom_skip_setup")&&cvars->GetFloat("ftebroom_test_model_previews"))ImGui::SetNextItemOpen(false);
-    if (uiInspectorFold("Properties",0))
+    const bool propertiesOpen=uiInspectorFold("Properties",0);
+    browserQaItem("entity/properties");
+    if (propertiesOpen)
     {
       const float maxHeight=std::max(32.f,ImGui::GetContentRegionAvail().y-148*uiScale());
       ImGui::SetNextWindowSizeConstraints({0,0},{FLT_MAX,maxHeight});

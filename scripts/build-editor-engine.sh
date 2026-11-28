@@ -24,9 +24,26 @@ if [ "$platform" = Linux-SDL2-x64 ]; then
 else
   target=linux64
   build_make=make
+  link_options=()
   if [ "$platform" = Windows-x64 ]; then
     target=win64
     build_make=mingw32-make
+    # The portable archive ships zlib1.dll. Newer MinGW packages resolve -lz
+    # to libz-1.dll and provide a separate import library for zlib1.dll.
+    bundled_zlib_import=$(gcc -print-file-name=libzlib1.dll.a)
+    if [ -f "$bundled_zlib_import" ]; then
+      link_directory=$(mktemp -d "$engine/engine/.reyond-winlink.XXXXXXXX")
+      trap 'rm -f "$link_directory/libz.dll.a"; rmdir "$link_directory"' EXIT
+      cp "$bundled_zlib_import" "$link_directory/libz.dll.a"
+      link_options+=("GLLDFLAGS=-L${link_directory##*/}")
+    fi
   fi
-  "$build_make" -B -C "$engine/engine" -j4 CPUOPTIMIZATIONS=-O3 DEPCC= DEPCXX= BASE_DIR=. RELEASE_DIR=release-editor FTE_TARGET="$target" FTE_CONFIG_EXTRA="-DNO_SPEEX -DNO_OPUS -DNO_VORBISFILE -DNO_OGG ${RB_ENGINE_EXTRA_FLAGS:-}" LINK_FREETYPE=0 gl-rel
+  "$build_make" -B -C "$engine/engine" -j4 CPUOPTIMIZATIONS=-O3 DEPCC= DEPCXX= BASE_DIR=. RELEASE_DIR=release-editor FTE_TARGET="$target" FTE_CONFIG_EXTRA="-DNO_SPEEX -DNO_OPUS -DNO_VORBISFILE -DNO_OGG ${RB_ENGINE_EXTRA_FLAGS:-}" LINK_FREETYPE=0 "${link_options[@]}" gl-rel
+  if [ "$platform" = Windows-x64 ]; then
+    imports=$(objdump -p "$engine/engine/release-editor/fteglqw64.exe")
+    if grep -qi 'DLL Name: libz-1\.dll' <<< "$imports"; then
+      printf 'Windows editor must link to the packaged zlib1.dll.\n' >&2
+      exit 1
+    fi
+  fi
 fi

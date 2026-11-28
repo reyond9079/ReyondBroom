@@ -43,3 +43,32 @@ a trigger, enable OpenAL in the game. See
 event manifest. In the model editor, open **Animation audio cues**
 and load the mod-relative manifest path to preview events during playback.
 In-game animation triggers use the mod's animation handler.
+
+## Play a baked sound in a Quake or FTE mod
+
+Quake and FTE mods require gamecode to precache and play a baked sound.
+Use the path relative to `sound/` in both calls. For example, a WAV at
+`sound/rb/workshop/door.wav` uses `rb/workshop/door.wav` in QuakeC.
+
+```c
+void() RB_PrecacheWorkshopSounds =
+{
+    precache_sound("rb/workshop/door.wav");
+};
+
+void(entity emitter) RB_PlayWorkshopDoor =
+{
+    sound(emitter, CHAN_BODY, "rb/workshop/door.wav", 1, ATTN_NORM);
+};
+```
+
+Call `RB_PrecacheWorkshopSounds` from `worldspawn`. Call
+`RB_PlayWorkshopDoor` with the entity that emits the sound when your mod
+opens the door or its animation crosses the exported cue. Replace the
+example path with the path for your baked WAV.
+
+For animation, bind the exported `model`, `clip` and event `id` to your
+mod's handler. Fire the event on a forward crossing of `timeSeconds`.
+On a loop, process the end of the outgoing cycle and the start of the
+new cycle in playback order. Reset the cue cursor after a seek or scrub.
+The `fixed` variant in the manifest names the WAV to precache and play.

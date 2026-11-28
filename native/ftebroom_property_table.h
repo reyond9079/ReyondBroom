@@ -245,6 +245,7 @@ static void entityPropertyTable()
     }
   entityPropertyFocused =
     !selected.empty() && ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
+  bool openMapWads = false;
   auto removeSelected = [&]() {
     std::string list;
     for (const auto& key : selectedRows)
@@ -265,9 +266,11 @@ static void entityPropertyTable()
     && !ImGui::IsAnyItemActive())
   {
     int i = indexOf(selected), next = i, nextColumn = column;
+    const bool enter = ImGui::IsKeyPressed(ImGuiKey_Enter);
+    openMapWads = i >= 0 && worldWads && rows[i].key == wadKey && enter && !ImGui::GetIO().KeyCtrl;
     if (
       ImGui::IsKeyPressed(ImGuiKey_DownArrow)
-      || (ImGui::IsKeyPressed(ImGuiKey_Enter) && !ImGui::GetIO().KeyCtrl))
+      || (enter && !ImGui::GetIO().KeyCtrl && !openMapWads))
       ++next;
     if (ImGui::IsKeyPressed(ImGuiKey_UpArrow))
       --next;
@@ -291,7 +294,7 @@ static void entityPropertyTable()
         selectedRows.clear();
       selectedRows.insert(selected);
     }
-    if (i >= 0 && ImGui::IsKeyPressed(ImGuiKey_Enter))
+    if (i >= 0 && enter && !openMapWads)
       startEdit(rows[i], column);
     if (ImGui::IsKeyPressed(ImGuiKey_Delete))
       removeSelected();
@@ -402,8 +405,13 @@ static void entityPropertyTable()
             }
             selected = row.key;
             column = col;
-            if (again && !ImGui::GetIO().KeyCtrl && !ImGui::GetIO().KeyShift)
-              startEdit(row, col);
+            if (!ImGui::GetIO().KeyCtrl && !ImGui::GetIO().KeyShift)
+            {
+              if (worldWads && row.key == wadKey)
+                openMapWads = true;
+              else if (again)
+                startEdit(row, col);
+            }
           }
           entityTestItem((col ? "value/" : "key/") + row.key);
           if(browserQaEnabled&&worldWads&&row.key==wadKey&&!col)browserQaItem("wad/property");
@@ -482,7 +490,22 @@ static void entityPropertyTable()
     return;
   const auto& row = rows[selectedIndex];
   auto definition = definitions.find(selected);
-  if(worldWads&&selected==wadKey){mapWadEditor(wadKey,row.explicitValue?row.value:std::string{});return;}
+  if (worldWads && selected == wadKey)
+  {
+    if (openMapWads)
+      ImGui::OpenPopup("Map WADs");
+    ImGui::SetNextWindowSize({520 * uiScale(), 0}, ImGuiCond_Appearing);
+    if (ImGui::BeginPopupModal("Map WADs", nullptr, ImGuiWindowFlags_NoSavedSettings))
+    {
+      mapWadEditor(wadKey, row.explicitValue ? row.value : std::string{});
+      ImGui::Separator();
+      if (ImGui::Button("Close"))
+        ImGui::CloseCurrentPopup();
+      browserQaItem("wad/close");
+      ImGui::EndPopup();
+    }
+    return;
+  }
   uiSectionHeading(selected.c_str());
   if (definition != definitions.end())
     entityPropertyDescription(definition->second);

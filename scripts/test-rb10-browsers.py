@@ -50,7 +50,7 @@ def rect(key):return wait(lambda:live()['widgets'].get(key))
 def click(key,button=1):
  ui.settle();r=rect(key);assert r.get('visible',True),key+' clipped';ui.click(r['x']+r['width']*.5,r['y']+r['height']*.5,button=button)
 def edit(key,text):
- click(key);ui.key('a',('ctrl',));ui.key('backspace');ui.text(str(text));ui.key('enter')
+ click(key);ui.key('a',('ctrl',));ui.key('backspace');ui.text(str(text),paste=os.name=='nt');ui.key('enter')
 def navigate(target):
  click('nav/mod-folder/edit');wait(lambda:'nav/mod-folder/input' in live()['widgets']);edit('nav/mod-folder/input',target);wait(lambda:Path(live()['folder'])==Path(target))
 def create(name,item=None):
@@ -76,15 +76,16 @@ try:
  wait(lambda:live()['folder'].endswith('/browser132') and 'files/grid' in live()['widgets']);ui.position()
  if os.name!='nt':ui.window.set_input_focus(ui.X.RevertToParent,ui.X.CurrentTime);ui.d.sync()
  if not a.perf_only:
-  click('files/view-list')
-  wait(lambda:'files/item/existing.cfg' in live()['widgets'] and not live()['filesGrid'])
+  wait(lambda:live()['filesGrid'] and 'files/item/existing.cfg' in live()['widgets'])
   hidden=('files/item/.hidden.cfg','files/item/.hidden-folder')
+  regular_count=live()['entries']
   check(not any(key in live()['widgets'] for key in hidden),'dotfiles and dot folders are hidden by default')
-  ui.key('h',('ctrl',));wait(lambda:all(key in live()['widgets'] for key in hidden))
+  # The default tile view fits all six entries on one row, including the
+  # dotfile that would be below the fold in the list on small desktops.
+  ui.key('h',('ctrl',));wait(lambda:live()['entries']==regular_count+2 and all(key in live()['widgets'] for key in hidden))
   check('files/item/existing.cfg' in live()['widgets'],'Ctrl+H shows hidden entries alongside regular files')
-  ui.key('h',('ctrl',));wait(lambda:not any(key in live()['widgets'] for key in hidden))
+  ui.key('h',('ctrl',));wait(lambda:live()['entries']==regular_count and not any(key in live()['widgets'] for key in hidden))
   check('files/item/subfolder' in live()['widgets'],'second Ctrl+H hides dot entries and keeps regular folders')
-  click('files/view-tiles');wait(lambda:live()['filesGrid'])
   create('created-background.cfg');check((folder/'created-background.cfg').read_text()=='','right-click empty file grid creates a file')
   create('created-item.cfg','existing.cfg');check((folder/'created-item.cfg').is_file(),'right-click an existing item creates a file')
   click('files/item/subfolder');wait(lambda:live()['folder'].endswith('/subfolder'));click('nav/mod-folder/segment/'+folder.as_posix());wait(lambda:Path(live()['folder'])==folder);check(True,'ancestor breadcrumb navigates to its directory')

@@ -439,7 +439,8 @@ int fb_grid_append_brush(int b,int vertexOffset)
             face.sky=(gridPlanes[f-1].surfaceflags&4)!=0 || fb_sky_material(gridPlanes[f-1].shadername);
             // Bit 4 is QC's hidden-fill marker; native occlusion uses bits 1/2
             // and retained-edit invalidation uses bit 8. Keep the wire edges.
-            face.occluder=fb_filter_face_visible(b,f-1,&gridPlanes[f-1],gridContents)?fb_face_occluder(&gridPlanes[f-1],gridContents,b,model):4;
+            int fillVisible=!fb_compiler_only_face(&gridPlanes[f-1]) && fb_filter_face_visible(b,f-1,&gridPlanes[f-1],gridContents);
+            face.occluder=fillVisible?fb_face_occluder(&gridPlanes[f-1],gridContents,b,model):4;
             face.u=0;face.v=1;
             if(fabs(face.normal[0])>fabs(face.normal[1]) && fabs(face.normal[0])>fabs(face.normal[2])) {face.u=1;face.v=2;}
             else if(fabs(face.normal[1])>fabs(face.normal[2])) {face.u=0;face.v=2;}

@@ -17,4 +17,7 @@ done
 for name in additive_face_selection_invalidates_visibility_cache face_toggle_invalidates_visibility_cache bulk_additive_selection_keeps_hash_valid_and_updates_epoch repeated_face_paint_sample_keeps_selection_epoch_stable repeated_face_deselect_keeps_selection_epoch_stable; do
   rg -q "FTEBROOM_VIEWOPTS_PASS $name" console.txt
 done
+for name in water_skip_contact_face_not_submitted selected_water_keeps_skip_face_invisible compiler_only_materials_share_one_rule quake2_nodraw_skip_flags_preserve_glass trigger_skip_contact_face_not_submitted trigger_skip_contact_grid_fill_not_submitted glass_keeps_transparency_without_nodraw_contact; do
+  rg -q "FTEBROOM_VIEWOPTS_PASS $name" console.txt
+done
 echo "PASS: $test"

@@ -43,7 +43,7 @@ float fb_preview_grid_alpha()
 }
 void fb_preview_face_grid(brushface_t *face,int points,float spacing,float opacity)
 {
-    if(points<3)return;
+    if(points<3 || fb_compiler_only_face(face))return;
     vector normal=face->planenormal;
     // Translucent previews don't write depth. Omit the back faces so their
     // grid cannot appear through the visible side of the brush.

@@ -107,6 +107,9 @@ if a.engine:
 subprocess.run(['strip', str(root / module_name)], check=True)
 if not windows:
     runpy.run_path(str(src/'scripts/package-jam-resource-worker.py'))['bundle'](src,root)
+    shutil.copy2(src/'scripts/Launch-ReyondBroom.sh', root/'Launch-ReyondBroom.sh')
+    (root/'Launch-ReyondBroom.sh').chmod(0o755)
+    shutil.copy2(src/'docs/linux.md', root/'START-LINUX.md')
 shutil.copy2(src / 'runtime/fonts/FTEBroom-CJK.otf', root / 'ftebroom/fonts/FTEBroom-CJK.otf')
 shutil.copytree(src / 'docs', root / 'docs', dirs_exist_ok=True)
 shutil.copytree(src / 'runtime/plants', root / 'ftebroom/plants', dirs_exist_ok=True)

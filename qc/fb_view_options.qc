@@ -54,12 +54,25 @@ int fb_liquid_skip_name(string name)
 {
     return name=="*waterskip" || name=="*slimeskip" || name=="*lavaskip";
 }
-int fb_liquid_skip(string material){return fb_liquid_skip_name(fb_material_key(material));}
+int fb_compiler_only_material(string name)
+{
+    name=strtolower(name);
+    if(substring(name,0,9)=="textures/")name=substring(name,9,-1);
+    if(substring(name,0,7)=="common/")name=substring(name,7,-1);
+    return fb_liquid_skip_name(name) || name=="skip" || name=="nodraw" || name=="hintskip";
+}
+int fb_compiler_only_face(brushface_t *face)
+{
+    // Quake II can mark an ordinary texture as NODRAW or SKIP on one face.
+    return fb_compiler_only_material(face->shadername)
+        || ((face->surfaceflags&640i) && cvar("ftebroom_game_profile")==3);
+}
 int fb_filter_face_tags(brushface_t *face,int contents)
 {
     string name=fb_material_preview_key(face->shadername);int tags=0;
     if(fb_shader_tags)tags=fb_shader_tags[name];
-    if(fb_liquid_skip_name(name))tags|=FB_TAG_CAULK|FB_TAG_LIQUID;
+    if(fb_compiler_only_material(name))tags|=FB_TAG_CAULK;
+    if(fb_liquid_skip_name(name))tags|=FB_TAG_LIQUID;
     if(substring(name,0,7)=="common/") {
         if(strstrofs(name,"clip",7)>=0)tags|=FB_TAG_CLIP;
         if(strstrofs(name,"caulk",7)>=0)tags|=FB_TAG_CAULK;
@@ -278,7 +291,7 @@ string fb_surface_preview_shader(string source,float alpha)
         }
         if(packName=="reyondpack/ocean"){
             string waterName=strcat("ftebroom/pack-water#",cvar_string("ftebroom_material_tag_epoch"));
-            shaderforname(waterName,"{\ncull none\nsort blend\n{\nprogram glsl/ftebroom_pack_ocean.glsl\nmap $whiteimage\nmap $linear:$nosrgb:$3d:textures/reyondpack/cloud-volume.ktx\nblendfunc blend\ndepthwrite\n}\n}\n");return waterName;
+            shaderforname(waterName,"{\ncull none\nsort blend\n{\nprogram glsl/ftebroom_pack_ocean.glsl\nmap $whiteimage\nmap $linear:$nosrgb:$3d:textures/reyondpack/cloud-volume.ktx\nblendfunc blend\ndepthfunc less\ndepthwrite\n}\n}\n");return waterName;
         }
         if(substring(source,0,19)=="textures/reyondpack/" || substring(source,0,11)=="reyondpack/")return substring(source,0,9)=="textures/"?source:strcat("textures/",source);
     }
@@ -290,7 +303,8 @@ string fb_surface_preview_shader(string source,float alpha)
     string shader=fb_surface_material_shader(material,alpha);
     int masked=cvar("ftebroom_quake1") && substring(material,0,1)=="{";if(fb_shader_masked)if((int)fb_shader_masked[material])masked=TRUE;
     string blend="";if(fb_shader_blend)blend=fb_shader_blend[material];
-    string depth="depthwrite\n";if(alpha<1 || blend!="")depth=strcat("blendfunc ",blend!=""?blend:"blend","\n");
+    // A blended brush must leave coplanar opaque surfaces in front.
+    string depth="depthwrite\n";if(alpha<1 || blend!="")depth=strcat("blendfunc ",blend!=""?blend:"blend","\ndepthfunc less\n");
     string program="";if(cvar("ftebroom_studio_material") && alpha>=1 && blend=="" && !masked)program="program ftebroom_unreal_wall\n";if(masked){string test="ge128";if(fb_shader_alpha_test)if(fb_shader_alpha_test[material]!="")test=fb_shader_alpha_test[material];if(alpha<1)program=strcat("program ftebroom_mask#",test=="lt128"?"LT128":test=="gt0"?"GT0":"GE128","\n");else depth=strcat("alphafunc ",test,"\n",depth);}
     shaderforname(shader,strcat("{\ncull none\n",program,(alpha<1 || blend!="")?"sort blend\n":"sort opaque\n","{\nmap ",fb_map_quote(preview),"\nrgbgen vertex\nalphagen vertex\n",depth,"}\n}"));
     return shader;
@@ -307,7 +321,9 @@ void fb_filter_patch(int model,int id)
     if(info.cpwidth<2 || info.cpheight<2 || info.cpwidth*info.cpheight!=total)return;
     patchvert_t *mesh=memalloc(total*sizeof(patchvert_t));
     if(patch_getmesh(model,id,mesh,total,&info)!=total){memfree(mesh);return;}
-    brushface_t patchFace={0};patchFace.shadername=info.shadername;float opacity=fb_surface_opacity(info.shadername,fb_filter_face_tags(&patchFace,0));
+    brushface_t patchFace={0};patchFace.shadername=info.shadername;
+    if(fb_compiler_only_face(&patchFace)){memfree(mesh);return;}
+    float opacity=fb_surface_opacity(info.shadername,fb_filter_face_tags(&patchFace,0));
     string shader=opacity<1?"ftebroom/flattransparent":"ftebroom/flatface";
     if(!autocvar_ftebroom_render_faces) {
         shader=fb_surface_preview_shader(info.shadername,opacity);
@@ -358,7 +374,7 @@ int fb_render_append_brush(int n,int vertexOffset)
         float brushRadius=hasBounds==2?vlen(brushBounds[1]-brushBounds[0])*0.5+0.1:1000000000.0;
         int firstFace=fb_render_face_count;
         for(int f=0;f<min(count,64);f++) {
-            if(fb_liquid_skip(faces[f].shadername) || !fb_filter_face_visible(n,f,&faces[f],contents))continue;
+            if(fb_compiler_only_face(&faces[f]) || !fb_filter_face_visible(n,f,&faces[f],contents))continue;
             int vertices=brush_getfacepoints(fb_nodes[n].model,fb_nodes[n].id,f+1,points,64);
             if(vertices<3 || vertices>64)continue;
             if(fb_render_face_count==fb_render_face_capacity) {
@@ -423,7 +439,7 @@ void fb_render_faces_prepare()
     if(fb_render_shader_pool)hash_destroytab(fb_render_shader_pool);fb_render_shader_pool=hash_createtab(1024,EV_POINTER);
     fb_render_face_count=0;memfree(fb_render_first);fb_render_first=memalloc(fb_node_capacity*sizeof(int));
     shaderforname("ftebroom/flatface","{\ncull none\nsort opaque\n{\nmap $whiteimage\nrgbgen vertex\ndepthwrite\n}\n}");
-    shaderforname("ftebroom/flattransparent","{\ncull none\n{\nmap $whiteimage\nrgbgen vertex\nalphagen vertex\nblendfunc blend\n}\n}");
+    shaderforname("ftebroom/flattransparent","{\ncull none\n{\nmap $whiteimage\nrgbgen vertex\nalphagen vertex\nblendfunc blend\ndepthfunc less\n}\n}");
     if(autocvar_ftebroom_render_faces==2)return;
     static vector points[64];
     // Reuse four packed buffers rather than fragmenting the QC heap per face.
@@ -549,7 +565,7 @@ void fb_uv_draw()
     int node=fb_document_brush_node(fb_uv_model,fb_uv_id);if(!fb_render_allowed(node,FB_PICK_LOCKED))return;
     for(int f=0;f<fb_uv_count;f++){
         int count=fb_uv_points_count[f];if(count<3 || count>64)continue;
-        brushface_t face=fb_uv_preview[f];if(fb_liquid_skip(face.shadername) || !fb_filter_face_visible(node,f,&face,fb_uv_contents))continue;int tags=fb_filter_face_tags(&face,fb_uv_contents);
+        brushface_t face=fb_uv_preview[f];if(fb_compiler_only_face(&face) || !fb_filter_face_visible(node,f,&face,fb_uv_contents))continue;int tags=fb_filter_face_tags(&face,fb_uv_contents);
         if(node<fb_filter_tag_count && (fb_filter_tags[node]&FB_TAG_TRIGGER))tags|=FB_TAG_TRIGGER;
         float alpha=fb_surface_opacity(face.shadername,tags),shade=fb_surface_shade(face.planenormal);
         if(alpha==1 && (vector)getproperty(VF_ORIGIN)*face.planenormal<face.planedist-.01)continue;

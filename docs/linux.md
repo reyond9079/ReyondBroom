@@ -63,6 +63,12 @@ not change compiler geometry algorithms. Sources and licenses ship in the archiv
 
 ## Wayland and Arch Linux
 
+On KDE Plasma with NVIDIA, the native launcher selects XWayland when an X11
+display is available. This avoids a startup freeze reported on the native
+Wayland EGL path. Set `REYONDBROOM_VIDEO_BACKEND=x11` to select X11 explicitly
+or `REYONDBROOM_VIDEO_BACKEND=wayland` to try native Wayland. With the SDL2
+build, those overrides choose SDL's equivalent backend.
+
 Alpha.39 bundles wl-copy/wl-paste from wl-clipboard 2.2.1, including corresponding
 source and GPL license. No separate clipboard utility installation is required.
 Clipboard requests run asynchronously, with a 4-second timeout and a 16 MiB limit.

@@ -84,6 +84,7 @@ void fb_jam_capture()
         int model=fb_nodes[i].model,id=fb_nodes[i].id;
         int count=brush_get(model,id,faces,64,__NULL__);
         for(int f=0;f<min(count,64) && total<22000;f++){
+            if(fb_compiler_only_face(&faces[f]))continue;
             int vertices=brush_getfacepoints(model,id,f+1,points,64);
             if(vertices<3 || vertices>64)continue;
             string material=faces[f].shadername;
@@ -147,6 +148,7 @@ void fb_jam_scene_load()
             if(count<3 || count>64 || vertexCount+count>96000)break;
             fb_jam_face_t *face=&fb_jam_pending_faces[faceCount];
             face->material=strzone(argv(1));face->first=vertexCount;face->count=count;
+            int hidden=fb_compiler_only_material(face->material);
             int valid=TRUE;
             for(int j=0;j<count;j++){
                 if(!(line=fgets(file)) || tokenize(line)!=5){valid=FALSE;break;}
@@ -154,6 +156,7 @@ void fb_jam_scene_load()
                 fb_jam_pending_uv[vertexCount++]=[stof(argv(3)),stof(argv(4)),0];
             }
             if(!valid){strunzone(face->material);break;}
+            if(hidden){strunzone(face->material);vertexCount=face->first;continue;}
             faceCount++;
         }else break;
     }

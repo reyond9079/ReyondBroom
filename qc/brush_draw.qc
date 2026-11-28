@@ -3,6 +3,7 @@ vector fb_material_image_size(string source);
 float fb_surface_shade(vector normal);
 float fb_surface_opacity(string source,int tags);
 int fb_filter_face_tags(brushface_t *face,int contents);
+int fb_compiler_only_face(brushface_t *face);
 float fb_preview_grid_alpha();
 float fb_grid();
 void fb_preview_face_grid(brushface_t *face,int points,float spacing,float opacity);
@@ -59,6 +60,7 @@ void(int mod, int id, float alpha) DrawEngineBrushFaded =
 
 	for(int f = 0; f < numfaces; f++)
 	{
+		if(fb_compiler_only_face(&faces[f]))continue;
 		int points = brush_getfacepoints(mod, id, 1+f, &facepoints[0], facepoints.length);
 		if (!points)
 			continue;
@@ -152,6 +154,7 @@ void(brushface_t *faces, int numfaces, vector col, float alpha) DrawQCBrushTextu
 	if(gridAlpha)spacing=fb_grid();
 	for(f = 0; f < numfaces; f++)
 	{
+		if(fb_compiler_only_face(&faces[f]))continue;
 		points = brush_calcfacepoints(1+f, faces, numfaces, facepoints, MAX_FACEPOINTS);
 		if (points)
 		{
@@ -176,6 +179,7 @@ void(patchvert_t *cp, patchinfo_t info, vector col, float alpha) DrawQCPatchText
 	int x, y;
 
     brushface_t patchFace={0};patchFace.shadername=info.shadername;
+    if(fb_compiler_only_face(&patchFace))return;
     alpha*=fb_surface_opacity(info.shadername,fb_filter_face_tags(&patchFace,0));
     string materialname=fb_surface_preview_shader(info.shadername,alpha);
 

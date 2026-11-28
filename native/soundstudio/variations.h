@@ -27,6 +27,7 @@ inline bool mutableMacro(const Document& d,const Macro& macro) {
 inline std::vector<Document> variations(const Document& parent,const Samples& samples,int count,double intensity,
                                          Control* control=nullptr,std::vector<Metrics>* metrics=nullptr) {
   require(count>=1 && count<=64 && inRange(intensity,0,1),"Invalid variation request.");
+  if(intensity==0)return {};
   auto immutable=parent;
   if (parent.locks.count("pitch")) {
     for (const auto& macro:parent.macros)
@@ -41,8 +42,8 @@ inline std::vector<Document> variations(const Document& parent,const Samples& sa
         n.type==NodeType::Granular || n.type==NodeType::Modal ||
         (n.type==NodeType::Lfo && n.p.shape==Shape::SampleHold));
     });
-  require(intensity>0 && (reseed ||
-    std::any_of(immutable.macros.begin(),immutable.macros.end(),[&](const Macro& m){return mutableMacro(immutable,m); })),
+  require(reseed ||
+    std::any_of(immutable.macros.begin(),immutable.macros.end(),[&](const Macro& m){return mutableMacro(immutable,m); }),
     "No mutable parameters.");
   auto signature=[](const Plan& plan) {
     Json vector=Json::array();

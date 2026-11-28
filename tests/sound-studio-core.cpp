@@ -235,6 +235,11 @@ void testStorage(const fs::path& root) {
 }
 void testVariations() {
   auto d=instantiate(presets().front());
+  const auto unchanged=writeDocument(d);
+  std::vector<Metrics> zeroIntensityMetrics;
+  check(variations(d,{},8,0,nullptr,&zeroIntensityMetrics).empty() &&
+        zeroIntensityMetrics.empty() && writeDocument(d)==unchanged,
+        "Zero intensity must leave the original sound unchanged");
   d.locks={"seed","pitch","duration"};
   auto target=d.macros[1].targets[0];
   lockTarget(d,target,true);

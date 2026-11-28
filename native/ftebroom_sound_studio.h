@@ -1183,8 +1183,8 @@ static void soundStudioDrawVariants() {
   ImGui::SetNextItemWidth(-1);
   ImGui::SliderInt("##count",&s.variationCount,1,64,"%d candidates");
   ImGui::SetNextItemWidth(-1);
-  ImGui::SliderFloat("##intensity",&s.intensity,.01f,1.f,"Intensity %.2f");
-  ImGui::BeginDisabled(s.job.valid());
+  ImGui::SliderFloat("##intensity",&s.intensity,0.f,1.f,"Intensity %.2f");
+  ImGui::BeginDisabled(s.job.valid()||s.intensity==0.f);
   if (ImGui::Button("Generate variations")) soundStudioStart(true);
   soundStudioTestItem("generate");
   ImGui::SameLine();
@@ -1194,6 +1194,8 @@ static void soundStudioDrawVariants() {
     soundStudioStart(true);
     s.variationCount=count;
   }
+  ImGui::EndDisabled();
+  ImGui::BeginDisabled(s.job.valid());
   for (size_t i=0;i<s.pins.size();++i) {
     auto& pin=s.pins[i];
     ImGui::PushID(int(i));

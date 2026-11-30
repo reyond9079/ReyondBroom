@@ -722,6 +722,39 @@ int main(int argc, char** argv) try {
     one.expression = expression;
     check(expressionsSeen.insert(morphBody(rig,one)).second,"Duplicate facial expression");
   }
+  for (const auto preset : {0u,1u}) {
+    auto doc=applyPreset({},presets[preset]);
+    const auto open=assemble(rig,doc,lookup,true);
+    doc.expression=blinkExpression;
+    const auto blink=assemble(rig,doc,lookup,true);
+    check(open.vertices.size()==blink.vertices.size(),"Blink changed facial topology");
+    FittingSurface openSkin,blinkSkin,globe;
+    for (const auto& face : open.triangles) {
+      const auto [a,b,c]=face.indices;
+      const auto point=[&](unsigned index){return open.vertices[index].position;};
+      if (face.material==1) {
+        for (const auto index : face.indices)
+          check(point(index)==blink.vertices[index].position,"Blink distorted the eyeball");
+        globe.addTriangle(point(a),point(b),point(c));
+      } else if (face.material==0 && std::max({point(a)[1],point(b)[1],point(c)[1]})>14.7) {
+        openSkin.addTriangle(point(a),point(b),point(c));
+        blinkSkin.addTriangle(blink.vertices[a].position,blink.vertices[b].position,blink.vertices[c].position);
+      }
+    }
+    for (auto* surface : {&openSkin,&blinkSkin,&globe})
+      surface->subdivide(0,unsigned(surface->faces.size()));
+    constexpr Vec3 front{0,0,1};
+    unsigned uncoveredOpen=0,uncoveredBlink=0;
+    for (int x=-60;x<=60;++x) for (int y=1520;y<=1570;++y) {
+      const Vec3 ray{x*.01,y*.01,0};
+      const auto depth=globe.farthest(ray,front,-40,40);
+      if (depth<=-40) continue;
+      uncoveredOpen+=depth>openSkin.farthest(ray,front,-40,40)+.0001;
+      uncoveredBlink+=depth>blinkSkin.farthest(ray,front,-40,40)+.0001;
+    }
+    check(uncoveredOpen>100 && uncoveredBlink*12<uncoveredOpen,
+          "Blink leaves a visible opening between the eyelids");
+  }
   std::set<unsigned> facialHairFaces;
   for (unsigned beard = 0; beard < std::size(beards); ++beard) {
     Document one;

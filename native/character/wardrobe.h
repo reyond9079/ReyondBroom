@@ -373,7 +373,7 @@ inline void appendBrows(Humanoid& dressed,const Document& doc,const std::vector<
 }
 
 inline void attachLashes(Humanoid& dressed,const Humanoid& rig,const FaceSurface& surface,
-                         const std::vector<Vec3>& fitted,const Wardrobe& lashes,unsigned first) {
+                         const std::vector<Vec3>& fitted,const Wardrobe& lashes,unsigned first,bool blinking) {
   // The contact curves run along the visible eyelid rims in rest space.
   // Keep the tip offsets relative to those curves so lip/eye sculpting and
   // facial expressions cannot leave a strip suspended above an eyelid.
@@ -408,7 +408,14 @@ inline void attachLashes(Humanoid& dressed,const Humanoid& rig,const FaceSurface
     vertex.position = add(p,delta);
     const auto away = std::abs(p[1]-contact[1]);
     const auto curl = .026*smoothBand(.004,.05,away);
-    vertex.position[2] = std::max(vertex.position[2]+.007,fittedDepth+.010+curl);
+    if (blinking) {
+      // Closed lashes lie against the lid instead of retaining the open
+      // pose's two raised fans. Keep the material and topology for export.
+      vertex.position[1] = contact[1]+delta[1]+(p[1]-contact[1])*(upperLid ? .30 : .15);
+      vertex.position[2] = fittedDepth+.004+.23*curl;
+    } else {
+      vertex.position[2] = std::max(vertex.position[2]+.007,fittedDepth+.010+curl);
+    }
   }
 }
 
@@ -876,10 +883,15 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
   }
   // The bundled iris texture is frontal. Project the eyeball helpers from
   // their original position so the UV stays fixed through face morphs.
+  const bool blinking = doc.expression==blinkExpression;
+  auto eyesOpen = doc;
+  eyesOpen.expression=0;
   for (std::size_t i=0; i<eyeSide.size(); ++i) {
     if (!eyeSide[i]) continue;
     const auto& pos = rig.vertices[i].position;
     auto& eye = dressed.vertices[i];
+    if (blinking)
+      eye.position = add(morphPoint(eyesOpen,pos),faceShapeDelta(rig,eyesOpen,eye.source));
     const auto dx = pos[0]-.3078*eyeSide[i];
     const auto dy = pos[1]-15.452;
     const auto cornea = std::exp(-92*(dx*dx+dy*dy))*smoothBand(1.27,1.39,pos[2]);
@@ -1097,7 +1109,7 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
     appendBrows(dressed,doc,points,faceSurface,assets(brow),sourceOffset);
   const auto lashStart = unsigned(dressed.vertices.size());
   append("eyelashes01",lashMaterial);
-  attachLashes(dressed,rig,faceSurface,points,assets("eyelashes01"),lashStart);
+  attachLashes(dressed,rig,faceSurface,points,assets("eyelashes01"),lashStart,blinking);
   if (doc.beard) {
     const auto before = dressed.triangles.size();
     const auto jaw = std::find_if(rig.joints.begin(),rig.joints.end(),

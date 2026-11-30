@@ -468,10 +468,11 @@ public:
             const double side = left ? 1. : -1.;
             // Drop the upper arm just behind the ribcage, bend gently at
             // the elbow and leave the wrist in line with the forearm.
-            poseArm(pose,left,{side*.11,-1,-.104+.017*b},
-                              {side*.075,-1,.184+.026*a},8.5,true);
+            poseArm(pose,left,{side*.095,-1,-.077+.017*b},
+                              {side*.108,-1,.140+.021*a+side*.012},
+                              6.8,true,.10);
           }
-          hands(18);
+          hands(20);
         }
         groundedRest(useCapture);
         set("spine02", {a*.8, b*.8, a*.32-(useCapture ? 1.4 : 0.)});

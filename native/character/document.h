@@ -70,6 +70,7 @@ inline constexpr std::size_t morphCount = sizeof(morphs) / sizeof(*morphs);
 inline constexpr std::size_t legacyMorphCount = 45;
 inline constexpr std::size_t bodyMorphCount = 14;
 inline constexpr const char* expressions[]{"Neutral","Smile","Frown","Surprise","Blink","Anger"};
+inline constexpr unsigned blinkExpression=4;
 inline constexpr const char* beards[]{"None","Moustache","Goatee","Full beard"};
 
 inline constexpr const char* exportProfileIds[]{"quake3","fte","quake1","quake2","halflife"};
@@ -315,11 +316,19 @@ inline Vec3 morphPoint(const Document& doc, const Vec3& reference) {
     constexpr Morph upperLid{"","",{.31,15.50,1.54},{.20,.115,.29},.11,MorphKind::Vertical};
     constexpr Morph lowerLid{"","",{.31,15.41,1.53},{.20,.095,.27},.08,MorphKind::Vertical};
     constexpr double layers[][5]{{0,0,0,0,0},{1,-.16,.12,-.12,.4},
-        {-.68,.2,.32,0,0},{0,-1,.85,.38,-.26},{0,0,0,-1,1},{-.4,-.18,-.68,-.32,.44}};
+        {-.68,.2,.32,0,0},{0,-1,.85,.38,-.26},{0,0,0,-1.65,1.42},{-.4,-.18,-.68,-.32,.44}};
     constexpr Morph controls[]{corner,lowerLip,brow,upperLid,lowerLid};
-    for (std::size_t i = 0; i < std::size(controls); ++i)
-      if (layers[doc.expression][i])
-        point = add(point,mul(morphDelta(controls[i],reference),layers[doc.expression][i]));
+    for (std::size_t i = 0; i < std::size(controls); ++i) {
+      if (!layers[doc.expression][i]) continue;
+      auto displacement = mul(morphDelta(controls[i],reference),layers[doc.expression][i]);
+      if (doc.expression==blinkExpression) {
+        // Wrap the lids around the front of the globe and keep the brow still.
+        const auto fade = std::clamp((15.61-reference[1])/.065,0.,1.);
+        displacement[2] += .86*std::abs(displacement[1]);
+        displacement = mul(displacement,fade*fade*(3.-2.*fade));
+      }
+      point = add(point,displacement);
+    }
   }
   if (doc.faceAsymmetry && reference[1]>14.7 && reference[1]<15.85 && reference[2]>1.) {
     const auto side = std::copysign(1.,reference[0]);

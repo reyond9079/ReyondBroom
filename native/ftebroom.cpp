@@ -430,6 +430,7 @@ static void panel(float w, float h)
   characterModeTick();
   characterDocumentActionsTick();
   if(startupCheck && !jamModeActive()){
+    brushNudgeRepeat.next={};
     uiHasScene=false;
     recentPanel();
     uiCursorUpdate(false,uiCursorPercent/100.f);
@@ -437,6 +438,7 @@ static void panel(float w, float h)
     return;
   }
   if(jamModeActive()){
+    brushNudgeRepeat.next={};
     if(sceneDrag)cancelGesture();
     cameraEnd();
     viewSplitDrag=0;
@@ -457,6 +459,7 @@ static void panel(float w, float h)
   placementWidgets=nlohmann::json::object();
   browser132QaBegin();
   if(tourActive){
+    brushNudgeRepeat.next={};
     uiHasScene=true;uiScenePos={0,0};uiSceneSize={w,h};popupOpen=false;viewCompute(w,h);
     if(io.WantTextInput||sceneDrag)std::fill(std::begin(moveHeld),std::end(moveHeld),false);
     cvars->SetFloat("ftebroom_forward",float(moveHeld[0])-float(moveHeld[1]));cvars->SetFloat("ftebroom_right",float(moveHeld[3])-float(moveHeld[2]));cvars->SetFloat("ftebroom_up",float(moveHeld[4])-float(moveHeld[5]));
@@ -1320,6 +1323,12 @@ static void panel(float w, float h)
 #endif
   uiCursorUpdate(sceneLook||modelEditCameraCaptured||modCaptured,uiCursorPercent/100.f);
   uiReachableWindows();
+  if(brushNudgeRepeat.key)
+    tickBrushNudge(input->HasMenuFocus() && !popupOpen && !io.WantTextInput &&
+      !sceneDrag && !sceneLook && !viewSplitDrag && !modEmbedded && !pluginViewportCapture &&
+      !runUiNavigation() && !plantFocused() && !worldArchitectFocused() && !textureStudioFocused() &&
+      !imageEditUI.focused && !(soundEditorOpen && soundState.focused) &&
+      viewHit(lastX,lastY)==viewFocus && !uiBlocksScene(lastX,lastY));
   cvars->SetFloat("ftebroom_text_input",io.WantTextInput&&input->HasMenuFocus()&&!sceneLook&&!modelEditCameraCaptured&&!modCaptured);
   placementWriteQa();
   browser132QaWrite();
@@ -1332,6 +1341,7 @@ static qboolean QDECL
 event(int type, int key, int unicode, float x, float y, float w, float h)
 {
   initialize();
+  if(type==2 && key==brushNudgeRepeat.key)brushNudgeRepeat={};
   auto& io = ImGui::GetIO();
   const bool inJam = jamModeActive() || (recentWindow&&recentStage==WelcomeStage::Updates&&welcomeCheckingAutomatically());
   if(runUiLive&&(type==1||type==2)){
@@ -1742,6 +1752,7 @@ static void mapReady()
   lastBackup = std::chrono::steady_clock::now();
   sceneDrag = sceneLook = false;
   std::fill(std::begin(moveHeld), std::end(moveHeld), false);
+  brushNudgeRepeat={};
   ctrlHeld = shiftHeld = altHeld = false;
   cvars->SetFloat("ftebroom_shift", 0);
   cvars->SetFloat("ftebroom_ctrl", 0);
@@ -1792,6 +1803,7 @@ static void QDECL actionFocusTick(int)
   if(modCaptured)modReleaseInput();
   ctrlHeld = shiftHeld = altHeld = false;
   std::fill(std::begin(moveHeld), std::end(moveHeld), false);
+  brushNudgeRepeat={};
   cvars->SetFloat("ftebroom_ctrl", 0);
   cvars->SetFloat("ftebroom_shift", 0);
   cvars->SetFloat("ftebroom_alt", 0);

@@ -373,9 +373,28 @@ static bool dispatchFlightKey(int key, bool inScene)
   }
   return false;
 }
-static bool dispatchAction(int key, bool down, bool inScene, int targetView=-1, bool lessonHistory=false)
+// The engine can suppress native key repeats. Track the editor's movement
+// shortcuts independently so all backends repeat at the same rate.
+static struct BrushNudgeRepeat
+{
+  int key=0, view=-1;
+  uint32_t context=0;
+  bool ctrl=false, alt=false, shift=false;
+  std::chrono::steady_clock::time_point next{};
+} brushNudgeRepeat;
+
+static bool isBrushNudge(const Action& action)
+{
+  return std::string_view(action.id).rfind("Menu/Transform/Move ",0)==0;
+}
+
+static bool dispatchAction(int key, bool down, bool inScene, int targetView=-1, bool lessonHistory=false, bool repeatingNudge=false)
 {
   initActions();
+  if(key==brushNudgeRepeat.key){
+    if(!down)brushNudgeRepeat={};
+    else if(!repeatingNudge)return true;
+  }
   for(int f=1;f<=12;f++){auto name="f"+std::to_string(f);if(key==input->GetKeyCode(name.c_str(),nullptr))return false;}
   // Key release always clears held actions, even after modifiers or focus changed.
   if (!down)
@@ -402,10 +421,11 @@ static bool dispatchAction(int key, bool down, bool inScene, int targetView=-1, 
         return false;
   const Action* chosen = nullptr;
   // Flight modifiers change speed instead of disabling held movement shortcuts.
-  if (dispatchFlightKey(key, inScene)) return true;
+  if (!repeatingNudge && dispatchFlightKey(key, inScene)) return true;
   if(tourActive&&!lessonHistory)return false;
   for (auto& a : actions)
   {
+    if(repeatingNudge && !isBrushNudge(a))continue;
     if(lessonHistory&&std::string_view(a.id)!="Menu/Edit/Undo"&&std::string_view(a.id)!="Menu/Edit/Redo")
       continue;
     if (!actionMatches(a.context, currentActionContext()))
@@ -433,8 +453,26 @@ static bool dispatchAction(int key, bool down, bool inScene, int targetView=-1, 
   if (chosen){
     if(targetView>=0&&chosen->command&&std::string_view(chosen->command)=="ftebroom_ui cycle")viewActivate(targetView);
     executeAction(*chosen);
+    if(!repeatingNudge && isBrushNudge(*chosen))
+      brushNudgeRepeat={key,viewFocus,currentActionContext(),ctrlHeld,altHeld,shiftHeld,
+        std::chrono::steady_clock::now()+std::chrono::milliseconds(320)};
   }
   return chosen != nullptr;
+}
+static void tickBrushNudge(bool inScene)
+{
+  using Clock=std::chrono::steady_clock;
+  auto& repeat=brushNudgeRepeat;
+  if(!repeat.key || repeat.next==Clock::time_point{})return;
+  if(!inScene || repeat.view!=viewFocus || repeat.context!=currentActionContext() ||
+     repeat.ctrl!=ctrlHeld || repeat.alt!=altHeld || repeat.shift!=shiftHeld){
+    repeat.next={};
+    return;
+  }
+  const auto now=Clock::now();
+  if(now<repeat.next)return;
+  if(dispatchAction(repeat.key,true,true,-1,false,true))repeat.next=now+std::chrono::milliseconds(65);
+  else repeat.next={};
 }
 static std::string historyActionLabel(const Action& a);
 enum class ToolbarEditAction { Undo, Redo, Delete, FlipHorizontal, FlipVertical };

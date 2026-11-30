@@ -88,6 +88,9 @@ void fb_viewopts_tag_tests()
         && fb_compiler_only_material("Textures/Common/SKIP") && fb_compiler_only_material("common/nodraw")
         && fb_compiler_only_material("common/hintskip") && !fb_compiler_only_material("glass"),
         "compiler_only_materials_share_one_rule");
+    fb_viewopts_expect(fb_compiler_only_material("textures/tools/SKIP.TGA") && fb_compiler_only_material("textures\\tools\\nodraw.png")
+        && fb_compiler_only_material("e1u1/skip.wal") && !fb_compiler_only_material("textures/walls/skipping_stone.tga"),
+        "compiler_only_texture_paths_and_extensions");
     float savedProfile=cvar("ftebroom_game_profile"),savedQuake=cvar("ftebroom_quake1");
     brushface_t flagFace={0};flagFace.shadername="ordinary";
     cvar_set("ftebroom_game_profile","3");
@@ -97,7 +100,7 @@ void fb_viewopts_tag_tests()
     fb_viewopts_expect(nodraw && skip && !fb_compiler_only_face(&flagFace),"quake2_nodraw_skip_flags_preserve_glass");
     cvar_set("ftebroom_game_profile",ftos(savedProfile));cvar_set("ftebroom_quake1","1");
     brush_get(1,brush,faces,6,&contents);
-    for(int t=0;t<6;t++)faces[t].shadername=t==5?"SKIP":"trigger";
+    for(int t=0;t<6;t++)faces[t].shadername=t==5?"textures/tools/SKIP.TGA":"trigger";
     fb_tx_begin("Trigger with a skip contact face");
     brush=brush_history_edit(1,brush,faces,6,contents);fb_tx_commit();fb_selection_clear();
     fb_document_tick();fb_filter_prepare();node=fb_document_brush_node(1,brush);fb_render_faces_prepare();
@@ -107,16 +110,22 @@ void fb_viewopts_tag_tests()
     int suppressed=FALSE;
     for(int g=0;g<fb_grid_face_count;g++)if(fb_grid_faces[g].node==node && (fb_grid_faces[g].occluder&4))suppressed=TRUE;
     fb_viewopts_expect(suppressed,"trigger_skip_contact_grid_fill_not_submitted");
+    brush_select(1,brush);fb_filter_prepare();fb_render_faces_prepare();
+    fb_viewopts_expect(fb_viewopts_face_count(node)==5,"selected_trigger_keeps_contact_hidden");
+    fb_selection_clear();
     brush_get(1,brush,faces,6,&contents);
-    for(int glass=0;glass<6;glass++)faces[glass].shadername=glass==5?"common/nodraw":"qa/shared-glass";
+    for(int glass=0;glass<6;glass++)faces[glass].shadername=glass==5?"qa/compiler-contact-alias":"qa/shared-glass";
     fb_tx_begin("Glass with a nodraw contact face");
     brush=brush_history_edit(1,brush,faces,6,contents);fb_tx_commit();fb_selection_clear();
+    fb_shader_previews["qa/compiler-contact-alias"]="textures/tools/nodraw.tga";
     fb_document_tick();fb_filter_prepare();node=fb_document_brush_node(1,brush);
     fb_shader_opacity["qa/shared-glass"]=.35;
     fb_render_faces_prepare();
     int glassFaces=0;
     for(int g=0;g<fb_render_face_count;g++)if(fb_render_faces[g].node==node && fabs(fb_render_faces[g].alpha-.35)<.001)glassFaces++;
     fb_viewopts_expect(glassFaces==5 && fb_viewopts_face_count(node)==5,"glass_keeps_transparency_without_nodraw_contact");
+    fb_viewopts_expect(fb_filter_custom(node),"compiler_preview_alias_disables_unfiltered_drawing");
+    hash_delete(fb_shader_previews,"qa/compiler-contact-alias");
     hash_delete(fb_shader_opacity,"qa/shared-glass");
     cvar_set("ftebroom_quake1",ftos(savedQuake));
     fb_selection_clear();cvar_set("ftebroom_hidden_tags",ftos(savedMask));cvar_set("ftebroom_classic_map",ftos(savedClassic));cvar_set("ftebroom_grid_alpha",ftos(savedAlpha));cvar_set("ca_grid",ftos(savedGrid));cvar_set("ca_brush_view",ftos(savedView));cvar_set("ftebroom_render_faces",ftos(savedFaces));cvar_set("ftebroom_show_brushes",ftos(savedBrushes));fb_filter_prepare();

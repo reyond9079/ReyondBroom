@@ -54,12 +54,28 @@ int fb_liquid_skip_name(string name)
 {
     return name=="*waterskip" || name=="*slimeskip" || name=="*lavaskip";
 }
+int fb_compiler_only_image(string name)
+{
+    if(name=="")return FALSE;
+    name=strtolower(name);
+    if(strstrofs(name,"\\",0)>=0)name=strreplace("\\","/",name);
+    int start=0,slash;
+    while((slash=strstrofs(name,"/",start))>=0)start=slash+1;
+    if(start)name=substring(name,start,-1);
+    int dot=strstrofs(name,".",0);
+    if(dot>=0){
+        string extension=substring(name,dot,-1);
+        if(extension==".tga" || extension==".png" || extension==".wal" || extension==".jpg" || extension==".jpeg" || extension==".dds" || extension==".bmp")
+            name=substring(name,0,dot);
+    }
+    return fb_liquid_skip_name(name) || name=="skip" || name=="nodraw" || name=="hintskip";
+}
 int fb_compiler_only_material(string name)
 {
-    name=strtolower(name);
-    if(substring(name,0,9)=="textures/")name=substring(name,9,-1);
-    if(substring(name,0,7)=="common/")name=substring(name,7,-1);
-    return fb_liquid_skip_name(name) || name=="skip" || name=="nodraw" || name=="hintskip";
+    if(fb_compiler_only_image(name))return TRUE;
+    // A shader can expose a compiler texture through qer_editorimage.
+    if(fb_shader_previews)return fb_compiler_only_image(fb_shader_previews[fb_material_preview_key(name)]);
+    return FALSE;
 }
 int fb_compiler_only_face(brushface_t *face)
 {
@@ -71,7 +87,7 @@ int fb_filter_face_tags(brushface_t *face,int contents)
 {
     string name=fb_material_preview_key(face->shadername);int tags=0;
     if(fb_shader_tags)tags=fb_shader_tags[name];
-    if(fb_compiler_only_material(name))tags|=FB_TAG_CAULK;
+    if(fb_compiler_only_material(face->shadername))tags|=FB_TAG_CAULK;
     if(fb_liquid_skip_name(name))tags|=FB_TAG_LIQUID;
     if(substring(name,0,7)=="common/") {
         if(strstrofs(name,"clip",7)>=0)tags|=FB_TAG_CLIP;

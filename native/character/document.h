@@ -118,6 +118,7 @@ struct Document {
   double faceProfile = 0;
   double bodyProfile = 0;
   unsigned faceTemplate = 0, eyebrow = 0;
+  double browThickness = 0;
   double hairVolume = 0, hairLength = 0, hairline = 0;
   double faceAsymmetry = 0;
   bool hat = true;
@@ -154,6 +155,7 @@ inline nlohmann::json writeDocument(const Document& doc, const Humanoid& rig) {
           {"faceTemplate",doc.faceTemplate}, {"eyebrow",doc.eyebrow},
           {"hairVolume",doc.hairVolume}, {"hairLength",doc.hairLength}, {"hairline",doc.hairline},
           {"faceAsymmetry",doc.faceAsymmetry}};
+  if (doc.browThickness!=0.) output["browThickness"]=doc.browThickness;
   if (!doc.animationAsset.empty()) output["animationAsset"]=doc.animationAsset;
   if (!doc.customWardrobe.empty()) output["customWardrobe"]=doc.customWardrobe;
   if (doc.wardrobeLicense) {
@@ -247,6 +249,7 @@ inline Document decodeDocument(const nlohmann::json& value, const Humanoid& rig)
   if (value.contains("bodyProfile")) doc.bodyProfile = boundedNumber(value.at("bodyProfile"),-1,1);
   if (value.contains("faceTemplate")) doc.faceTemplate = readIndex("faceTemplate",faceTemplateCount);
   if (value.contains("eyebrow")) doc.eyebrow = readIndex("eyebrow",eyebrowCount);
+  if (value.contains("browThickness")) doc.browThickness = boundedNumber(value.at("browThickness"),-1,1);
   if (value.contains("hairVolume")) doc.hairVolume = boundedNumber(value.at("hairVolume"),-1,1);
   if (value.contains("hairLength")) doc.hairLength = boundedNumber(value.at("hairLength"),-1,1);
   if (value.contains("hairline")) doc.hairline = boundedNumber(value.at("hairline"),-1,1);

@@ -904,16 +904,16 @@ static bool characterViewport(const cc::Clip& clip) {
 
 static void characterResetMorphs(std::size_t first, std::size_t end) {
   auto& s = characterEditor;
-  const bool resetBody = first==0 && (gameProfile==1 || end==cc::morphCount);
+  const bool resetBody = first==0;
   const bool resetFace = end==cc::morphCount;
   const auto from = s.doc.values.begin()+first, to = s.doc.values.begin()+end;
   if ((!resetBody || s.doc.bodyProfile==0.) &&
-      (!resetFace || (s.doc.faceProfile==0. && s.doc.faceAsymmetry==0.)) &&
+      (!resetFace || (s.doc.faceProfile==0. && s.doc.faceAsymmetry==0. && s.doc.browThickness==0.)) &&
       std::all_of(from,to,[](double value) { return value==0.; })) return;
   characterCheckpoint(s.doc);
   std::fill(from,to,0.);
   if (resetBody) s.doc.bodyProfile = 0.;
-  if (resetFace) s.doc.faceProfile = s.doc.faceAsymmetry = 0.;
+  if (resetFace) s.doc.faceProfile = s.doc.faceAsymmetry = s.doc.browThickness = 0.;
   ++s.revision;
   s.uploaded = false;
 }
@@ -1137,11 +1137,9 @@ static void characterProperties() {
   }
 
   if (s.tab==Tab::Body) {
-    if (gameProfile==1) {
-      characterAdjustShape("Body structure",s.doc.bodyProfile,"character/body-profile");
-      if (ImGui::IsItemHovered())
-        ImGui::SetTooltip("Feminine (-1), neutral (0), masculine (+1). Independent of facial structure.");
-    }
+    characterAdjustShape("Body structure",s.doc.bodyProfile,"character/body-profile");
+    if (ImGui::IsItemHovered())
+      ImGui::SetTooltip("Feminine (-1), neutral (0), masculine (+1). Changes shoulders, chest, waist and hips.");
     characterMorphSliders(0,cc::bodyMorphCount);
   }
   if (s.tab==Tab::Face) {
@@ -1172,6 +1170,8 @@ static void characterProperties() {
       }
       ImGui::EndCombo();
     }
+    if (*cc::eyebrowMeshes[s.doc.eyebrow])
+      characterAdjustShape("Brow thickness",s.doc.browThickness,"character/brow-thickness");
 
     if (characterPropertyCombo("Expression",cc::expressions[s.doc.expression])) {
       for (unsigned i = 0; i < std::size(cc::expressions); ++i)

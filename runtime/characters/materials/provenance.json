@@ -206,62 +206,68 @@
     },
     "hd-eyebrow001": {
       "file": "hd-eyebrow001.png",
-      "sha256": "4790bb0de06f383049563e349932b525e32bedeab706c858bd672c3f2230a082",
+      "sha256": "6c3a7b297733c2615ebbb0274fc23de8248f0bc389ddb1dbdde32c574177cc9b",
       "size": 2048,
-      "source": "Original fibers and geometry-derived UV opacity",
+      "source": "Tapered eyebrow fibers with a soft UV opacity mask",
       "authoringInputs": {
         "assets/characters/reyond-surface-source-v5.png": "2ee91e77ee0658441b60b847042344502a4f8a904b64e41489a4aa7203418859",
-        "runtime/characters/wardrobe/eyebrow001.rbw": "df8952471ab809c14bc2c06550928a9dfeab72f67b4ea1f14c1582d400335ccb"
+        "runtime/characters/wardrobe/eyebrow001.rbw": "df8952471ab809c14bc2c06550928a9dfeab72f67b4ea1f14c1582d400335ccb",
+        "scripts/build-character-original-materials.py": "1897a339ccb53961b3959178c468b0855d258adf2503f38f462a25207b6fdada"
       }
     },
     "eyebrow001": {
       "file": "eyebrow001.png",
-      "sha256": "c1566019d7a9696efa8c4ee1bd9e1a93eec29d7bd7e6f5d78a373945cc750ee4",
+      "sha256": "70347d9a631672473c97065a65e4c1a92d8075084e7f2300d2052a861bf3f1b9",
       "size": 512,
-      "source": "Original fibers and geometry-derived UV opacity",
+      "source": "Tapered eyebrow fibers with a soft UV opacity mask",
       "authoringInputs": {
         "assets/characters/reyond-surface-source-v5.png": "2ee91e77ee0658441b60b847042344502a4f8a904b64e41489a4aa7203418859",
-        "runtime/characters/wardrobe/eyebrow001.rbw": "df8952471ab809c14bc2c06550928a9dfeab72f67b4ea1f14c1582d400335ccb"
+        "runtime/characters/wardrobe/eyebrow001.rbw": "df8952471ab809c14bc2c06550928a9dfeab72f67b4ea1f14c1582d400335ccb",
+        "scripts/build-character-original-materials.py": "1897a339ccb53961b3959178c468b0855d258adf2503f38f462a25207b6fdada"
       }
     },
     "hd-eyebrow010": {
       "file": "hd-eyebrow010.png",
-      "sha256": "dbc4ae68c8810422319f8bd377c20aa9917e664e1908822964cb569ec324083e",
+      "sha256": "66fdf677e4a6d88c02227533b6695cb2f9f9f799fd4beeb19d2a835327af4489",
       "size": 2048,
-      "source": "Original fibers and geometry-derived UV opacity",
+      "source": "Tapered eyebrow fibers with a soft UV opacity mask",
       "authoringInputs": {
         "assets/characters/reyond-surface-source-v5.png": "2ee91e77ee0658441b60b847042344502a4f8a904b64e41489a4aa7203418859",
-        "runtime/characters/wardrobe/eyebrow010.rbw": "23b9973ede9f2e074f3450ba83243bc647f2b1ddad136075f08617e7a10b2c2e"
+        "runtime/characters/wardrobe/eyebrow010.rbw": "23b9973ede9f2e074f3450ba83243bc647f2b1ddad136075f08617e7a10b2c2e",
+        "scripts/build-character-original-materials.py": "1897a339ccb53961b3959178c468b0855d258adf2503f38f462a25207b6fdada"
       }
     },
     "eyebrow010": {
       "file": "eyebrow010.png",
-      "sha256": "7c976a554e3ce1ee1a95a2fa8b625a03a41537f2d226ef5c96831fcbda7a04c7",
+      "sha256": "50f93e2aaca39979218bc5320c4b75fbd3d9620bdaf21c79d976fe78179e51a0",
       "size": 512,
-      "source": "Original fibers and geometry-derived UV opacity",
+      "source": "Tapered eyebrow fibers with a soft UV opacity mask",
       "authoringInputs": {
         "assets/characters/reyond-surface-source-v5.png": "2ee91e77ee0658441b60b847042344502a4f8a904b64e41489a4aa7203418859",
-        "runtime/characters/wardrobe/eyebrow010.rbw": "23b9973ede9f2e074f3450ba83243bc647f2b1ddad136075f08617e7a10b2c2e"
+        "runtime/characters/wardrobe/eyebrow010.rbw": "23b9973ede9f2e074f3450ba83243bc647f2b1ddad136075f08617e7a10b2c2e",
+        "scripts/build-character-original-materials.py": "1897a339ccb53961b3959178c468b0855d258adf2503f38f462a25207b6fdada"
       }
     },
     "hd-eyebrow012": {
       "file": "hd-eyebrow012.png",
-      "sha256": "28dc37a3404d29c44249b959cca3f721a006fac6e064a4b667def34496c8690e",
+      "sha256": "3a667fd10fd73d5110a386c76c7d348e354a30cb186ad5854d7f0327fe1d8c88",
       "size": 2048,
-      "source": "Original fibers and geometry-derived UV opacity",
+      "source": "Tapered eyebrow fibers with a soft UV opacity mask",
       "authoringInputs": {
         "assets/characters/reyond-surface-source-v5.png": "2ee91e77ee0658441b60b847042344502a4f8a904b64e41489a4aa7203418859",
-        "runtime/characters/wardrobe/eyebrow012.rbw": "15fd1753053bfb4e25b9f5e8c27137556f13ef8b0140aba0ffccf0c8fb0c2fdb"
+        "runtime/characters/wardrobe/eyebrow012.rbw": "15fd1753053bfb4e25b9f5e8c27137556f13ef8b0140aba0ffccf0c8fb0c2fdb",
+        "scripts/build-character-original-materials.py": "1897a339ccb53961b3959178c468b0855d258adf2503f38f462a25207b6fdada"
       }
     },
     "eyebrow012": {
       "file": "eyebrow012.png",
-      "sha256": "ded58c1ec808f1e1eedb94cc54a2e242bb522e3d7f80a5d69bcd0d9ff987a6dc",
+      "sha256": "cec2cae3e40b02e4e0598a66173dd0cfb11d0500e72d82696e49e4f6ece7f5b9",
       "size": 512,
-      "source": "Original fibers and geometry-derived UV opacity",
+      "source": "Tapered eyebrow fibers with a soft UV opacity mask",
       "authoringInputs": {
         "assets/characters/reyond-surface-source-v5.png": "2ee91e77ee0658441b60b847042344502a4f8a904b64e41489a4aa7203418859",
-        "runtime/characters/wardrobe/eyebrow012.rbw": "15fd1753053bfb4e25b9f5e8c27137556f13ef8b0140aba0ffccf0c8fb0c2fdb"
+        "runtime/characters/wardrobe/eyebrow012.rbw": "15fd1753053bfb4e25b9f5e8c27137556f13ef8b0140aba0ffccf0c8fb0c2fdb",
+        "scripts/build-character-original-materials.py": "1897a339ccb53961b3959178c468b0855d258adf2503f38f462a25207b6fdada"
       }
     },
     "hd-eyelashes01": {

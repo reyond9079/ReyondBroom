@@ -413,9 +413,10 @@ int main(int argc, char** argv) try {
           "Body shape must round-trip and previous documents must keep their geometry");
     const auto slim = assemble(rig,feminine,lookup,true);
     const auto broad = assemble(rig,masculine,lookup,true);
-    const auto original = assemble(rig,feminine,lookup);
-    const auto legacy = assemble(rig,masculine,lookup);
-    check(slim.vertices.size()==broad.vertices.size() && original.vertices.size()==legacy.vertices.size(),
+    const auto legacyFeminine = assemble(rig,feminine,lookup);
+    const auto legacyMasculine = assemble(rig,masculine,lookup);
+    check(slim.vertices.size()==broad.vertices.size() &&
+          legacyFeminine.vertices.size()==legacyMasculine.vertices.size(),
           "Body profile must preserve clothing and visible skin topology");
     const auto joint = [&](std::string_view name) {
       return std::size_t(std::find_if(rig.joints.begin(),rig.joints.end(),
@@ -425,12 +426,12 @@ int main(int argc, char** argv) try {
     const auto head = joint("head");
     check(broad.joints.at(shoulder).bindPosition[0]>slim.joints.at(shoulder).bindPosition[0]+.22 &&
           broad.joints.at(head).bindPosition==slim.joints.at(head).bindPosition &&
-          original.joints.at(shoulder).bindPosition==legacy.joints.at(shoulder).bindPosition,
-          "Torso and limbs should follow the anatomical profile without moving the face or changing legacy exports");
+          legacyMasculine.joints.at(shoulder).bindPosition[0]>
+            legacyFeminine.joints.at(shoulder).bindPosition[0]+.22 &&
+          legacyFeminine.joints.at(head).bindPosition==legacyMasculine.joints.at(head).bindPosition,
+          "Torso and limbs should follow the anatomical profile in both fits without moving the face");
     double fit=0.;
     for (std::size_t i=0; i<slim.vertices.size(); ++i) {
-      check(original.vertices[i].position==legacy.vertices[i].position,
-            "The anatomical profile should remain local to the FTE fit");
       if (slim.vertices[i].source>=65536)
         fit+=ftebroom::bb::length(sub(slim.vertices[i].position,broad.vertices[i].position));
     }
@@ -526,6 +527,24 @@ int main(int argc, char** argv) try {
       check(faceCount[0]>0 && faceCount[0]*2==lookup(eyebrowMeshes[style]).triangles.size() &&
             faceCount[0]==faceCount[1] && coordinates[0]==coordinates[1],
             "Eyebrows must keep the complete, mirrored strand pattern");
+      auto fine = shaped;
+      fine.browThickness = -1.;
+      fine.values[BrowWidth] = -1.;
+      const auto finer = assemble(rig,fine,lookup);
+      const auto browArea = [](const Humanoid& model) {
+        double area = 0.;
+        for (const auto& face : model.triangles) {
+          if (face.material!=browMaterial) continue;
+          const auto [a,b,c] = face.indices;
+          const auto ab = sub(model.vertices[b].position,model.vertices[a].position);
+          const auto ac = sub(model.vertices[c].position,model.vertices[a].position);
+          area += std::abs(cross(ab,ac)[2])*.5;
+        }
+        return area;
+      };
+      check(browArea(finer)<.55*browArea(fitted) && browArea(finer)>.1*browArea(fitted) &&
+            readDocument(writeDocument(fine,rig).dump(),rig).browThickness==-1.,
+            "The small brow settings should visibly shrink the hair cards and survive a save");
     }
   }
   {

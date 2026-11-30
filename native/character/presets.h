@@ -88,6 +88,7 @@ inline Document applyPreset(Document doc,const CharacterPreset& preset) {
   doc.bodyProfile = std::clamp(1.35*preset.profile,-1.,1.);
   doc.faceTemplate = preset.face;
   doc.eyebrow = preset.brows;
+  doc.browThickness = 0.;
   doc.expression = 0;
   doc.beard = preset.beard;
   doc.skin = preset.skin;

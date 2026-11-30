@@ -86,17 +86,23 @@ float microfacet(vec3 n, vec3 v, vec3 l, float rough, float f0, mat3 basis) {
     return nl * distribution * fresnel(dot(v,h),f0) * .5/max(ggxV+ggxL,.002);
 }
 
-vec3 characterLight(vec3 n, vec3 v, vec3 l, vec3 albedo, vec3 energy,
+vec3 characterLight(vec3 n, vec3 formNormal, vec3 v, vec3 l, vec3 albedo, vec3 energy,
                     float rough, float f0, float lip, mat3 basis) {
     float nl = dot(n,l);
     float diffuse = max(0.0,nl);
     vec3 scatter = vec3(0.0);
-#ifdef SKIN
-    // A broad diffusion lobe gives skin a warm transition into shadow.
-    float wrap = max(0.0,(nl+.36)/1.36) - diffuse;
-    scatter = max(wrap,0.0) * vec3(.52,.22,.15)*(1.0-.4*lip);
-#endif
     float spec = min(microfacet(n,v,l,rough,f0,basis),1.65);
+#ifdef SKIN
+    // Diffusion follows the underlying form. Pores mostly break up the
+    // reflected light, so they don't carry dark shadows over the whole face.
+    float formLight = dot(formNormal,l);
+    diffuse = mix(max(formLight,0.0),diffuse,.22);
+    vec3 radius = mix(vec3(.56,.25,.15),vec3(.38,.19,.12),lip);
+    vec3 wrapped = max(vec3(0.0),(formLight+radius)/(1.0+radius));
+    scatter = (wrapped-max(formLight,0.0))*vec3(.60,.47,.41);
+    float film = microfacet(n,v,l,max(.25,rough*.65),f0,basis);
+    spec = min(mix(spec,film,mix(.26,.38,lip)),mix(.23,.30,lip));
+#endif
 #ifdef CLOTH
     spec *= .66;
     float grazing = pow(1.0-max(dot(n,v),0.0),2.0);
@@ -118,6 +124,7 @@ void main() {
     vec3 n = normalize(dot(modelNormal,modelNormal)>.01 ? modelNormal :
                        cross(dFdx(modelPoint),dFdy(modelPoint)));
     if (dot(n,v)<0.0) n = -n;
+    vec3 formNormal = n;
     mat3 basis = surfaceFrame(n);
     vec3 albedo = srgbToLinear(clamp(texel.rgb*surfaceColor.rgb,0.0,1.0));
     float lip = 0.0;
@@ -126,13 +133,17 @@ void main() {
 #ifdef SKIN
     lip = smoothstep(.53,.92,surfaceColor.a);
     float scalp = clamp(1.0-2.0*surfaceColor.a,0.0,1.0);
-    vec2 detailUV = uv*mix(vec2(16.0),vec2(23.0,7.0),lip);
+    vec2 detailUV = uv*mix(vec2(13.0),vec2(23.0,7.0),lip);
     vec4 detail = texture2D(s_normalmap,detailUV);
     float fade = 1.0-smoothstep(.012,.046,length(fwidth(detailUV)));
     vec3 offset = detail.xyz*2.0-1.0;
-    n = normalize(n+(basis[0]*offset.x+basis[1]*offset.y)*fade*mix(.45,.53,lip));
-    rough = clamp(mix(.57,.59,lip)+.16*(detail.a-.5)+.09*scalp,.40,.75);
-    f0 = mix(.029,.023,lip);
+    n = normalize(n+(basis[0]*offset.x+basis[1]*offset.y)*fade*mix(.27,.45,lip));
+    float pigment = texture2D(s_normalmap,uv*1.75).a-.5;
+    float pores = (detail.a-.5)*fade;
+    albedo *= 1.0+(1.0-.76*scalp)*(1.0-.55*lip)*
+                   (pigment*vec3(.11,.21,.25) + vec3(.10*pores));
+    rough = clamp(mix(.53,.49,lip)+.23*pores+.14*pigment+.11*scalp,.37,.76);
+    f0 = mix(.028,.032,lip);
 #endif
 #ifdef EYE
     // The base texture is cross-polarised; glare belongs to the convex cornea.
@@ -176,10 +187,10 @@ void main() {
     vec3 key = normalize(vec3(-.70,.61,.43));
     vec3 fill = normalize(vec3(-.55,-.62,.31));
     vec3 rim = normalize(vec3(.48,-.22,.74));
-    vec3 color = albedo*(vec3(.23,.24,.28)+.13*max(n.z,0.0));
-    color += characterLight(n,v,key,albedo,vec3(.86,.80,.74),rough,f0,lip,basis);
-    color += characterLight(n,v,fill,albedo,vec3(.26,.32,.40),min(rough+.10,1.0),f0,lip,basis);
-    color += characterLight(n,v,rim,albedo,vec3(.24,.27,.34),min(rough+.08,1.0),f0,lip,basis);
+    vec3 color = albedo*(vec3(.23,.24,.28)+.13*max(formNormal.z,0.0));
+    color += characterLight(n,formNormal,v,key,albedo,vec3(.86,.80,.74),rough,f0,lip,basis);
+    color += characterLight(n,formNormal,v,fill,albedo,vec3(.26,.32,.40),min(rough+.10,1.0),f0,lip,basis);
+    color += characterLight(n,formNormal,v,rim,albedo,vec3(.24,.27,.34),min(rough+.08,1.0),f0,lip,basis);
 #ifdef EYE
     vec3 reflection = reflect(-v,n);
     float windowReflection = smoothstep(.962,.994,dot(reflection,key));
@@ -188,7 +199,7 @@ void main() {
 #else
     vec3 key = normalize(e_light_dir+vec3(-.0001,.0002,.0001));
     vec3 color = albedo*max(e_light_ambient, vec3(.025));
-    color += characterLight(n,v,key,albedo,e_light_mul,rough,f0,lip,basis);
+    color += characterLight(n,formNormal,v,key,albedo,e_light_mul,rough,f0,lip,basis);
 #endif
     color = color / (vec3(1.0) + .23*color);
     float opacity = e_colourident.a;

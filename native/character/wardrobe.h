@@ -206,9 +206,13 @@ inline double hairRootCoverage(const Vec3& p,const Document& doc,double scalpEdg
   return std::max(hairline,roots);
 }
 
-inline Vec3 headSurfaceColor(const Vec3& p,const Document& doc,double rootCoverage) {
-  if (p[1]<14.52) return {1,1,1};
+inline Vec3 skinSurfaceColor(const Vec3& p,const Document& doc,double rootCoverage) {
   const double x = std::abs(p[0]);
+  const auto neck = smoothBand(13.30,14.16,p[1])*(1-smoothBand(14.60,14.97,p[1]));
+  const auto throat = neck*smoothBand(.22,.65,p[2])*(1-smoothBand(.12,.68,x));
+  const Vec3 baseTint{1.0+.014*throat,1.0-.043*throat,1.0-.029*throat};
+  const auto face = smoothBand(14.43,14.75,p[1]);
+  if (face==0.) return baseTint;
   const auto local = [&](double cx,double cy,double rx,double ry) {
     return std::exp(-std::pow((x-cx)/rx,2)-std::pow((p[1]-cy)/ry,2));
   };
@@ -240,7 +244,7 @@ inline Vec3 headSurfaceColor(const Vec3& p,const Document& doc,double rootCovera
     const auto root = std::clamp(doc.hairColor[i]*scalpTint[i]/std::max(.28,doc.skin[i]),.07,.92);
     tint[i] *= 1-amount*(1-root);
   }
-  return tint;
+  return add(mul(baseTint,1-face),mul(tint,face));
 }
 
 struct FaceSurface {
@@ -296,8 +300,36 @@ struct FaceSurface {
   }
 };
 
-inline void appendBrows(Humanoid& dressed,const Humanoid& rig,const std::vector<Vec3>& fitted,
+inline void appendBrows(Humanoid& dressed,const Document& doc,const std::vector<Vec3>& fitted,
                         const FaceSurface& surface,const Wardrobe& brow,std::uint32_t& nextSource) {
+  double inner = std::numeric_limits<double>::infinity(), outer = 0.;
+  double sumX = 0., sumY = 0., sumXX = 0., sumXY = 0.;
+  unsigned count = 0;
+  for (const auto& entry : brow.vertices) {
+    const auto [x,y,z] = entry.vertex.position;
+    if (x<=0.) continue;
+    inner = std::min(inner,x);
+    outer = std::max(outer,x);
+    sumX += x;
+    sumY += y;
+    sumXX += x*x;
+    sumXY += x*y;
+    ++count;
+  }
+  if (!count) return;
+  const auto center = (inner+outer)*.5;
+  const auto meanX = sumX/count, meanY = sumY/count;
+  const auto slope = (sumXY-sumX*meanY)/std::max(sumXX-sumX*meanX,1e-9);
+  const auto width = .82 + .28*doc.values[BrowWidth];
+  const auto thickness = .63 + .38*doc.browThickness;
+  const auto browPosition = [&](Vec3 point) {
+    const auto x = std::abs(point[0]);
+    const auto middle = meanY+slope*(x-meanX);
+    const auto fittedX = center+(x-center)*width;
+    point[0] = std::copysign(fittedX,point[0]);
+    point[1] = meanY+slope*(fittedX-meanX)+(point[1]-middle)*thickness;
+    return point;
+  };
   std::vector<unsigned> right(brow.vertices.size(),UINT32_MAX);
   std::vector<unsigned> left(brow.vertices.size(),UINT32_MAX);
   for (unsigned i=0; i<brow.vertices.size(); ++i) {
@@ -310,8 +342,8 @@ inline void appendBrows(Humanoid& dressed,const Humanoid& rig,const std::vector<
       return dot(difference,difference)<1e-9;
     });
     if (paired==brow.vertices.end()) continue;
-    const auto a = surface.bind(templateVertex.position);
-    const auto b = surface.bind(paired->vertex.position);
+    const auto a = surface.bind(browPosition(templateVertex.position));
+    const auto b = surface.bind(browPosition(paired->vertex.position));
     if (!a.found || !b.found) continue;
     auto conform = [&](const Vertex& original,const FaceSurface::Position& bind) {
       auto vertex = original;
@@ -323,7 +355,7 @@ inline void appendBrows(Humanoid& dressed,const Humanoid& rig,const std::vector<
       const auto p0 = fitted[bind.ids[0]], p1 = fitted[bind.ids[1]], p2 = fitted[bind.ids[2]];
       auto outward = unit(cross(sub(p1,p0),sub(p2,p0)));
       if (outward[2]<0) outward = mul(outward,-1);
-      vertex.position = add(vertex.position,mul(outward,.014));
+      vertex.position = add(vertex.position,mul(outward,.011));
       vertex.color = {1,1,1};
       return vertex;
     };
@@ -786,14 +818,37 @@ struct ClothingAxes {
   }
 };
 
+inline Vec3 bodyProfileDelta(const Vec3& point,const Vec3& scannedDelta,double profile) {
+  const auto [x,y,z] = point;
+  const auto width = std::abs(x);
+  const auto band = [&](double bottom,double rise,double fall,double top) {
+    return smoothBand(bottom,rise,y)*(1-smoothBand(fall,top,y));
+  };
+  const auto torso = 1-smoothBand(1.22,1.58,width);
+  const auto ribcage = band(10.14,11.12,11.72,12.30)*torso;
+  const auto waist = band(9.01,9.86,10.34,11.27)*torso;
+  const auto hip = band(7.16,8.05,8.68,9.72)*torso;
+  const auto pectoral = band(11.34,11.93,12.41,13.09)*smoothBand(.44,1.07,z)*
+                        smoothBand(.08,.43,width)*(1-smoothBand(.83,1.49,width));
+  // Shoulder span, rib cage and pelvis differ even at the same height and build.
+  // The anterior chest shape tapers before the armpit and the sternum.
+  const Vec3 shape{x*(.068*ribcage+.072*waist-.062*hip),0,
+                   .035*z*ribcage-(profile<0. ? .22 : .069)*pectoral};
+  return mul(add(scannedDelta,shape),profile);
+}
+
 inline Humanoid assemble(const Humanoid& rig, const Document& doc, const WardrobeReader& assets,
                          bool fitBodyRig = false) {
   Humanoid dressed = rig;
   auto points = morphBody(rig,doc);
-  const auto* body = fitBodyRig && doc.bodyProfile!=0 ? rig.bodyShapes.get() : nullptr;
-  if (body)
+  const auto* body = rig.bodyShapes.get();
+  const auto anatomyAt = [&](const Vec3& point) {
+    return bodyProfileDelta(point,body ? body->at(point) : Vec3{},doc.bodyProfile);
+  };
+  if (doc.bodyProfile!=0.)
     for (std::size_t i=0; i<points.size(); ++i)
-      points[i] = add(points[i],mul(body->vertices[rig.vertices[i].source],doc.bodyProfile));
+      points[i] = add(points[i],bodyProfileDelta(rig.vertices[i].position,
+          body ? body->vertices[rig.vertices[i].source] : Vec3{},doc.bodyProfile));
   auto outfit = outfits[doc.outfit];
   if (!doc.customWardrobe.empty()) {
     outfit.clothes=doc.customWardrobe.c_str();
@@ -815,7 +870,7 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
     if (!eyeSide[i]) {
       const auto& position = rig.vertices[i].position;
       vertex.scalpMask = hairRootCoverage(position,doc,scalpEdge);
-      vertex.color = headSurfaceColor(position,doc,vertex.scalpMask);
+      vertex.color = skinSurfaceColor(position,doc,vertex.scalpMask);
       vertex.lipMask = lipCoverage(position);
     }
   }
@@ -846,7 +901,7 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
   if (outdoorCuffs) {
     const auto fittedPoint=[&](const Vec3& point) {
       const auto shaped=morphPoint(doc,point);
-      return body ? add(shaped,mul(body->at(point),doc.bodyProfile)) : shaped;
+      return doc.bodyProfile!=0. ? add(shaped,anatomyAt(point)) : shaped;
     };
     for (unsigned side=0;side<forearmDirections.size();++side) {
       const auto& arm=garmentAxes.arms[side];
@@ -894,7 +949,7 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
         const auto base = entry.anchors[i];
         anchor = add(anchor,mul(base,entry.factors[i]));
         auto changed = add(morphPoint(doc,base),faceShapeDelta(rig,doc,entry.faceAnchors[i]));
-        if (body) changed = add(changed,mul(body->at(base),doc.bodyProfile));
+        if (doc.bodyProfile!=0.) changed = add(changed,anatomyAt(base));
         delta = add(delta,mul(sub(changed,base),entry.factors[i]));
       }
       if (style) {
@@ -1039,7 +1094,7 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
   else append(hairstyle.mesh,5,&hairstyle);
   const FaceSurface faceSurface(rig);
   if (const auto* brow = eyebrowMeshes[doc.eyebrow]; *brow)
-    appendBrows(dressed,rig,points,faceSurface,assets(brow),sourceOffset);
+    appendBrows(dressed,doc,points,faceSurface,assets(brow),sourceOffset);
   const auto lashStart = unsigned(dressed.vertices.size());
   append("eyelashes01",lashMaterial);
   attachLashes(dressed,rig,faceSurface,points,assets("eyelashes01"),lashStart);
@@ -1094,11 +1149,14 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
     const bool coveredBoot = utilityBoots && base[1]<2.42;
     return !collarSkin && (coveredShoulder || coveredCollar || coveredBoot || hide[dressed.vertices[index].source]);
   };
-  if (fitBodyRig && !outfit.utilityCut && doc.customWardrobe.empty()) {
+  std::vector<bool> necklineBoundary(65536);
+  if (doc.customWardrobe.empty()) {
     // Leave each exposed corner in place and inset its covered neighbours.
     // Mixed triangles then stay connected under collars, cuffs and hems.
     std::vector<Vec3> coveredNormals(65536);
     std::vector<bool> mixedBoundary(65536);
+    std::vector<bool> necklineSupport(65536);
+    const bool insetOtherEdges = fitBodyRig && !outfit.utilityCut;
     for (const auto& face : rig.triangles) {
       if (face.material!=0) continue;
       const auto [a,b,c]=face.indices;
@@ -1109,6 +1167,20 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
         const auto source=rig.vertices[index].source;
         coveredNormals[source]=add(coveredNormals[source],normal);
         mixedBoundary[source]=mixedBoundary[source] || mixed;
+        const auto [x,y,z]=rig.vertices[index].position;
+        if (mixed && y>12.85 && y<14.62 && std::abs(x)<1.28) necklineBoundary[source]=true;
+      }
+    }
+    // Keep the next row of skin under the opening so the skin doesn't
+    // end exactly at a visible fabric edge when viewed from above.
+    for (const auto& face : rig.triangles) {
+      if (face.material!=0 || !std::all_of(face.indices.begin(),face.indices.end(),covered)) continue;
+      if (std::none_of(face.indices.begin(),face.indices.end(),[&](unsigned index) {
+        return necklineBoundary[rig.vertices[index].source];
+      })) continue;
+      for (unsigned index : face.indices) {
+        const auto source = rig.vertices[index].source;
+        if (!necklineBoundary[source]) necklineSupport[source] = true;
       }
     }
     for (unsigned i=0;i<rig.vertices.size();++i) {
@@ -1125,13 +1197,19 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
         dressed.vertices[i].position[1]+=(travelerTop ? .40 : .11)*underarm;
         if (travelerTop) dressed.vertices[i].position[2]-=.30*z*underarm;
       }
-      if (!mixedBoundary[source] || dot(normal,normal)<1e-10) continue;
-      dressed.vertices[i].position=sub(dressed.vertices[i].position,mul(unit(normal),.10));
+      if (dot(normal,normal)<1e-10) continue;
+      double inset = 0.;
+      if (necklineBoundary[source]) inset = .075;
+      else if (necklineSupport[source]) inset = .17;
+      else if (insetOtherEdges && mixedBoundary[source]) inset = .10;
+      dressed.vertices[i].position=sub(dressed.vertices[i].position,mul(unit(normal),inset));
     }
   }
   dressed.triangles.erase(std::remove_if(dressed.triangles.begin(),dressed.triangles.end(),
       [&](const Triangle& face) {
-        return face.material == 0 && std::all_of(face.indices.begin(),face.indices.end(),covered);
+        return face.material == 0 && std::all_of(face.indices.begin(),face.indices.end(),[&](unsigned index) {
+          return covered(index) && !necklineBoundary[rig.vertices[index].source];
+        });
       }),dressed.triangles.end());
   std::vector<bool> used(dressed.vertices.size());
   for (const auto& face : dressed.triangles)
@@ -1148,15 +1226,16 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
   const auto legRise = fitBodyRig ? .69*doc.values[Height] : 0.;
   for (std::size_t i=0; i<dressed.joints.size(); ++i) {
     auto& joint = dressed.joints[i];
+    const auto bind = joint.bindPosition;
     if (fitBodyRig) {
       // Keep articulations centred as the torso and limbs grow. Local surface
       // detail changes above the neck do not translate the head or eye rig.
-      const auto bind = joint.bindPosition;
       for (std::size_t morph = 1; morph < bodyMorphCount; ++morph)
         if (doc.values[morph]) joint.bindPosition = add(joint.bindPosition,
                                                        mul(morphDelta(morphs[morph],bind),doc.values[morph]));
-      if (body) joint.bindPosition = add(joint.bindPosition,mul(body->joints[i],doc.bodyProfile));
     }
+    if (doc.bodyProfile!=0.)
+      joint.bindPosition = add(joint.bindPosition,bodyProfileDelta(bind,body ? body->joints[i] : Vec3{},doc.bodyProfile));
   }
   const auto armOffset = axes ? axes->armOffsets(dressed) : std::vector<Vec3>{};
   const auto torsoShift = [](double height) { return .61*smoothBand(9.37,14.29,height); };
@@ -1231,7 +1310,7 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
   }
   if (fitBodyRig) {
     // Keep the upper arm clear of the fitted underarm seams in these tops.
-    if (sportsTop || weekendTop) dressed.torso.upperArmPadding+=.18;
+    if (sportsTop || weekendTop) dressed.torso.upperArmPadding+=weekendTop ? .22 : .18;
     if (outfit.utilityCut) {
       dressed.torso.upperArmPadding -= .012;
       dressed.torso.forearmPadding += .36;

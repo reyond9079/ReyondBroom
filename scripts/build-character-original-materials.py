@@ -218,8 +218,22 @@ def hair_map(identifier, geometry, mask, source):
     bias = 7 if identifier=="afro01" else 2 if "bob" in identifier else 0
     image = rgb(np.array([43.,33.,27.])+bias+variation[...,None]*np.array([1.25,1.,.76]))
     if identifier.startswith("eyebrow"):
-        strand = .65+.35*np.sin((u-.44*v)*1260+v*110)
-        coverage = (1-smooth(.52,.66,np.abs(x)))*(.84+.16*strand)
+        along = np.abs(x)
+        inner, outer = along[mask].min(), along[mask].max()
+        position = np.clip((along-inner)/(outer-inner),0,1)
+        # Dark, slightly overlapping shafts with soft roots and tapered ends.
+        # Inset the outline in UV space to avoid revealing the card silhouette.
+        outline = rgb(mask*255)
+        middle = np.asarray(outline.filter(ImageFilter.MinFilter(7)))/255.
+        interior = np.asarray(outline.filter(ImageFilter.MinFilter(15)))/255.
+        fibre = u-.46*v+.022*np.sin(34*v)+.007*np.sin((u+v)*74)
+        strand = .5+.5*np.sin(fibre*1120+.45*np.sin(413*fibre))
+        pockets = .55+.45*np.sin(fibre*191+1.8*np.sin(38*v))**2
+        edge = .12+.37*middle+.51*interior
+        taper = smooth(.0,.12,position)*(1-smooth(.64,1.,position))
+        coverage = (.25+.68*strand)*pockets*edge*(.23+.77*taper)
+        image = rgb(np.array([54.,41.,32.])+
+                    (variation+3.5*strand)[...,None]*np.array([1.14,1.,.85]))
     elif identifier.startswith("eyelashes"):
         strand = .45+.55*np.abs(np.sin((u-.28*v)*985))
         coverage = strand*(.60+.26*np.sin(v*145)**2)
@@ -227,7 +241,9 @@ def hair_map(identifier, geometry, mask, source):
         face = smooth(1.03,1.23,z)*(1-smooth(.51,.67,np.abs(x)))
         front = smooth(15.48,15.96,y+(.055*np.sin(x*31)+.031*np.sin(x*71)))
         coverage = 1-face*(1-front) if identifier.startswith("short") else np.ones_like(x)
-    alpha = rgb(np.where(mask,255*np.clip(coverage,0,1),0)).filter(ImageFilter.MaxFilter(5))
+    alpha = rgb(np.where(mask,255*np.clip(coverage,0,1),0))
+    if not identifier.startswith("eyebrow"):
+        alpha = alpha.filter(ImageFilter.MaxFilter(5))
     image.putalpha(alpha)
     return image
 
@@ -278,8 +294,12 @@ def main():
         if not cutout:
             image = dilation_edge(image,(70,65,60),mask)
         label = "Original fibers and geometry-derived UV opacity" if cutout else "Original fabric and UV dyes"
-        save(manifest,"hd-"+name,image,label,[SOURCE,path])
-        save(manifest,name,image,label,[SOURCE,path],512 if name.startswith(("eyebrow","eyelashes")) else 1024)
+        inputs = [SOURCE,path]
+        if name.startswith("eyebrow"):
+            label = "Tapered eyebrow fibers with a soft UV opacity mask"
+            inputs.append(Path(__file__).resolve())
+        save(manifest,"hd-"+name,image,label,inputs)
+        save(manifest,name,image,label,inputs,512 if name.startswith(("eyebrow","eyelashes")) else 1024)
     manifest["textures"]["charcoal-utility"] = previous["textures"]["charcoal-utility"]
     build_boots(OUTPUT, manifest)
     utility.fringe_atlas(OUTPUT, manifest)

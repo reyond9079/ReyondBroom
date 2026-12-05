@@ -1,0 +1,144 @@
+name: Publish the verified alpha.45 editor hotfix
+run-name: Alpha.45 hotfix - ${{ inputs.phase }}
+'on':
+  workflow_dispatch:
+    inputs:
+      phase:
+        required: true
+        type: choice
+        options:
+        - prepare
+        - publish
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editor-hotfix-release-0.6.0-alpha.45
+  cancel-in-progress: false
+
+env:
+  TAG: v0.6.0-alpha.45
+  CANDIDATE: 666f1a610e8207199784b5ac409236b441d3bc6a
+  BASE_MAIN: 2475ef94bc5d5fea5e8fc74d0a535a8f3534f854
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 3
+        persist-credentials: false
+    - name: Validate the source scope and exact package inventory
+      shell: bash
+      run: |
+        test "$(git show -s --format=%P "$GITHUB_SHA")" = "$CANDIDATE"
+        test "$(git show -s --format=%P "$CANDIDATE")" = "$BASE_MAIN"
+        test "$(git ls-remote --refs origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        test "$(git ls-remote --refs origin refs/tags/v0.6.0-alpha.44 | cut -f1)" = 9afdd94ded758461f6187de7db7885fffc0574b5
+        git diff --quiet "$CANDIDATE" "$GITHUB_SHA" -- . \
+          ':(exclude).github/workflows/editor-alpha45-hotfix.yml' \
+          ':(exclude).github/editor-alpha45-assets.tsv'
+        git diff --quiet "$BASE_MAIN" "$CANDIDATE" -- . \
+          ':(exclude).gitattributes' \
+          ':(exclude)THIRD-PARTY.md' \
+          ':(exclude)native/character/animation.h' \
+          ':(exclude)native/character/body_foundation.h' \
+          ':(exclude)native/character/body_surface.h' \
+          ':(exclude)native/character/document.h' \
+          ':(exclude)native/character/humanoid.h' \
+          ':(exclude)native/character/presets.h' \
+          ':(exclude)native/character/wardrobe.h' \
+          ':(exclude)native/ftebroom_character_editor.h' \
+          ':(exclude)runtime/characters/Adult-male-foundation.rbchar' \
+          ':(exclude)runtime/characters/Adult-male-rebuild.rbchar' \
+          ':(exclude)runtime/characters/adult-foundation-provenance.json' \
+          ':(exclude)runtime/characters/adult-male-foundation.rba' \
+          ':(exclude)runtime/characters/adult-male-surface-provenance.json' \
+          ':(exclude)runtime/characters/adult-male-surface.rbt' \
+          ':(exclude)scripts/test-character-core.py' \
+          ':(exclude)scripts/test-character-placement.py' \
+          ':(exclude)tests/test-character-core.cpp'
+        manifest=.github/editor-alpha45-assets.tsv
+        test "$(wc -l < "$manifest")" = 12
+        LC_ALL=C sort -cu "$manifest"
+        cut -f1 "$manifest" | uniq -d > "$RUNNER_TEMP/duplicates.txt"
+        test ! -s "$RUNNER_TEMP/duplicates.txt"
+
+  prepare:
+    if: inputs.phase == 'prepare'
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: rb23-release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 2
+        persist-credentials: false
+    - name: Create the protected tag and draft at the tested commit
+      env:
+        RELEASE_TAG_KEY: ${{ secrets.RB23_RELEASE_TAG_KEY }}
+      shell: bash
+      run: |
+        ref="refs/tags/$TAG"
+        test "$(git ls-remote --refs origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        existing="$(git ls-remote --refs origin "$ref" | cut -f1)"
+        if [[ -z "$existing" ]]; then
+          test -n "$RELEASE_TAG_KEY"
+          umask 077
+          signing="$(mktemp -d)"
+          trap 'rm -f "$signing/key" "$signing/known_hosts"; rmdir "$signing"' EXIT
+          printf '%s\n' "$RELEASE_TAG_KEY" > "$signing/key"
+          unset RELEASE_TAG_KEY
+          gh api meta --jq '.ssh_keys[] | select(startswith("ssh-ed25519 ")) | "github.com "+.' > "$signing/known_hosts"
+          test -s "$signing/known_hosts"
+          GIT_SSH_COMMAND="ssh -i '$signing/key' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile='$signing/known_hosts'" \
+            git push "git@github.com:$GITHUB_REPOSITORY.git" "$CANDIDATE:$ref"
+        fi
+        test "$(git ls-remote --refs origin "$ref" | cut -f1)" = "$CANDIDATE"
+        if ! gh release view "$TAG" --json isDraft > "$RUNNER_TEMP/rb45-release.json"; then
+          notes="$RUNNER_TEMP/rb45-release-notes.md"
+          cat > "$notes" <<'NOTES'
+        - The new adult male body is the default for new characters and male Character Creator presets. The Body tab can switch body bases for existing characters.
+        - Includes the final torso and shoulder geometry, revised hands and feet, and the updated grip and skinning.
+        - Torso fitting reference: [Ten24 Sample Scan by Ten24 Digital Capture](https://ten24.info/sample-scan/).
+        - Windows x64, Linux x64, and Linux SDL2 x64 builds include corresponding sources and SHA-256 files.
+        NOTES
+          gh release create "$TAG" --verify-tag --target "$CANDIDATE" --title 'ReyondBroom 0.6.0-alpha.45' \
+            --draft --prerelease --notes-file "$notes"
+        fi
+        gh release view "$TAG" --json isDraft,isPrerelease,tagName |
+          jq -e --arg tag "$TAG" '.isDraft and .isPrerelease and .tagName == $tag'
+
+  publish:
+    if: inputs.phase == 'publish'
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: rb23-release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Compare GitHub asset hashes and publish the exact prerelease
+      shell: bash
+      run: |
+        test "$(git ls-remote --refs origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        test "$(git ls-remote --refs origin "refs/tags/$TAG" | cut -f1)" = "$CANDIDATE"
+        gh release view "$TAG" --json isDraft,isPrerelease,tagName,assets > "$RUNNER_TEMP/rb45-draft.json"
+        jq -e --arg tag "$TAG" '.isDraft and .isPrerelease and .tagName == $tag' "$RUNNER_TEMP/rb45-draft.json"
+        jq -r '.assets[] | if .state == "uploaded" then [.name,.digest,.size] | @tsv else error("incomplete asset") end' \
+          "$RUNNER_TEMP/rb45-draft.json" | LC_ALL=C sort > "$RUNNER_TEMP/rb45-uploaded-assets.tsv"
+        cmp .github/editor-alpha45-assets.tsv "$RUNNER_TEMP/rb45-uploaded-assets.tsv"
+        gh release edit "$TAG" --draft=false --prerelease --latest=false
+        gh release view "$TAG" --json isDraft,isPrerelease,url |
+          jq -e 'select(.isDraft == false and .isPrerelease == true) | .url'

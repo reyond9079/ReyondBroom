@@ -1,0 +1,131 @@
+name: Publish the verified alpha.44 editor hotfix
+run-name: Alpha.44 hotfix - ${{ inputs.phase }}
+'on':
+  workflow_dispatch:
+    inputs:
+      phase:
+        required: true
+        type: choice
+        options:
+        - prepare
+        - publish
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editor-hotfix-release-0.6.0-alpha.44
+  cancel-in-progress: false
+
+env:
+  TAG: v0.6.0-alpha.44
+  CANDIDATE: 9afdd94ded758461f6187de7db7885fffc0574b5
+  BASE_MAIN: 9dd749c9b90b8784d1e90af895037833b52d38a0
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 3
+        persist-credentials: false
+    - name: Validate the source scope and exact package inventory
+      shell: bash
+      run: |
+        test "$(git show -s --format=%P "$GITHUB_SHA")" = "$CANDIDATE"
+        test "$(git show -s --format=%P "$CANDIDATE")" = "$BASE_MAIN"
+        test "$(git ls-remote --refs origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        test "$(git ls-remote --refs origin refs/tags/v0.6.0-alpha.43 | cut -f1)" = 735394a95b4367ab4857e53349fc2dd6af9d914e
+        git diff --quiet "$CANDIDATE" "$GITHUB_SHA" -- . \
+          ':(exclude).github/workflows/editor-alpha44-hotfix.yml' \
+          ':(exclude).github/editor-alpha44-assets.tsv'
+        git diff --quiet "$BASE_MAIN" "$CANDIDATE" -- . \
+          ':(exclude)patches/zzzz-editor-blend-depth-render.patch' \
+          ':(exclude)qc/brush_draw.qc' \
+          ':(exclude)qc/fb_view_options.qc' \
+          ':(exclude)qc/fb_view_options_tests.qc' \
+          ':(exclude)scripts/ci-plan.py' \
+          ':(exclude)scripts/test-translucent-contact.py' \
+          ':(exclude)scripts/test-view-options-linux.sh'
+        manifest=.github/editor-alpha44-assets.tsv
+        test "$(wc -l < "$manifest")" = 12
+        LC_ALL=C sort -cu "$manifest"
+        cut -f1 "$manifest" | uniq -d > "$RUNNER_TEMP/duplicates.txt"
+        test ! -s "$RUNNER_TEMP/duplicates.txt"
+
+  prepare:
+    if: inputs.phase == 'prepare'
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: rb23-release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 2
+        persist-credentials: false
+    - name: Create the protected tag and draft at the tested commit
+      env:
+        RELEASE_TAG_KEY: ${{ secrets.RB23_RELEASE_TAG_KEY }}
+      shell: bash
+      run: |
+        ref="refs/tags/$TAG"
+        test "$(git ls-remote --refs origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        existing="$(git ls-remote --refs origin "$ref" | cut -f1)"
+        if [[ -z "$existing" ]]; then
+          test -n "$RELEASE_TAG_KEY"
+          umask 077
+          signing="$(mktemp -d)"
+          trap 'rm -f "$signing/key" "$signing/known_hosts"; rmdir "$signing"' EXIT
+          printf '%s\n' "$RELEASE_TAG_KEY" > "$signing/key"
+          unset RELEASE_TAG_KEY
+          gh api meta --jq '.ssh_keys[] | select(startswith("ssh-ed25519 ")) | "github.com "+.' > "$signing/known_hosts"
+          test -s "$signing/known_hosts"
+          GIT_SSH_COMMAND="ssh -i '$signing/key' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile='$signing/known_hosts'" \
+            git push "git@github.com:$GITHUB_REPOSITORY.git" "$CANDIDATE:$ref"
+        fi
+        test "$(git ls-remote --refs origin "$ref" | cut -f1)" = "$CANDIDATE"
+        if ! gh release view "$TAG" --json isDraft > "$RUNNER_TEMP/rb44-release.json"; then
+          notes="$RUNNER_TEMP/rb44-release-notes.md"
+          cat > "$notes" <<'NOTES'
+        - Fixed flickering where water, triggers, glass, and other blended brush faces touch opaque geometry in the 3D editor.
+        - Quake II face translucency flags are respected in the editor preview.
+        - Windows x64, Linux x64, and Linux SDL2 x64 builds include corresponding sources and SHA-256 files.
+        NOTES
+          gh release create "$TAG" --verify-tag --target "$CANDIDATE" --title 'ReyondBroom 0.6.0-alpha.44' \
+            --draft --prerelease --notes-file "$notes"
+        fi
+        gh release view "$TAG" --json isDraft,isPrerelease,tagName |
+          jq -e --arg tag "$TAG" '.isDraft and .isPrerelease and .tagName == $tag'
+
+  publish:
+    if: inputs.phase == 'publish'
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: rb23-release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Compare GitHub asset hashes and publish the exact prerelease
+      shell: bash
+      run: |
+        test "$(git ls-remote --refs origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        test "$(git ls-remote --refs origin "refs/tags/$TAG" | cut -f1)" = "$CANDIDATE"
+        gh release view "$TAG" --json isDraft,isPrerelease,tagName,assets > "$RUNNER_TEMP/rb44-draft.json"
+        jq -e --arg tag "$TAG" '.isDraft and .isPrerelease and .tagName == $tag' "$RUNNER_TEMP/rb44-draft.json"
+        jq -r '.assets[] | if .state == "uploaded" then [.name,.digest,.size] | @tsv else error("incomplete asset") end' \
+          "$RUNNER_TEMP/rb44-draft.json" | LC_ALL=C sort > "$RUNNER_TEMP/rb44-uploaded-assets.tsv"
+        cmp .github/editor-alpha44-assets.tsv "$RUNNER_TEMP/rb44-uploaded-assets.tsv"
+        gh release edit "$TAG" --draft=false --prerelease --latest=false
+        gh release view "$TAG" --json isDraft,isPrerelease,url |
+          jq -e 'select(.isDraft == false and .isPrerelease == true) | .url'

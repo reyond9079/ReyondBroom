@@ -7,6 +7,7 @@ var float autocvar_ftebroom_show_entity_names=1,autocvar_ftebroom_show_entity_bo
 var float autocvar_ftebroom_render_faces=0,autocvar_ftebroom_shade_faces=1,autocvar_ftebroom_show_edges=1;
 var float autocvar_ftebroom_tool_opacity=.35;
 var float autocvar_ftebroom_clear_sky=1;
+#define FB_BLEND_DEPTH_BIAS "fte_blenddepth\n"
 int fb_clear_sky_faces;
 float fb_surface_shade(vector normal){return autocvar_ftebroom_shade_faces?0.6+0.4*fabs(normal*normalize('0.3 -0.5 1')):1;}
 var float autocvar_ftebroom_bounds_visible=1;
@@ -104,6 +105,7 @@ int fb_filter_face_tags(brushface_t *face,int contents)
     if(cvar("ftebroom_game_profile")==3){
         if(face->surfaceflags&640i)tags|=FB_TAG_CAULK;
         if(face->surfaceflags&256i)tags|=FB_TAG_HINT;
+        if(face->surfaceflags&48i)tags|=FB_TAG_TRANSLUCENT;
     }
     if(contents&134217728i)tags|=FB_TAG_DETAIL;
     if(contents&536870912i)tags|=FB_TAG_TRANSLUCENT;
@@ -290,6 +292,15 @@ float fb_surface_opacity(string source,int tags)
     }
     return 1;
 }
+float fb_brush_face_opacity(brushface_t *face,int tags)
+{
+    float opacity=fb_surface_opacity(face->shadername,tags);
+    if(opacity<1 || cvar("ftebroom_game_profile")!=3)return opacity;
+    // Quake II stores these per face, independently of the texture name.
+    if(face->surfaceflags&16i)return 1.0/3.0;
+    if(face->surfaceflags&32i)return 2.0/3.0;
+    return opacity;
+}
 // Register before either a MAP sky face or the editor background uses it.
 string fb_editor_sky_material(){
     static int ready;
@@ -299,6 +310,9 @@ string fb_editor_sky_material(){
 // Every editable preview keeps masked WAD texels, including selection/drag layers.
 string fb_surface_preview_shader(string source,float alpha)
 {
+    string material=fb_material_key(source);
+    string blend="";if(fb_shader_blend)blend=fb_shader_blend[material];
+    int blended=alpha<1 || blend!="";
     if(cvar("ftebroom_game_profile")==1 && cvar("ftebroom_shader_pack_enabled")){
         string packName=fb_material_key(source);
         if(packName=="reyondpack/sky"){
@@ -307,22 +321,23 @@ string fb_surface_preview_shader(string source,float alpha)
         }
         if(packName=="reyondpack/ocean"){
             string waterName=strcat("ftebroom/pack-water#",cvar_string("ftebroom_material_tag_epoch"));
-            shaderforname(waterName,"{\ncull none\nsort blend\n{\nprogram glsl/ftebroom_pack_ocean.glsl\nmap $whiteimage\nmap $linear:$nosrgb:$3d:textures/reyondpack/cloud-volume.ktx\nblendfunc blend\ndepthfunc less\ndepthwrite\n}\n}\n");return waterName;
+            shaderforname(waterName,strcat("{\ncull none\nsort blend\n",FB_BLEND_DEPTH_BIAS,"{\nprogram glsl/ftebroom_pack_ocean.glsl\nmap $whiteimage\nmap $linear:$nosrgb:$3d:textures/reyondpack/cloud-volume.ktx\nblendfunc blend\ndepthfunc less\ndepthwrite\n}\n}\n"));return waterName;
         }
-        if(substring(source,0,19)=="textures/reyondpack/" || substring(source,0,11)=="reyondpack/")return substring(source,0,9)=="textures/"?source:strcat("textures/",source);
+        if(!blended && (substring(source,0,19)=="textures/reyondpack/" || substring(source,0,11)=="reyondpack/"))return substring(source,0,9)=="textures/"?source:strcat("textures/",source);
     }
     if(cvar("ftebroom_game_profile")==1 && fb_sky_material(source))return cvar("ftebroom_clear_sky")?fb_editor_sky_material():source;
-    string material=fb_material_key(source),preview="";
+    string preview="";
     string lookup=fb_material_preview_key(material);
     if(fb_shader_previews)preview=fb_shader_previews[lookup];
     if(preview=="")preview=cvar("ftebroom_classic_map")?"textures/ftebroom/missing.tga":strcat("textures/",material);
     string shader=fb_surface_material_shader(material,alpha);
     int masked=cvar("ftebroom_quake1") && substring(material,0,1)=="{";if(fb_shader_masked)if((int)fb_shader_masked[material])masked=TRUE;
-    string blend="";if(fb_shader_blend)blend=fb_shader_blend[material];
-    // A blended brush must leave coplanar opaque surfaces in front.
-    string depth="depthwrite\n";if(alpha<1 || blend!="")depth=strcat("blendfunc ",blend!=""?blend:"blend","\ndepthfunc less\n");
+    // A strict depth comparison alone still flickers when two tessellations
+    // produce slightly different depth values for the same plane.
+    string depth="depthwrite\n";if(blended)depth=strcat("blendfunc ",blend!=""?blend:"blend","\ndepthfunc less\n");
     string program="";if(cvar("ftebroom_studio_material") && alpha>=1 && blend=="" && !masked)program="program ftebroom_unreal_wall\n";if(masked){string test="ge128";if(fb_shader_alpha_test)if(fb_shader_alpha_test[material]!="")test=fb_shader_alpha_test[material];if(alpha<1)program=strcat("program ftebroom_mask#",test=="lt128"?"LT128":test=="gt0"?"GT0":"GE128","\n");else depth=strcat("alphafunc ",test,"\n",depth);}
-    shaderforname(shader,strcat("{\ncull none\n",program,(alpha<1 || blend!="")?"sort blend\n":"sort opaque\n","{\nmap ",fb_map_quote(preview),"\nrgbgen vertex\nalphagen vertex\n",depth,"}\n}"));
+    string stages=strcat("{\nmap ",fb_map_quote(preview),"\nrgbgen vertex\nalphagen vertex\n",depth,"}\n}");
+    shaderforname(shader,strcat("{\ncull none\n",program,blended?"sort blend\n":"sort opaque\n",blended?FB_BLEND_DEPTH_BIAS:"",stages));
     return shader;
 }
 vector fb_material_image_size(string source)
@@ -402,7 +417,7 @@ int fb_render_append_brush(int n,int vertexOffset)
             fb_render_face_t *item=&fb_render_faces[fb_render_face_count++];
             brushface_t face=faces[f];int tags=fb_filter_face_tags(&face,contents);
             if(fb_filter_tags[n]&FB_TAG_TRIGGER)tags|=FB_TAG_TRIGGER;
-            float alpha=fb_surface_opacity(face.shadername,tags);
+            float alpha=fb_brush_face_opacity(&face,tags);
             float shade=1;if(autocvar_ftebroom_shade_faces)shade=0.6+0.4*fabs(face.planenormal*normalize('0.3 -0.5 1'));
             vector color='0.65 0.68 0.72'*shade,size='1 1 1';string shader="ftebroom/flatface";
             if(alpha<1)shader="ftebroom/flattransparent";
@@ -455,7 +470,7 @@ void fb_render_faces_prepare()
     if(fb_render_shader_pool)hash_destroytab(fb_render_shader_pool);fb_render_shader_pool=hash_createtab(1024,EV_POINTER);
     fb_render_face_count=0;memfree(fb_render_first);fb_render_first=memalloc(fb_node_capacity*sizeof(int));
     shaderforname("ftebroom/flatface","{\ncull none\nsort opaque\n{\nmap $whiteimage\nrgbgen vertex\ndepthwrite\n}\n}");
-    shaderforname("ftebroom/flattransparent","{\ncull none\n{\nmap $whiteimage\nrgbgen vertex\nalphagen vertex\nblendfunc blend\ndepthfunc less\n}\n}");
+    shaderforname("ftebroom/flattransparent",strcat("{\ncull none\nsort blend\n",FB_BLEND_DEPTH_BIAS,"{\nmap $whiteimage\nrgbgen vertex\nalphagen vertex\nblendfunc blend\ndepthfunc less\n}\n}"));
     if(autocvar_ftebroom_render_faces==2)return;
     static vector points[64];
     // Reuse four packed buffers rather than fragmenting the QC heap per face.
@@ -583,7 +598,7 @@ void fb_uv_draw()
         int count=fb_uv_points_count[f];if(count<3 || count>64)continue;
         brushface_t face=fb_uv_preview[f];if(fb_compiler_only_face(&face) || !fb_filter_face_visible(node,f,&face,fb_uv_contents))continue;int tags=fb_filter_face_tags(&face,fb_uv_contents);
         if(node<fb_filter_tag_count && (fb_filter_tags[node]&FB_TAG_TRIGGER))tags|=FB_TAG_TRIGGER;
-        float alpha=fb_surface_opacity(face.shadername,tags),shade=fb_surface_shade(face.planenormal);
+        float alpha=fb_brush_face_opacity(&face,tags),shade=fb_surface_shade(face.planenormal);
         if(alpha==1 && (vector)getproperty(VF_ORIGIN)*face.planenormal<face.planedist-.01)continue;
         string shader=alpha<1?"ftebroom/flattransparent":"ftebroom/flatface";vector size='1 1 1',color='0.65 0.68 0.72'*shade;
         if(!autocvar_ftebroom_render_faces){shader=fb_surface_preview_shader(face.shadername,alpha);size=drawgetimagesize(shader);size_x=max(1,size_x);size_y=max(1,size_y);color='1 1 1'*shade;if(fb_material_key(face.shadername)=="ftebroom/grid")color*=.8;}

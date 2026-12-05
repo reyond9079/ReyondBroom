@@ -2,6 +2,7 @@ string fb_surface_preview_shader(string source,float alpha);
 vector fb_material_image_size(string source);
 float fb_surface_shade(vector normal);
 float fb_surface_opacity(string source,int tags);
+float fb_brush_face_opacity(brushface_t *face,int tags);
 int fb_filter_face_tags(brushface_t *face,int contents);
 int fb_compiler_only_face(brushface_t *face);
 float fb_preview_grid_alpha();
@@ -69,7 +70,7 @@ void(int mod, int id, float alpha) DrawEngineBrushFaded =
 		//because lightmaps are special things, we end up in a real mess. so lets just make sure there's a shader now, because we can.
 		//FIXME: we don't manage to pick up the size of the original wad image
 		
-        float fadedAlpha=alpha*fb_surface_opacity(faces[f].shadername,fb_filter_face_tags(&faces[f],contents));
+        float fadedAlpha=alpha*fb_brush_face_opacity(&faces[f],fb_filter_face_tags(&faces[f],contents));
         string materialname=fb_surface_preview_shader(faces[f].shadername,fadedAlpha);
         vector faceColor=col;if(cvar("ftebroom_classic_map"))faceColor*=fb_surface_shade(faces[f].planenormal);
 
@@ -161,7 +162,7 @@ void(brushface_t *faces, int numfaces, vector col, float alpha) DrawQCBrushTextu
 			//this is unfortunate. the built in shaders expect to use lightmaps. we don't have those.
 			//because lightmaps are special things, we end up in a real mess. so lets just make sure there's a shader now, because we can.
 			//FIXME: we don't manage to pick up the size of the original wad image
-			float faceAlpha=alpha*fb_surface_opacity(faces[f].shadername,fb_filter_face_tags(&faces[f],0));
+			float faceAlpha=alpha*fb_brush_face_opacity(&faces[f],fb_filter_face_tags(&faces[f],0));
             string materialname=fb_surface_preview_shader(faces[f].shadername,faceAlpha);
             vector faceColor=col;if(cvar("ftebroom_classic_map"))faceColor*=fb_surface_shade(faces[f].planenormal);
 

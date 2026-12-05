@@ -98,6 +98,12 @@ void fb_viewopts_tag_tests()
     flagFace.surfaceflags=512i;int skip=fb_compiler_only_face(&flagFace);
     flagFace.surfaceflags=32i;
     fb_viewopts_expect(nodraw && skip && !fb_compiler_only_face(&flagFace),"quake2_nodraw_skip_flags_preserve_glass");
+    int translucent=fb_filter_face_tags(&flagFace,0);
+    float trans66=fb_brush_face_opacity(&flagFace,translucent);
+    flagFace.surfaceflags=16i;
+    float trans33=fb_brush_face_opacity(&flagFace,fb_filter_face_tags(&flagFace,0));
+    fb_viewopts_expect((translucent&FB_TAG_TRANSLUCENT) && fabs(trans66-2.0/3.0)<.001
+        && fabs(trans33-1.0/3.0)<.001,"quake2_surface_flags_select_translucent_pass");
     cvar_set("ftebroom_game_profile",ftos(savedProfile));cvar_set("ftebroom_quake1","1");
     brush_get(1,brush,faces,6,&contents);
     for(int t=0;t<6;t++)faces[t].shadername=t==5?"textures/tools/SKIP.TGA":"trigger";

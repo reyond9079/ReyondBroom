@@ -1,0 +1,24 @@
+--- a/engine/gl/gl_shader.c
++++ b/engine/gl/gl_shader.c
+@@ -1282,6 +1282,13 @@
+ 	shader->polyoffset.unit = -25 * m;
+ 	shader->polyoffset.factor = -0.05;
+ 	shader->flags |= SHADER_POLYGONOFFSET;	//some backends might be lazy and only allow simple values.
++}
++
++// Keep opaque geometry in front when an editor blend pass meets the same plane.
++static void Shader_EditorBlendDepth (parsestate_t *ps, const char **ptr)
++{
++	ps->s->polyoffset.unit = 4;
++	ps->s->polyoffset.factor = 0.03125f;
+ }
+ 
+ static void Shader_EntityMergable (parsestate_t *ps, const char **ptr)
+@@ -3058,6 +3065,7 @@
+ 	{"nomipmaps",			Shader_NoMipMaps,			Q3},
+ 	{"nopicmip",			Shader_NoPicMip,			Q3},
+ 	{"polygonoffset",		Shader_PolygonOffset,		Q3},
++	{"blenddepth",			Shader_EditorBlendDepth,	"fte"},
+ 	{"sort",				Shader_Sort,				Q3},
+ 	{"deformvertexes",		Shader_DeformVertexes,		Q3},
+ 	{"portal",				Shader_Portal,				Q3},

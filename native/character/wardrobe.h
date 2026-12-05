@@ -846,7 +846,10 @@ inline Vec3 bodyProfileDelta(const Vec3& point,const Vec3& scannedDelta,double p
 
 inline Humanoid assemble(const Humanoid& rig, const Document& doc, const WardrobeReader& assets,
                          bool fitBodyRig = false) {
+  if (doc.useAdultMaleSurface && !rig.adultMaleSurface)
+    throw std::runtime_error("The replacement male body is unavailable");
   Humanoid dressed = rig;
+  dressed.useBodySurfaceMotion = doc.useAdultMaleSurface;
   auto points = morphBody(rig,doc);
   const auto* body = rig.bodyShapes.get();
   const auto anatomyAt = [&](const Vec3& point) {
@@ -939,7 +942,9 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
     return point[1]>10.60 && point[1]<13.75 && point[2]<.24 && std::abs(point[0])<2.20;
   }) : FittingSurface{};
   std::vector<bool> hide(65536);
+  // The replacement skin owns its weld IDs. Start wardrobe IDs after it.
   std::uint32_t sourceOffset = 65536;
+  if (doc.useAdultMaleSurface) sourceOffset += std::uint32_t(rig.adultMaleSurface->points.size());
   const std::string_view hairMesh=hairstyle.mesh;
   const bool followsNeck=!*hat && (hairMesh.rfind("bob",0)==0 || hairMesh.rfind("long",0)==0 ||
                                   hairMesh=="ponytail01");
@@ -961,6 +966,13 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
         const auto base = entry.anchors[i];
         anchor = add(anchor,mul(base,entry.factors[i]));
         auto changed = add(morphPoint(doc,base),faceShapeDelta(rig,doc,entry.faceAnchors[i]));
+        if (doc.adultMaleFoundation) {
+          const auto source=entry.faceAnchors[i];
+          if (source<rig.adultMaleFoundation->size())
+            changed=add(changed,rig.adultMaleFoundation->at(source));
+          changed=add(changed,foundationVolume(base,doc.foundationRibWidth,doc.foundationThighVolume,
+                                               doc.foundationCalfVolume));
+        }
         if (doc.bodyProfile!=0.) changed = add(changed,anatomyAt(base));
         delta = add(delta,mul(sub(changed,base),entry.factors[i]));
       }
@@ -1217,12 +1229,17 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
       dressed.vertices[i].position=sub(dressed.vertices[i].position,mul(unit(normal),inset));
     }
   }
-  dressed.triangles.erase(std::remove_if(dressed.triangles.begin(),dressed.triangles.end(),
-      [&](const Triangle& face) {
-        return face.material == 0 && std::all_of(face.indices.begin(),face.indices.end(),[&](unsigned index) {
-          return covered(index) && !necklineBoundary[rig.vertices[index].source];
-        });
-      }),dressed.triangles.end());
+  const auto hideSkin=[&](unsigned index) {
+    return covered(index) && !necklineBoundary[rig.vertices[index].source];
+  };
+  if (doc.useAdultMaleSurface) {
+    replaceMaleBodySurface(dressed,*rig.adultMaleSurface,hideSkin);
+  } else {
+    dressed.triangles.erase(std::remove_if(dressed.triangles.begin(),dressed.triangles.end(),
+        [&](const Triangle& face) {
+          return face.material==0 && std::all_of(face.indices.begin(),face.indices.end(),hideSkin);
+        }),dressed.triangles.end());
+  }
   std::vector<bool> used(dressed.vertices.size());
   for (const auto& face : dressed.triangles)
     for (const auto id : face.indices) used[id] = true;
@@ -1235,7 +1252,7 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
   dressed.vertices.resize(count);
   for (auto& face : dressed.triangles)
     for (auto& index : face.indices) index = remap[index];
-  const auto legRise = fitBodyRig ? .69*doc.values[Height] : 0.;
+  const auto legRise = fitBodyRig && !doc.adultMaleFoundation && !doc.useAdultMaleSurface ? .69*doc.values[Height] : 0.;
   for (std::size_t i=0; i<dressed.joints.size(); ++i) {
     auto& joint = dressed.joints[i];
     const auto bind = joint.bindPosition;
@@ -1290,6 +1307,8 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
   };
   const auto fittedPosition = [&](Vec3 point,double shift) {
     auto fitted = proportions(point,shift,utilityFit,legRise);
+    if (doc.adultMaleFoundation)
+      fitted=foundationLegProportions(fitted,doc.foundationLegRatio);
     if (doc.faceTemplate==fieldTechnicianFaceTemplate && point[1]>13.9) {
       // Sample the same local deformation for every outfit. The utility
       // outfit uses the reference coordinates directly, while other outfits
@@ -1318,6 +1337,8 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
     if (axes) joint.bindPosition = add(joint.bindPosition,armOffset[i]);
     const auto shift = armShift[i]>=0 ? armShift[i] : torsoShift(joint.bindPosition[1]);
     joint.bindPosition = fittedPosition(joint.bindPosition,shift);
+    if (doc.useAdultMaleSurface)
+      joint.bindPosition=add(joint.bindPosition,rig.adultMaleSurface->jointOffsets[i]);
     joint.inverseBind = bb::translate(mul(joint.bindPosition,-1));
   }
   if (fitBodyRig) {
@@ -1355,6 +1376,7 @@ inline Humanoid assemble(const Humanoid& rig, const Document& doc, const Wardrob
       }
     }
   }
+  if (dressed.useBodySurfaceMotion) recordFootSupport(dressed);
   return dressed;
 }
 } // namespace ftebroom::character

@@ -41,7 +41,7 @@ def editor_process(arguments, root, stream, hardware=False):
 
 def exercise(root, out, compile_assets, document_only=False, startup_placement=False, motion_fixture=None,
              legacy_fixture=None, fit_fixture=None, pose_phase=.25, benchmark=False, export_goldsrc=False,
-             export_iqm=None, catalog_only=False, morph_sweep=False):
+             export_iqm=None, catalog_only=False, morph_sweep=False, body_base=False):
     data = root / "ftebroom"
     telemetry = data / "placement-ui-live.json"
     telemetry.unlink(missing_ok=True)
@@ -65,7 +65,7 @@ def exercise(root, out, compile_assets, document_only=False, startup_placement=F
             texture = folder/name
             texture.parent.mkdir(parents=True,exist_ok=True)
             texture.write_bytes(bytes(header) + bytes([116,108,92]) * (64*64))
-    startup_map = startup_placement or fit_fixture or catalog_only or morph_sweep
+    startup_map = startup_placement or fit_fixture or catalog_only or morph_sweep or body_base
     profile = 4 if export_goldsrc else 1 if startup_map else 0
     (root / "ftebroom-game-profile.txt").write_text(f'{profile} 0 "" "" "" "" 1 0 "" 1 1\n')
     fit_command = ""
@@ -303,6 +303,44 @@ def exercise(root, out, compile_assets, document_only=False, startup_placement=F
             rect = live()["widgets"]["character/viewport"]
             x, y, w, h = (int(rect[key]) for key in ("x", "y", "width", "height"))
             return capture().convert("RGB").crop((x+3,y+3,x+w-3,y+h-3))
+
+        def exercise_body_base():
+            click("menu/plugins")
+            click("menu/plugins/character")
+            wait(lambda:state()["open"] and state()["previewTriangles"]>0 and not state()["error"])
+            click("character/save")
+            path = Path(wait(lambda:(p := live()["browsePath"]) and p.endswith(".rbchar") and p))
+            click("file-choose")
+            wait(path.is_file)
+
+            def saved():
+                return json.loads(path.read_text(encoding="utf-8"))
+
+            key = "bodyFoundation"
+            value = "adult-male-surface-v1"
+            check(saved()[key]==value,"A fresh character saves with the adult male body base")
+            for name, expected in (("Morgan",None),("Casey",value),("Riley",value)):
+                choose("character/preset",name)
+                wait(lambda:state()["name"]==name and state()["revision"]==state()["applied"] and not state()["error"])
+                click("character/save")
+                wait(lambda:not state()["dirty"] and saved()["name"]==name)
+                check(saved().get(key)==expected,f"{name} saves with the selected preset's body base")
+                screenshot("preset-"+name.lower()+".png")
+
+            choose("character/body-base","original")
+            wait(lambda:state()["dirty"] and state()["revision"]==state()["applied"])
+            click("character/save")
+            wait(lambda:not state()["dirty"] and key not in saved())
+            click("character/undo")
+            wait(lambda:state()["dirty"] and state()["revision"]==state()["applied"])
+            click("character/save")
+            wait(lambda:not state()["dirty"] and saved().get(key)==value)
+            click("character/new")
+            wait(lambda:state()["name"]=="Human" and not state()["path"])
+            ui.console(f'ftebroom_character "{path.as_posix()}"')
+            wait(lambda:Path(state()["path"])==path and state()["name"]=="Riley" and
+                 state()["revision"]==state()["applied"] and not state()["error"])
+            check(saved().get(key)==value,"Switching body base, Undo and reopening preserve the selected base")
 
         def exercise_morphs():
             click("menu/plugins")
@@ -747,6 +785,9 @@ def exercise(root, out, compile_assets, document_only=False, startup_placement=F
             if catalog_only:
                 exercise_catalog()
                 return
+            if body_base:
+                exercise_body_base()
+                return
             if fit_fixture:
                 wait(lambda:state()["open"] and state()["applied"] and state()["revision"]==state()["applied"])
                 assert not state()["error"] and live()["profile"]==profile
@@ -911,6 +952,7 @@ def main():
     parser.add_argument("--compile-assets",action="store_true",help="Compile a sealed room with the placed model")
     parser.add_argument("--document-only",action="store_true",help="Exercise document guards and animation controls")
     parser.add_argument("--catalog-only",action="store_true",help="Inspect native previews, tabs and one rendered animation")
+    parser.add_argument("--body-base",action="store_true",help="Check the adult male body base through the native character UI")
     parser.add_argument("--morph-sweep",action="store_true",help="Verify all 48 sliders using native X11 input")
     parser.add_argument("--motion-fixture",type=Path,help="Canonical animation GLB for the document import test")
     parser.add_argument("--legacy-fixture",type=Path,help="Previously saved Field Technician document")
@@ -940,7 +982,7 @@ def main():
                  args.motion_fixture.resolve() if args.motion_fixture else None,
                  args.legacy_fixture.resolve() if args.legacy_fixture else None,
                  args.fit_fixture.resolve() if args.fit_fixture else None,args.pose_phase,args.benchmark,
-                 args.export_goldsrc,args.export_iqm,args.catalog_only,args.morph_sweep)
+                 args.export_goldsrc,args.export_iqm,args.catalog_only,args.morph_sweep,args.body_base)
 
 
 if __name__ == "__main__":

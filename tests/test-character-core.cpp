@@ -167,6 +167,41 @@ int main(int argc, char** argv) try {
   readBodyShapes(rig,bodyShapes);
   rejects([&] { readBodyShapes(rig,std::string_view(bodyShapes).substr(0,100)); },
           "Accepted a truncated body shape asset");
+  {
+    std::ifstream asset(assets/"adult-male-foundation.rba",std::ios::binary);
+    const std::string bytes((std::istreambuf_iterator<char>(asset)),{});
+    const Document legacy;
+    const auto baseline=morphBody(rig,legacy);
+    readAdultMaleFoundation(rig,bytes);
+    check(morphBody(rig,legacy)==baseline,"Loading the body foundation changed legacy geometry");
+    auto selected=legacy;
+    selected.adultMaleFoundation=true;
+    selected.values[Height]=.48;
+    const auto jointCount=rig.joints.size();
+    const auto after=morphBody(rig,selected);
+    check(after!=baseline && bodyScale(selected)>1. && rig.joints.size()==jointCount,
+          "The foundation must change surface anatomy independently from height and rig");
+    const auto reopened=readDocument(writeDocument(selected,rig).dump(),rig);
+    check(reopened.adultMaleFoundation && morphBody(rig,reopened)==after,
+          "The anatomy foundation did not round trip");
+    selected.foundationRibWidth=.45;
+    selected.foundationThighVolume=.27;
+    selected.foundationCalfVolume=-.34;
+    selected.foundationLegRatio=.35;
+    const auto controls=readDocument(writeDocument(selected,rig).dump(),rig);
+    check(controls.foundationRibWidth==.45 && controls.foundationThighVolume==.27 &&
+          controls.foundationCalfVolume==-.34 && controls.foundationLegRatio==.35,
+          "Regional body controls failed to round trip");
+    const auto scaled=morphBody(rig,controls);
+    check(scaled!=after && bodyScale(controls)==bodyScale(reopened),
+          "Surface volume controls must be independent from height");
+    check(foundationLegProportions({0,0,0},.8)==Vec3{} &&
+          foundationLegProportions({0,16,0},.8)==Vec3{0,16,0} &&
+          foundationLegProportions({0,8.3,0},.8)[1]>8.3,
+          "Leg proportions must preserve ground and stature");
+    rejects([&] { readAdultMaleFoundation(rig,std::string_view(bytes).substr(0,100)); },
+            "Accepted a truncated adult body shape");
+  }
   check(rig.joints.size() == 79, "Unexpected canonical joint count");
   check(rig.rigHash == "cde0140324705662f4d60659adaf5966d74c8eb40506b7770403c6037a2be10b",
         "Unexpected rig digest");
@@ -832,6 +867,99 @@ int main(int argc, char** argv) try {
     std::cout << "PASS 768 deterministic mutations across character, rig, wardrobe and GLB parsers\n";
   }
   const Animator animator(rig);
+  {
+    std::ifstream asset(assets/"adult-male-surface.rbt",std::ios::binary);
+    const std::string mesh((std::istreambuf_iterator<char>(asset)),{});
+    readMaleBodySurface(rig,mesh);
+    rejects([&] {readMaleBodySurface(rig,std::string_view(mesh).substr(0,215));},
+            "Accepted a truncated replacement topology");
+    std::ifstream preset(assets/"Adult-male-rebuild.rbchar",std::ios::binary);
+    const std::string contents((std::istreambuf_iterator<char>(preset)),{});
+    const auto rebuilt=readDocument(contents,rig);
+    const auto reopened=readDocument(writeDocument(rebuilt,rig).dump(),rig);
+    check(reopened.useAdultMaleSurface && !reopened.adultMaleFoundation,
+          "Replacement topology did not survive a character round trip");
+    const auto newBody=assemble(rig,reopened,lookup,true);
+    auto old=reopened;
+    old.useAdultMaleSurface=false;
+    const auto oldBody=assemble(rig,old,lookup,true);
+    check(newBody.vertices.size()!=oldBody.vertices.size() && newBody.joints.size()==oldBody.joints.size(),
+          "The replacement topology must keep the original rig");
+    check(newBody.useBodySurfaceMotion && !newBody.footSupport[0].points.empty() &&
+          !newBody.footSupport[1].points.empty() && !oldBody.useBodySurfaceMotion,
+          "The fitted anatomy preset must carry its own sole contact points");
+    const Animator replacementMotion(newBody,true);
+    for (const auto& clip : clips) {
+      const auto pose=replacementMotion.sample(clip,clip.seconds*.37);
+      const auto matrices=skinMatrices(newBody,pose.rotations,pose.root);
+      for (const auto& vertex : newBody.vertices) {
+        const auto point=deform(vertex,vertex.position,matrices);
+        const auto squaredDistance=dot(point,point);
+        if (!(squaredDistance<26.*26.))
+          throw std::runtime_error("The male body produced invalid skinning in "+std::string(clip.id));
+      }
+    }
+    auto change=reopened;
+    change.values[ShoulderWidth]=.61;
+    const auto changed=assemble(rig,change,lookup,true);
+    check(changed.vertices.size()==newBody.vertices.size() &&
+          std::mismatch(changed.vertices.begin(),changed.vertices.end(),newBody.vertices.begin(),
+              [](const auto& a,const auto& b) {return a.position==b.position;}).first!=changed.vertices.end(),
+          "The legacy shoulder morph did not deform the replacement mesh");
+    std::array<std::string,materialCount> paths;
+    paths.fill("$whiteimage");
+    check(exportIqm(newBody,reopened,paths,true).compare(0,15,"INTERQUAKEMODEL")==0 &&
+          exportGlb(newBody,reopened,true).compare(0,4,"glTF")==0,
+          "Replacement surface export failed");
+    const auto fresh=newCharacterDocument();
+    check(fresh.useAdultMaleSurface && !readDocument(writeDocument(Document{},rig).dump(),rig).useAdultMaleSurface,
+          "New characters must use the adult male base and legacy saves must retain their base");
+    const auto verifyBody=[&](const Document& character,bool fitted) {
+      const auto body=assemble(rig,character,lookup,fitted);
+      check(body.useBodySurfaceMotion==character.useAdultMaleSurface,"The body base failed to reach the animation rig");
+      if (!character.useAdultMaleSurface) return;
+      const auto wardrobeStart=65536u+rig.adultMaleSurface->points.size();
+      for (const auto& face : body.triangles) for (auto v : face.indices) {
+        const auto id=body.vertices[v].source;
+        check(face.material==0 ? (id>=65536u && id<wardrobeStart) : (id<65536u || id>=wardrobeStart),
+              "Replacement skin shares a weld ID with clothing or facial hair");
+      }
+    };
+    verifyBody(fresh,false);
+    verifyBody(fresh,true);
+    for (const auto& preset : presets) {
+      const auto selected=applyCreationPreset(reopened,preset);
+      check(selected.useAdultMaleSurface==(preset.profile>0.),"A character preset selected the wrong body base");
+      const auto saved=readDocument(writeDocument(selected,rig).dump(),rig);
+      check(saved.useAdultMaleSurface==selected.useAdultMaleSurface,"A preset lost its body base on reopen");
+      verifyBody(saved,false);
+      verifyBody(saved,true);
+    }
+    std::cout << "PASS default character and all male presets use the replacement body, with separate skin and wardrobe weld IDs\n";
+    std::cout << "PASS replacement male topology, legacy morph, GLB and IQM export\n";
+  }
+  {
+    std::ifstream preset(assets/"Adult-male-foundation.rbchar", std::ios::binary);
+    check(preset.good(), "Unable to open the bundled adult body preset");
+    const std::string contents((std::istreambuf_iterator<char>(preset)), {});
+    auto foundation = readDocument(contents, rig);
+    const auto rest = assemble(rig, foundation, lookup, true);
+    foundation.foundationLegRatio = .35;
+    const auto body = assemble(rig, foundation, lookup, true);
+    check(foundation.adultMaleFoundation && body.joints.size()==rig.joints.size(),
+          "The adult body preset must assemble with the canonical rig");
+    const auto knee = std::find_if(body.joints.begin(), body.joints.end(),
+                                   [](const auto& joint) { return joint.name=="lowerleg01.L"; });
+    check(knee!=body.joints.end() &&
+          knee->bindPosition!=rest.joints[std::size_t(knee-body.joints.begin())].bindPosition,
+          "The adult leg proportions did not reach the assembled skeleton");
+    std::array<std::string,materialCount> materials;
+    materials.fill("$whiteimage");
+    check(exportGlb(body, foundation, true).compare(0,4,"glTF")==0 &&
+          exportIqm(body, foundation, materials, true).compare(0,15,"INTERQUAKEMODEL")==0,
+          "The adult body preset must export GLB and IQM");
+    std::cout << "PASS bundled adult body preset, fitted rig, GLB and IQM export\n";
+  }
   {
     const auto doc = applyPreset({},presets[0]);
     auto build = doc;

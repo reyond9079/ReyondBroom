@@ -1,0 +1,16 @@
+{
+  "license": "CC0-1.0",
+  "source": "GEO-body_male_realistic, Blender Studio Human Base Meshes v1.4.1",
+  "source_url": "https://mirror.blender.org/demo/asset-bundles/human-base-meshes/",
+  "method": "Adapted donor topology with re-bound hands and feet and canonical deformation transfer. Torso volume fitted to registered cross sections of the credited scan with the existing weights and animation rig.",
+  "files": {
+    "adult-male-surface.rbt": "8e0a35529edef7ab75f90b81ba7ea25bc3347648ee7e946a0ca89cf173a05a3c",
+    "Adult-male-rebuild.rbchar": "e1d7cbb6921ab76ac53bd737f583c3fbbfa38b10b5e3c5b9c83fe981f63a9743"
+  },
+  "geometryReference": {
+    "credit": "Ten24 Digital Capture, Ten24 Sample Scan",
+    "sourceUrl": "https://ten24.info/sample-scan/",
+    "terms": "Commercial and personal project use with credit.",
+    "use": "Cross-sectional torso measurements. The original scan mesh is not distributed."
+  }
+}

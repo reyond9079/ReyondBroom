@@ -100,4 +100,9 @@ inline Document applyPreset(Document doc,const CharacterPreset& preset) {
   doc.hairline = preset.hairline;
   return doc;
 }
+
+inline Document applyCreationPreset(Document doc,const CharacterPreset& preset) {
+  selectBodyBase(doc,preset.profile>0.);
+  return applyPreset(std::move(doc),preset);
+}
 } // namespace ftebroom::character

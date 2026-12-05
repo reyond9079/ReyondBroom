@@ -40,6 +40,10 @@ Polygon Cut/Spawn and symmetry behavior were studied against UltimateTrenchBroom
   from MakeHuman's CC0 graphics assets. The pinned revision, source hashes and
   license are in `runtime/characters`. The converter and Character Creator
   implementation are part of ReyondBroom.
+  The adult male body base uses the Blender Studio Human Base Meshes v1.4.1
+  mesh `GEO-body_male_realistic` (CC0). Credit to Ten24 Digital Capture for the
+  [Ten24 Sample Scan](https://ten24.info/sample-scan/) used to fit the torso.
+  The body asset and its provenance are in `runtime/characters`.
 
 
 - Model authoring geometry, box UV, animation and codec behavior was studied

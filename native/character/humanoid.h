@@ -109,6 +109,13 @@ struct TorsoProfile {
   }
 };
 
+struct MaleBodySurface;
+
+struct FootSupport {
+  std::vector<Vec3> points;
+  double floor=0.;
+};
+
 struct Humanoid {
   std::string rigHash;
   std::vector<Joint> joints;
@@ -116,6 +123,10 @@ struct Humanoid {
   std::vector<Triangle> triangles;
   std::shared_ptr<const FaceShapes> faceShapes;
   std::shared_ptr<const BodyShapes> bodyShapes;
+  std::shared_ptr<const std::vector<Vec3>> adultMaleFoundation;
+  std::shared_ptr<const MaleBodySurface> adultMaleSurface;
+  bool useBodySurfaceMotion = false;
+  std::array<FootSupport,2> footSupport;
   TorsoProfile torso;
 };
 

@@ -1,0 +1,10 @@
+{
+  "license": "CC0-1.0",
+  "source": "Blender Studio Human Base Meshes v1.4.1, GEO-body_male_realistic",
+  "source_url": "https://mirror.blender.org/demo/asset-bundles/human-base-meshes/",
+  "method": "Offline cross-section registration and landmark modelling on the canonical deformable cage.",
+  "files": {
+    "adult-male-foundation.rba": "16ba553403ac583a468e36d06471914af17bcc8fdaae4d796c31664291a50ca4",
+    "Adult-male-foundation.rbchar": "f02da5529b8761a05dcdcd5192fa10b2fc6601398867cb7a2af3899f06ab5acc"
+  }
+}

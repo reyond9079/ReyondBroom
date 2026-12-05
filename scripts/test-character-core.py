@@ -25,6 +25,10 @@ def check_assets():
     for shape in ("face","body"):
         shapes = json.loads((root/f"{shape}-shapes-provenance.json").read_text(encoding="utf-8"))
         expected.update({root/name: digest for name,digest in shapes["files"].items()})
+    foundation = json.loads((root/"adult-foundation-provenance.json").read_text(encoding="utf-8"))
+    expected.update({root/name: digest for name,digest in foundation["files"].items()})
+    replacement = json.loads((root/"adult-male-surface-provenance.json").read_text(encoding="utf-8"))
+    expected.update({root/name: digest for name,digest in replacement["files"].items()})
     wardrobe = root / "wardrobe"
     registry = json.loads((wardrobe / "provenance.json").read_text(encoding="utf-8"))
     ids, atlas_ids = set(), set()

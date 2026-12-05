@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include "animation.h"
+#include "body_foundation.h"
+#include "body_surface.h"
 #include "../third_party/json.hpp"
 #include <optional>
 #include <random>
@@ -118,6 +120,9 @@ struct Document {
   // Zero keeps documents produced before the face templates on their original geometry.
   double faceProfile = 0;
   double bodyProfile = 0;
+  bool adultMaleFoundation = false;
+  bool useAdultMaleSurface = false;
+  double foundationRibWidth=0., foundationThighVolume=0., foundationCalfVolume=0., foundationLegRatio=0.;
   unsigned faceTemplate = 0, eyebrow = 0;
   double browThickness = 0;
   double hairVolume = 0, hairLength = 0, hairline = 0;
@@ -125,6 +130,23 @@ struct Document {
   bool hat = true;
   int exportProfile = -1; // Follow the map profile unless the document specifies a target.
 };
+
+inline void selectBodyBase(Document& doc, bool adultMale) {
+  doc.useAdultMaleSurface = adultMale;
+  doc.adultMaleFoundation = false;
+  doc.foundationRibWidth = doc.foundationThighVolume = doc.foundationCalfVolume = doc.foundationLegRatio = 0.;
+}
+
+inline Document newCharacterDocument() {
+  Document doc;
+  selectBodyBase(doc,true);
+  doc.faceProfile = .55;
+  doc.bodyProfile = .76;
+  doc.faceTemplate = 1;
+  doc.eyebrow = 2;
+  doc.eyes = {.27,.22,.17};
+  return doc;
+}
 inline constexpr unsigned outfitCount = 13, hairstyleCount = 18, complexionCount = 8;
 inline constexpr unsigned selectableFaceTemplateCount = 4;
 // Keep this ID readable for saved documents even though it is retired.
@@ -157,6 +179,12 @@ inline nlohmann::json writeDocument(const Document& doc, const Humanoid& rig) {
           {"hairVolume",doc.hairVolume}, {"hairLength",doc.hairLength}, {"hairline",doc.hairline},
           {"faceAsymmetry",doc.faceAsymmetry}};
   if (doc.browThickness!=0.) output["browThickness"]=doc.browThickness;
+  if (doc.useAdultMaleSurface) output["bodyFoundation"]="adult-male-surface-v1";
+  else if (doc.adultMaleFoundation) output["bodyFoundation"]="adult-male-v2";
+  if (doc.adultMaleFoundation && (doc.foundationRibWidth || doc.foundationThighVolume ||
+                                  doc.foundationCalfVolume || doc.foundationLegRatio))
+    output["foundationShape"]={{"ribWidth",doc.foundationRibWidth},{"thighVolume",doc.foundationThighVolume},
+                               {"calfVolume",doc.foundationCalfVolume},{"legRatio",doc.foundationLegRatio}};
   if (!doc.animationAsset.empty()) output["animationAsset"]=doc.animationAsset;
   if (!doc.customWardrobe.empty()) output["customWardrobe"]=doc.customWardrobe;
   if (doc.wardrobeLicense) {
@@ -248,6 +276,25 @@ inline Document decodeDocument(const nlohmann::json& value, const Humanoid& rig)
   if (value.contains("complexion")) doc.complexion = readIndex("complexion",complexionCount);
   if (value.contains("faceProfile")) doc.faceProfile = boundedNumber(value.at("faceProfile"),-1,1);
   if (value.contains("bodyProfile")) doc.bodyProfile = boundedNumber(value.at("bodyProfile"),-1,1);
+  if (value.contains("bodyFoundation")) {
+    const auto& foundation=value.at("bodyFoundation");
+    if (foundation=="adult-male-surface-v1") doc.useAdultMaleSurface=true;
+    else if (foundation=="adult-male-v2") doc.adultMaleFoundation=true;
+    else
+      throw std::runtime_error("Unsupported character body foundation");
+  }
+  if (value.contains("foundationShape")) {
+    const auto& shape=value.at("foundationShape");
+    if (!doc.adultMaleFoundation || !shape.is_object())
+      throw std::runtime_error("Body shape settings require the adult male foundation");
+    const auto setting=[&](const char* key) {
+      return shape.contains(key) ? boundedNumber(shape.at(key),-1.,1.) : 0.;
+    };
+    doc.foundationRibWidth=setting("ribWidth");
+    doc.foundationThighVolume=setting("thighVolume");
+    doc.foundationCalfVolume=setting("calfVolume");
+    doc.foundationLegRatio=setting("legRatio");
+  }
   if (value.contains("faceTemplate")) doc.faceTemplate = readIndex("faceTemplate",faceTemplateCount);
   if (value.contains("eyebrow")) doc.eyebrow = readIndex("eyebrow",eyebrowCount);
   if (value.contains("browThickness")) doc.browThickness = boundedNumber(value.at("browThickness"),-1,1);
@@ -392,8 +439,17 @@ inline Vec3 faceShapeDelta(const Humanoid& rig,const Document& doc,unsigned sour
 inline std::vector<Vec3> morphBody(const Humanoid& rig, const Document& doc) {
   std::vector<Vec3> positions;
   positions.reserve(rig.vertices.size());
-  for (const auto& vertex : rig.vertices)
-    positions.push_back(add(morphPoint(doc,vertex.position),faceShapeDelta(rig,doc,vertex.source)));
+  if (doc.adultMaleFoundation && !rig.adultMaleFoundation)
+    throw std::runtime_error("The adult male body foundation is unavailable");
+  for (const auto& vertex : rig.vertices) {
+    auto point=add(morphPoint(doc,vertex.position),faceShapeDelta(rig,doc,vertex.source));
+    if (doc.adultMaleFoundation) {
+      point=add(point,rig.adultMaleFoundation->at(vertex.source));
+      point=add(point,foundationVolume(vertex.position,doc.foundationRibWidth,
+                                       doc.foundationThighVolume,doc.foundationCalfVolume));
+    }
+    positions.push_back(point);
+  }
   return positions;
 }
 

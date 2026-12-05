@@ -14,19 +14,9 @@ static void characterFinishPlacement();
 static void characterExportProfile(const std::filesystem::path& path,int profile);
 static const char* characterExtension(int profile);
 
-static cc::Document characterNewDocument() {
-  cc::Document doc;
-  doc.faceProfile = .55;
-  doc.bodyProfile = .76;
-  doc.faceTemplate = 1;
-  doc.eyebrow = 2;
-  doc.eyes = {.27,.22,.17};
-  return doc;
-}
-
 struct CharacterEditorState {
   std::optional<cc::Humanoid> rig;
-  cc::Document doc = characterNewDocument();
+  cc::Document doc = cc::newCharacterDocument();
   std::filesystem::path file;
   std::filesystem::path readonly;
   std::string saved, error, status;
@@ -246,6 +236,16 @@ static void characterOpen() {
     if (ftebroom::jam::sha256(body)!=bodyManifest.at("files").at("adult-body-shapes.rbs"))
       throw std::runtime_error("The bundled body shape asset failed verification.");
     cc::readBodyShapes(rig,body);
+    const auto foundationManifest=cc::Json::parse(characterAsset("characters/adult-foundation-provenance.json",8*1024));
+    const auto foundation=characterAsset("characters/adult-male-foundation.rba",2*1024*1024);
+    if (ftebroom::jam::sha256(foundation)!=foundationManifest.at("files").at("adult-male-foundation.rba"))
+      throw std::runtime_error("The bundled adult body foundation failed verification.");
+    cc::readAdultMaleFoundation(rig,foundation);
+    const auto surfaceManifest=cc::Json::parse(characterAsset("characters/adult-male-surface-provenance.json",8*1024));
+    const auto replacement=characterAsset("characters/adult-male-surface.rbt",2*1024*1024);
+    if (ftebroom::jam::sha256(replacement)!=surfaceManifest.at("files").at("adult-male-surface.rbt"))
+      throw std::runtime_error("The bundled replacement body failed verification.");
+    cc::readMaleBodySurface(rig,replacement);
     std::vector<bool> skinVertices(rig.vertices.size());
     for (const auto& face : rig.triangles)
       if (face.material==0)
@@ -484,7 +484,7 @@ static void characterCreateHere() {
     auto captured = contextPlacement;
     characterRequestDocumentAction([captured]() mutable {
       placementValid(captured);
-      characterReset(characterNewDocument());
+      characterReset(cc::newCharacterDocument());
       characterEditor.placement = captured;
     });
   } catch (const std::exception& error) {
@@ -1137,6 +1137,23 @@ static void characterProperties() {
   }
 
   if (s.tab==Tab::Body) {
+    const char* currentBase = s.doc.useAdultMaleSurface ? "Adult male" :
+                              s.doc.adultMaleFoundation ? "Earlier adult male" : "Original";
+    const bool chooseBase = characterPropertyCombo("Body base",currentBase);
+    placementRect("character/body-base");
+    if (chooseBase) {
+      for (bool adultMale : {true,false}) {
+        const bool selected = !s.doc.adultMaleFoundation && s.doc.useAdultMaleSurface==adultMale;
+        const bool changed = ImGui::Selectable(adultMale ? "Adult male" : "Original",selected);
+        placementRect(adultMale ? "character/body-base/adult-male" : "character/body-base/original");
+        if (changed && !selected) {
+          characterCheckpoint(s.doc);
+          cc::selectBodyBase(s.doc,adultMale);
+          ++s.revision;
+        }
+      }
+      ImGui::EndCombo();
+    }
     characterAdjustShape("Body structure",s.doc.bodyProfile,"character/body-profile");
     if (ImGui::IsItemHovered())
       ImGui::SetTooltip("Feminine (-1), neutral (0), masculine (+1). Changes shoulders, chest, waist and hips.");
@@ -1583,7 +1600,7 @@ static void characterPanel() {
       }
       const bool dirty = characterDirty();
       if (placementButton("New","character/new"))
-        characterRequestDocumentAction([] { characterReset(characterNewDocument()); });
+        characterRequestDocumentAction([] { characterReset(cc::newCharacterDocument()); });
       ImGui::SameLine();
       if (placementButton("Open...","character/open"))
         runUiChoose(documentDefaultFolder().u8string(),[](const std::string& source) {
@@ -1663,7 +1680,7 @@ static void characterPanel() {
           placementRect(item.c_str());
           if (!selected) continue;
           characterCheckpoint(s.doc);
-          s.doc = cc::applyPreset(s.doc,preset);
+          s.doc = cc::applyCreationPreset(s.doc,preset);
           s.faceTypes = 0;
           s.hairFilter = 0;
           ++s.revision;

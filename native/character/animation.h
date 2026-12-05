@@ -212,6 +212,12 @@ class Animator {
   }
 
   void placeFoot(AnimationPose& pose,const Leg& chain,Vec3 target,double pitch,double yaw=0) const {
+    const auto orientation=bb::rotation({pitch,yaw,0});
+    if (rig.useBodySurfaceMotion) {
+      const auto& support=rig.footSupport[rig.joints[chain.ankle].name=="foot.L" ? 0 : 1];
+      for (const auto& point:support.points)
+        target[1]=std::max(target[1],support.floor-orientation.vector(point)[1]);
+    }
     const auto hip = add(rig.joints[chain.hip].bindPosition,pose.root);
     const auto ray = sub(target,hip);
     const auto axis = unit(ray);
@@ -227,7 +233,7 @@ class Animator {
     const auto lower = rotationBetween(chain.shin,calf);
     pose.rotations[chain.hip] = upper;
     pose.rotations[chain.knee] = bb::inverse(upper)*lower;
-    pose.rotations[chain.ankle] = bb::inverse(lower)*bb::rotation({pitch,yaw,0});
+    pose.rotations[chain.ankle] = bb::inverse(lower)*orientation;
   }
 
   double standingHeight(const AnimationPose& pose,double stance,double bendReserve) const {
@@ -334,6 +340,12 @@ class Animator {
     const auto upperBind = sub(rig.joints[elbow].bindPosition,rig.joints[shoulder].bindPosition);
     const auto lowerBind = sub(rig.joints[wrist].bindPosition,rig.joints[elbow].bindPosition);
     const double side = left ? 1. : -1.;
+    if (rig.useBodySurfaceMotion) {
+      // Let the clavicle follow the humerus as the arm comes above its relaxed angle.
+      const auto elevation=unit(upperDirection)[1];
+      const auto lift=std::clamp((elevation+.66)/.97,0.,1.);
+      depression-=9.5*lift*lift*(3.-2.*lift);
+    }
     auto shoulderPoint = rig.joints[shoulder].bindPosition;
     auto collarInverse = Mat4::identity();
     if (depression) {
@@ -365,10 +377,16 @@ class Animator {
     const auto roll = bb::length(towards)>.15 ?
         std::atan2(dot(axis,cross(currentPalm,towards)),dot(currentPalm,towards)) : 0.;
     const auto twist = std::clamp(roll,-1.45,1.45);
-    const auto forearm = rotateAround(axis,twist*.72)*lower;
+    const auto forearm = rotateAround(axis,twist*(rig.useBodySurfaceMotion ? .46 : .72))*lower;
     pose.rotations[shoulder] = collarInverse*upper;
     pose.rotations[elbow] = bb::inverse(upper)*forearm;
-    pose.rotations[wrist] = bb::inverse(forearm)*rotateAround(axis,twist)*straight;
+    auto wristParent=forearm;
+    if (rig.useBodySurfaceMotion) {
+      const auto support=joints.at(left ? "lowerarm02.L" : "lowerarm02.R");
+      wristParent=rotateAround(axis,twist*.84)*lower;
+      pose.rotations[support]=bb::inverse(forearm)*wristParent;
+    }
+    pose.rotations[wrist] = bb::inverse(wristParent)*rotateAround(axis,twist)*straight;
   }
 public:
   explicit Animator(const Humanoid& rig,bool useCapture=false) : rig(rig),useCapture(useCapture) {
@@ -597,7 +615,7 @@ public:
             const auto side=left ? 1. : -1.;
             poseArm(pose,left,{side*.14,-.92,.31+.04*a},
                     {side*.09,-.20,.93},3.,true);
-            poseFingers(pose,left,16.);
+            poseFingers(pose,left,rig.useBodySurfaceMotion ? (left ? 23. : 26.) : 16.);
           }
         }
         set("spine04", {17 + a, 0, 0});
